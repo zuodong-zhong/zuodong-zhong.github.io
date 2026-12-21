@@ -13,6 +13,15 @@
   const drawer = root.querySelector('.visitor-map-drawer');
   const inner = root.querySelector('.visitor-map-drawer-inner');
   const retry = root.querySelector('[data-visitor-retry]');
+  // The regions folded into "+N more" open in a small panel on hover, focus or tap. It lives in the
+  // top layer (a manual popover), so the drawer's overflow clip and the card's hover lift cannot cut it.
+  const extra = document.createElement('div');
+  extra.className = 'visitor-map-extra';
+  extra.id = 'visitor-map-extra';
+  extra.setAttribute('role', 'tooltip');
+  extra.setAttribute('popover', 'manual');
+  const canPop = typeof extra.showPopover === 'function';
+  if (canPop) root.append(extra);
   const configured = document.querySelector('meta[name="visitor-map-endpoint"]')?.content.trim();
   let endpoint;
   try {
@@ -121,9 +130,10 @@
   // Regions fill a grid of equal columns, two rows, at most five columns (ten cells).
   // Every column takes the width of the widest entry (capped), so names and counts line up.
   // Columns are added only while they fit beside the copyright text. When there are more regions
-  // than cells, the last cell becomes "+N more" and names the rest on hover. With room for a
+  // than cells, the last cell becomes "+N more" and lists the rest in a panel on hover, focus or tap. With room for a
   // single column, it shows the top two and lets the region count in the heading speak.
   function fit() {
+    hideExtra();
     const space = room();
     inner.style.maxWidth = `${space}px`;
     const grid = getComputedStyle(countries);
@@ -145,7 +155,15 @@
       const li = document.createElement('li');
       li.setAttribute('class', 'visitor-map-more');
       li.textContent = text(`+${hidden.length} more`, `另有 ${hidden.length} 个`);
-      li.setAttribute('title', hidden.map(({ full, visits }) => `${full} ${visits}`).join(' · '));
+      const list = hidden.map(({ full, visits }) => `${full} ${visits}`).join(' · ');
+      if (!canPop) { li.setAttribute('title', list); return li; }
+      li.tabIndex = 0;
+      li.setAttribute('aria-label', `${li.textContent}: ${list}`);
+      li.addEventListener('mouseenter', () => showExtra(li, hidden));
+      li.addEventListener('mouseleave', hideExtra);
+      li.addEventListener('focus', () => showExtra(li, hidden));
+      li.addEventListener('blur', hideExtra);
+      li.addEventListener('click', () => (extra.matches(':popover-open') ? hideExtra() : showExtra(li, hidden)));
       return li;
     };
 
@@ -173,6 +191,35 @@
     if (open) drawer.style.width = `${Math.min(inner.scrollWidth, space)}px`;
   }
 
+  // Lists the folded regions just above the card, centred on their "+N more" cell (below the card
+  // if there is no room above), in the grid's own style: full name on the left, count on the right.
+  function showExtra(anchor, hidden) {
+    if (!canPop) return;
+    const list = document.createElement('ol');
+    list.append(...hidden.map(({ full, visits }) => {
+      const li = document.createElement('li');
+      const label = document.createElement('span');
+      const count = document.createElement('strong');
+      label.textContent = full;
+      count.textContent = visits;
+      li.append(label, count);
+      return li;
+    }));
+    extra.replaceChildren(list);
+    if (!extra.matches(':popover-open')) extra.showPopover();
+    const cell = anchor.getBoundingClientRect();
+    const edge = card.getBoundingClientRect();
+    const box = extra.getBoundingClientRect();
+    const left = Math.min(Math.max(8, cell.left + cell.width / 2 - box.width / 2), innerWidth - box.width - 8);
+    const top = edge.top - box.height - 6 >= 8 ? edge.top - box.height - 6 : edge.bottom + 6;
+    extra.style.left = `${Math.round(left)}px`;
+    extra.style.top = `${Math.round(top)}px`;
+  }
+
+  function hideExtra() {
+    if (canPop && extra.matches(':popover-open')) extra.hidePopover();
+  }
+
   function setOpen(next) {
     open = next;
     toggle.setAttribute('aria-expanded', String(open));
@@ -185,6 +232,7 @@
       card.classList.add('is-open');
       return;
     }
+    hideExtra();
     card.classList.remove('is-open');
     drawer.style.width = '0px';
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -249,6 +297,7 @@
   toggle.addEventListener('click', () => setOpen(!open));
   card.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || !open) return;
+    if (canPop && extra.matches(':popover-open')) { hideExtra(); return; }
     setOpen(false);
     toggle.focus();
   });
@@ -256,6 +305,7 @@
     new ResizeObserver(() => { if (open) fit(); }).observe(root.parentElement);
   }
 
+  window.addEventListener('scroll', hideExtra, { passive: true });
   retry.addEventListener('click', load);
   new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   render();

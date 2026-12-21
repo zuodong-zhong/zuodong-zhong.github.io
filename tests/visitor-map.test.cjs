@@ -115,7 +115,7 @@ function visit(options = {}) {
     MutationObserver: class { observe() {} },
     IntersectionObserver: class { observe() {} },
     fetch(url, init) { requests.push({ url, init }); return Promise.resolve({ ok: true }); },
-    window: { location: new URL(options.url || origin) },
+    window: { location: new URL(options.url || origin), addEventListener() {} },
     document: {
       documentElement: { lang: 'en' },
       body: { hasAttribute() { return false; } },
