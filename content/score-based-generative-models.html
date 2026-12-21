@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title lang="zh-CN">Score-based Generative Models：从梯度角度理解加噪去噪 | 钟祚栋</title>
   <meta name="description" content="GO UP! Diffusion + RL 学习 3：从 Score、去噪 Score Matching 到退火 Langevin dynamics，梳理扩散模型的梯度视角与公式推导。">
-  <meta name="theme-color" content="#d9d6cf">
+  <meta name="theme-color" content="#ffffff">
   <meta name="cloudflare-web-analytics-token" content="fadc7d9e94934e929d942f3db425607f">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Score-based Generative Models——从梯度角度理解加噪去噪">
@@ -15,21 +15,11 @@
   <link rel="icon" type="image/jpeg" href="../../assets/images/头像.jpg?v=9dfdd1931b47">
   <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css?v=0.16.22">
   <link rel="stylesheet" href="../../site-theme.css?v=0325a12068d1">
-  <link rel="stylesheet" href="../article.css?v=2b4d66c6f065">
-  <link rel="stylesheet" href="../../site-header.css?v=9e99cc62615e">
+  <link rel="stylesheet" href="../article.css?v=e60dad3fb051">
+  <link rel="stylesheet" href="../../site-header.css?v=2b32d54ed997">
   <!-- Each article chooses its own cover and reading palette. -->
-  <style>
-    :root {
-      --article-wash-start: #d9d6cf;
-      --article-wash-middle: #e7e4de;
-      --article-wash-end: #f3f2ef;
-      --article-surface: #fafaf9;
-      --article-accent: #78613d;
-      --article-cover-image: url("/blog/score-based-generative-models/diffusion-cover.jpg");
-    }
-  </style>
-  <script src="../../site.js?v=52d1408c00e5" defer></script>
-  <script src="../article.js?v=3" defer></script>
+  <script src="../../site.js?v=e2db0b5bdfad" defer></script>
+  <script src="../article.js?v=e7279584c560" defer></script>
   <script src="../../analytics.js?v=1" defer></script>
 </head>
 <body class="blog-page article-page" id="top">
@@ -37,48 +27,32 @@
   <header class="site-header">
     <div class="site-header-inner">
       <a class="site-name" href="../../" data-zh="钟祚栋">Zuodong Zhong</a>
-      <nav class="site-nav" data-site-nav aria-label="Main navigation">
-        <a href="../../#about" data-zh="简介">About</a>
-        <a href="../../#news" data-zh="动态">News</a>
-        <a href="../../#publications" data-zh="论文">Publications</a>
-        <a href="../../#experience" data-zh="经历">Experience</a>
-        <a href="../" class="is-active" data-zh="博客">Blog</a>
+      <nav class="site-nav article-chapters" data-site-nav data-contents aria-label="文章目录">
+        <a href="#intro">写在前面</a>
+        <a href="#score">Score 概念</a>
+        <a href="#score-matching">Score Matching</a>
+        <a href="#langevin">Langevin dynamics</a>
+        <a href="#discussion">问题讨论</a>
+        <a href="#references">参考与延伸阅读</a>
       </nav>
       <div class="site-tools">
+        <a class="site-blog is-active" href="../"><span data-zh="博客">Blog</span></a>
         <button class="site-language" type="button" data-language-toggle aria-label="切换到中文" hidden><span data-language="en">EN</span><span data-language="zh" lang="zh-CN">中</span></button>
       </div>
     </div>
   </header>
 
-  <main class="article-layout" lang="zh-CN">
-    <aside class="article-sidebar">
-      <details class="article-toc" open>
-        <summary><span class="toc-desktop-label">TABLE OF CONTENTS</span><span class="toc-mobile-label">文章目录</span><svg class="toc-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-        <nav aria-label="文章目录">
-          <a href="#intro">写在前面</a>
-          <a href="#score">Score 概念</a>
-          <a href="#score-matching">Score Matching</a>
-          <a href="#langevin">Langevin dynamics</a>
-          <a href="#discussion">问题讨论</a>
-          <a href="#references">参考与延伸阅读</a>
-        </nav>
-      </details>
-      <a class="article-back" href="../"><span aria-hidden="true">←</span> 全部文章</a>
-    </aside>
-
-    <article class="article-content">
-      <figure class="article-cover"><img src="diffusion-cover.jpg" width="1726" height="911" fetchpriority="high" alt="暖金与炭灰色的颗粒沿弧线逐渐汇聚成清晰的几何结构，表现从噪声到秩序的过程"></figure>
-      <header class="article-header">
-        <div class="article-meta">
-          <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18M7 15h1m3 0h1m3 0h1m-9 3h1m3 0h1"/></svg><time datetime="2025-09-09">2025 年 9 月 9 日</time><span class="meta-update">更新</span></span>
-          <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/></svg>15 分钟阅读</span>
-          <span class="article-tags"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 3-2 18M17 3l-2 18M4 8h17M3 16h17"/></svg><a href="../?tag=diffusion">diffusion</a><span aria-hidden="true">/</span><a href="../?tag=score-matching">score matching</a></span>
-        </div>
+  <main class="article-shell" lang="zh-CN">
+    <article class="article">
+      <header class="article-head">
+        <div class="article-backdrop" aria-hidden="true"><img src="diffusion-cover.jpg" width="1726" height="911" fetchpriority="high" alt=""></div>
+        <p class="article-crumb"><a href="../">博客</a><span aria-hidden="true">›</span><a href="../?collection=diffusion-rl">Diffusion + RL</a><span aria-hidden="true">›</span><span>学习 03</span></p>
+        <p class="article-eyebrow"><span><time datetime="2025-09-09">2025 年 9 月 9 日</time> 更新</span><span>15 分钟阅读</span></p>
         <h1>Score-based Generative Models</h1>
-        <p class="article-subtitle">真正意义的“扩散”模型，从梯度角度理解加噪去噪</p>
-        <p class="article-byline">钟祚栋 <span aria-hidden="true">/</span> 学习笔记</p>
-        <a class="article-series" href="../?collection=diffusion-rl"><span>GO UP! Diffusion + RL</span><span class="series-lesson">学习 03 <span aria-hidden="true">↗</span></span></a>
+        <p class="article-standfirst">真正意义的“扩散”模型，从梯度角度理解加噪去噪</p>
+        <a class="article-author" href="../../"><img src="../../assets/images/头像.jpg?v=9dfdd1931b47" width="36" height="36" alt=""><span>钟祚栋</span><span class="article-author-role">学习笔记</span></a>
       </header>
+      <div class="article-content">
 
       <section class="article-section" id="intro" aria-label="写在前面">
         <p>宋飏大佬真的太强了，后续的 score-based SDE 更是无敌。</p>
@@ -89,7 +63,7 @@
       </section>
 
       <section class="article-section" id="score">
-        <h2><a class="heading-anchor" href="#score" aria-label="链接到此章节">#</a><span>Score 概念</span></h2>
+        <h2><span>Score 概念</span><a class="heading-anchor" href="#score" aria-label="链接到此章节">¶</a></h2>
         <p>先把概率密度写成能量模型（玻尔兹曼分布）的形式：</p>
         <div data-math="block">p_\theta(x)=\frac{e^{-f_\theta(x)}}{Z_\theta},\qquad Z_\theta=\int e^{-f_\theta(x)}\,\mathrm{d}x.</div>
         <p>这里 <span data-math>f_\theta(x)</span> 是能量函数，<span data-math>Z_\theta</span> 是归一化因子。我们关心的 score 是<strong>对数概率密度关于输入的梯度</strong>：</p>
@@ -109,7 +83,7 @@
       </section>
 
       <section class="article-section" id="score-matching">
-        <h2><a class="heading-anchor" href="#score-matching" aria-label="链接到此章节">#</a><span>Score Matching 构建梯度场</span></h2>
+        <h2><span>Score Matching 构建梯度场</span><a class="heading-anchor" href="#score-matching" aria-label="链接到此章节">¶</a></h2>
         <p>与 flow matching 中拟合向量场的形式相似，score matching 也采用平方误差来学习一个向量场。但问题是：真实分布的 score 求不出来。一个经典操作就是<strong>加上条件</strong>，把不可计算的目标换成可以直接计算的高斯条件 score。</p>
         <h3>从加噪的条件分布出发</h3>
         <p>这里改用原论文的加性高斯噪声记法。设干净样本为 <span data-math>x_0\sim p_{\mathrm{data}}</span>，噪声尺度为 <span data-math>\sigma&gt;0</span>：</p>
@@ -149,7 +123,7 @@
       </section>
 
       <section class="article-section" id="langevin">
-        <h2><a class="heading-anchor" href="#langevin" aria-label="链接到此章节">#</a><span>Langevin dynamics 如何从 score 得到图像</span></h2>
+        <h2><span>Langevin dynamics 如何从 score 得到图像</span><a class="heading-anchor" href="#langevin" aria-label="链接到此章节">¶</a></h2>
         <p>有了梯度场，下一步就是采样。这里宋飏大佬借助了物理学中的<strong>朗之万动力学</strong>（Langevin dynamics）：粒子一方面受到势能力和摩擦的影响，另一方面受到随机热噪声的扰动。</p>
         <p>直观上，score 把样本推向高密度区域，随机扰动则让样本保持探索。两者一起作用，才是在采样一个分布，而不只是做梯度上升、最终停在某个峰值。</p>
 
@@ -187,7 +161,7 @@
       </section>
 
       <section class="article-section" id="discussion">
-        <h2><a class="heading-anchor" href="#discussion" aria-label="链接到此章节">#</a><span>问题讨论</span></h2>
+        <h2><span>问题讨论</span><a class="heading-anchor" href="#discussion" aria-label="链接到此章节">¶</a></h2>
         <h3>1. 流形假设</h3>
         <p>真实数据可能集中在高维空间中的低维流形附近。如果直接对这样的分布求 score，环境空间中的概率密度与梯度可能不好定义；远离数据的区域，也缺少足够的样本来学习可靠的方向。</p>
         <p><strong>加噪声有助于解决这个问题。</strong>高斯扰动把分布平滑到周围空间，让梯度更容易定义和学习；较大的噪声还能覆盖原始数据的低密度区域。</p>
@@ -198,7 +172,7 @@
       </section>
 
       <section class="article-section" id="references">
-        <h2><a class="heading-anchor" href="#references" aria-label="链接到此章节">#</a>参考与延伸阅读</h2>
+        <h2>参考与延伸阅读<a class="heading-anchor" href="#references" aria-label="链接到此章节">¶</a></h2>
         <ol class="article-references">
           <li>Yang Song &amp; Stefano Ermon. <a href="https://arxiv.org/abs/1907.05600">Generative Modeling by Estimating Gradients of the Data Distribution</a>, NeurIPS 2019. Score Matching 与退火 Langevin 算法。</li>
           <li>Jonathan Ho, Ajay Jain &amp; Pieter Abbeel. <a href="https://arxiv.org/abs/2006.11239">Denoising Diffusion Probabilistic Models</a>, NeurIPS 2020. DDPM 加噪与噪声预测参数化。</li>
@@ -206,15 +180,12 @@
           <li>Hiba Assi et al. <a href="https://arxiv.org/abs/1509.02227">Disordered vortex matter out of equilibrium: a Langevin molecular dynamics study</a>, 2015. 第 2.1–2.2 节，朗之万方程与涨落耗散关系的补充参考。</li>
         </ol>
       </section>
-
-      <footer class="article-end">
-        <a class="author-profile" href="../../"><img src="../../assets/images/头像.jpg?v=9dfdd1931b47" width="48" height="48" loading="lazy" alt=""><span><strong>钟祚栋</strong><span>记录学习过程，分享一点理解。</span></span><span class="author-arrow" aria-hidden="true">↗</span></a>
-        <p>本文由作者的<a href="https://zhuanlan.zhihu.com/p/25390096275">知乎原文</a>整理。手写公式已转为文字排版；补充区分了条件与边缘 score，并校正了朗之万推导中的符号。梯度场图示保留自原文；封面为 AI 生成的原创插画。</p>
-        <a href="../ddim/">← 学习 02 · DDIM</a><a href="../">返回博客</a><a href="#top">回到顶部 ↑</a>
-      </footer>
+        <p class="article-note">本文由作者的<a href="https://zhuanlan.zhihu.com/p/25390096275">知乎原文</a>整理。手写公式已转为文字排版；补充区分了条件与边缘 score，并校正了朗之万推导中的符号。梯度场图示保留自原文；封面为 AI 生成的原创插画。</p>
+        <nav class="article-foot" aria-label="继续阅读"><a href="../ddim/" rel="prev"><span class="visually-hidden">上一篇：</span><span aria-hidden="true">← </span>学习 02 · DDIM</a><a href="../">全部文章<span aria-hidden="true"> →</span></a></nav>
+      </div>
     </article>
   </main>
+  <footer class="blog-footer" lang="zh-CN"><p>© 2026 钟祚栋</p><p>阅读布局参考 <a href="https://wenhaochai.com/blogs.html">Wenhao Chai’s blog</a></p></footer>
   <a class="reading-return" href="#top" aria-label="回到顶部" lang="zh-CN"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12 6-6 6 6M12 6v14"/></svg><span data-reading-percent aria-hidden="true"></span></a>
-  <footer class="blog-footer" lang="zh-CN"><p>© 2026 钟祚栋</p><p>阅读布局参考 <a href="https://axi404.top/blog/embodied-talk-5">Axi’s Blog</a></p></footer>
 </body>
 </html>

@@ -13,11 +13,11 @@
   <meta property="og:description" content="Ph.D. student at Peking University, researching efficient architectures and sparse attention for long-video understanding with multimodal large language models.">
   <link rel="icon" type="image/jpeg" href="assets/images/头像.jpg?v=9dfdd1931b47">
   <link rel="stylesheet" href="site-theme.css?v=0325a12068d1">
-  <link rel="stylesheet" href="styles.css?v=aaa62f649a40">
-  <link rel="stylesheet" href="site-header.css?v=9e99cc62615e">
-  <script src="site.js?v=a5639818dc7d" defer></script>
+  <link rel="stylesheet" href="styles.css?v=ba9cd4aafef6">
+  <link rel="stylesheet" href="site-header.css?v=2b32d54ed997">
+  <script src="site.js?v=e2db0b5bdfad" defer></script>
   <script src="analytics.js?v=c43d561513f5" defer></script>
-  <script src="visitor-map.js?v=77a4c749ceaf" defer></script>
+  <script src="visitor-map.js?v=e28d274b5328" defer></script>
 </head>
 <body class="home-page">
   <a class="skip-link" href="#biography" data-zh="跳转到正文">Skip to content</a>
@@ -29,9 +29,10 @@
         <a href="#news" data-zh="动态">News</a>
         <a href="#publications" data-zh="论文">Publications</a>
         <a href="#experience" data-zh="经历">Experience</a>
-        <a href="blog/" data-zh="博客">Blog</a>
+        <a href="#honors" data-zh="荣誉">Awards</a>
       </nav>
       <div class="site-tools">
+        <a class="site-blog" href="blog/"><span data-zh="博客">Blog</span></a>
         <button class="site-language" type="button" data-language-toggle aria-label="切换到中文" hidden><span data-language="en">EN</span><span data-language="zh" lang="zh-CN">中</span></button>
       </div>
     </div>
@@ -120,29 +121,43 @@
       </li>
     </ul>
 
-    <!-- Add papers and projects to this single list; distinguish project contributions from published papers.
-         Label all paper links [paper] ([论文] in Chinese); put publication type/venue and year after the links. -->
+    <!-- Every entry has the same anatomy, as on most current young researchers' pages:
+         figure | title → authors → venue (+ at most one ★ result) → link buttons → one-sentence TL;DR.
+         Newest first. Link order: Project Page, Paper, Code, then Model / Dataset / Demo / Announcement.
+         Figures keep the original light frame at their natural proportions and are never cropped. -->
     <h2 id="publications" data-zh="论文与项目">Publications &amp; Projects</h2>
     <ul class="publication-list">
+      <li class="publication-entry">
+        <a class="publication-figure" href="leba/assets/img/overview.webp" target="_blank" rel="noopener" aria-label="LeBA method overview — 查看方法主图" data-viewer-title="LeBA" data-caption-en="Clue Token construction, bottleneck training, and top-k block selection at inference" data-caption-zh="Clue Token 的构建、瓶颈训练与推理时的 top-k 选块">
+          <img src="leba/assets/img/overview.webp" alt="LeBA uses one Clue Token per video block during training and reads selected blocks at inference / LeBA 训练时用每块的 Clue Token 传递信息，推理时读取选中块的原始 token" width="2600" height="1169" loading="lazy" decoding="async">
+          <span class="figure-zoom-hint" aria-hidden="true">＋</span>
+        </a>
+        <div class="publication-details">
+          <a class="publication-title" href="leba/">LeBA: Jointly Learning Block Indices and Routing for Block-Sparse Long-Video LLMs</a>
+          <p class="publication-authors"><strong>Zuodong Zhong</strong>, Handong Li, JiaKui Hu, Guiyu Zhao, Yifan Wang, Zhibin Wang, Xianing Chen, Cheng Yu, Jing Liu, Yixing Huang, Longteng Guo</p>
+          <div class="publication-links">
+            <a href="leba/" data-zh="项目主页">Project Page</a>
+          </div>
+          <p class="publication-tldr" data-zh="仅靠下一词预测联合学习块索引与路由，不新增参数；只用 25% 视觉 token 即超过全注意力 SFT、MoBA 和 VideoNSA。">Learns block indices and routing jointly from next-token prediction alone, adding no parameters; with 25% of visual tokens it beats full-attention SFT, MoBA and VideoNSA.</p>
+        </div>
+      </li>
       <li class="publication-entry">
         <a class="publication-figure" href="assets/images/omnidoc_228.png" target="_blank" rel="noopener" aria-label="FireRed-OCR benchmark figure — 查看大图" data-viewer-title="FireRed-OCR" data-caption-en="Performance comparison on OmniDocBench v1.5" data-caption-zh="OmniDocBench v1.5 性能对比">
           <img src="assets/images/omnidoc_228.png" alt="FireRed-OCR 在 OmniDocBench v1.5 上的性能对比 / Benchmark performance comparison" width="2208" height="1716" loading="lazy" decoding="async">
           <span class="figure-zoom-hint" aria-hidden="true">＋</span>
         </a>
         <div class="publication-details">
-          <a class="publication-title" href="https://github.com/FireRedTeam/FireRed-OCR">FireRed-OCR</a>
+          <a class="publication-title" href="https://arxiv.org/abs/2603.01840">FireRed-OCR Technical Report</a>
           <p class="publication-authors"><a href="https://fireredteam.github.io/" data-zh="小红书超级智能团队">Super Intelligence Team, Xiaohongshu</a> · <strong data-zh="核心贡献者">Core Contributor</strong></p>
+          <p class="publication-venue"><span data-zh="技术报告 2026">Technical Report 2026</span><span class="publication-highlight" data-zh="OmniDocBench v1.5 端到端 SOTA">End-to-end SOTA on OmniDocBench v1.5</span></p>
           <div class="publication-links">
-            <a href="https://arxiv.org/abs/2603.01840" data-zh="[论文]">[paper]</a>
-            <a href="https://github.com/FireRedTeam/FireRed-OCR" data-zh="[代码]">[code]</a>
-            <a href="https://huggingface.co/FireRedTeam/FireRed-OCR" data-zh="[模型]">[model]</a>
-            <a href="https://www.modelscope.cn/studios/FireRedTeam/FireRed-OCR" data-zh="[演示]">[demo]</a>
-            <a href="https://mp.weixin.qq.com/s/UTJ1qNW9GLM8N4y09Q-Vhw" data-zh="[项目介绍]">[announcement]</a>
-            <span class="publication-venue">· <strong data-zh="技术报告 2026">Technical Report 2026</strong></span>
+            <a href="https://arxiv.org/abs/2603.01840" data-zh="论文">Paper</a>
+            <a href="https://github.com/FireRedTeam/FireRed-OCR" data-zh="代码">Code</a>
+            <a href="https://huggingface.co/FireRedTeam/FireRed-OCR" data-zh="模型">Model</a>
+            <a href="https://www.modelscope.cn/studios/FireRedTeam/FireRed-OCR" data-zh="演示">Demo</a>
+            <a href="https://mp.weixin.qq.com/s/UTJ1qNW9GLM8N4y09Q-Vhw" data-zh="项目介绍">Announcement</a>
           </div>
-          <ul class="publication-summary">
-            <li data-zh="面向端到端结构化文档解析的 2B 参数视觉语言模型，结合渐进式训练与格式约束强化学习。发布时在 OmniDocBench v1.5 上取得 92.94 分，达到端到端方案 SOTA。">A 2B-parameter vision-language model for end-to-end structured document parsing, combining progressive training with format-constrained reinforcement learning. Achieved 92.94 on OmniDocBench v1.5, reaching SOTA among end-to-end methods at release.</li>
-          </ul>
+          <p class="publication-tldr" data-zh="面向端到端文档解析的 2B 视觉语言模型，结合渐进式训练与格式约束强化学习，在 OmniDocBench v1.5 上取得 92.94 分。">A 2B vision-language model for end-to-end document parsing, built with progressive training and format-constrained reinforcement learning; 92.94 on OmniDocBench v1.5.</p>
         </div>
       </li>
       <li class="publication-entry">
@@ -153,15 +168,13 @@
         <div class="publication-details">
           <a class="publication-title" href="https://proceedings.mlr.press/v305/liu25e.html">ReasonPlan: Unified Scene Prediction and Decision Reasoning for Closed-loop Autonomous Driving</a>
           <p class="publication-authors">Xueyi Liu, <strong>Zuodong Zhong</strong>, Qichao Zhang, Yuxin Guo, Yupeng Zheng, Junli Wang, Dongbin Zhao, Yun-Fu Liu, Zhiguo Su, Yinfeng Gao, Qiao Lin, Chen Huiyong</p>
+          <p class="publication-venue">CoRL 2025</p>
           <div class="publication-links">
-            <a href="https://arxiv.org/abs/2505.20024" data-zh="[论文]">[paper]</a>
-            <a href="https://github.com/Liuxueyi/ReasonPlan" data-zh="[代码]">[code]</a>
-            <a href="https://huggingface.co/datasets/LiuxyIA/ReasonPlan_PDR" data-zh="[数据集]">[dataset]</a>
-            <span class="publication-venue">· <strong>CoRL 2025</strong></span>
+            <a href="https://arxiv.org/abs/2505.20024" data-zh="论文">Paper</a>
+            <a href="https://github.com/Liuxueyi/ReasonPlan" data-zh="代码">Code</a>
+            <a href="https://huggingface.co/datasets/LiuxyIA/ReasonPlan_PDR" data-zh="数据集">Dataset</a>
           </div>
-          <ul class="publication-summary">
-            <li data-zh="将下一场景预测与决策思维链结合，增强多模态大模型在闭环自动驾驶中的规划与推理能力。">Combining next-scene prediction and decision chain-of-thought to improve multimodal reasoning for closed-loop autonomous driving.</li>
-          </ul>
+          <p class="publication-tldr" data-zh="将下一场景预测与决策思维链结合，增强多模态大模型在闭环自动驾驶中的规划与推理能力。">Combines next-scene prediction with decision chain-of-thought to improve multimodal reasoning for closed-loop autonomous driving.</p>
         </div>
       </li>
     </ul>
@@ -290,8 +303,17 @@
     </div>
     <section class="visitor-map" aria-labelledby="visitor-map-title">
       <h2 id="visitor-map-title" class="visitor-map-accessible" data-zh="访客足迹">Visitors around the world</h2>
-      <details class="visitor-map-details">
-        <summary class="visitor-map-card">
+      <!-- Like a Live Activity in the Dynamic Island: the card widens to its left to list regions; nothing else on the page moves. -->
+      <div class="visitor-map-card">
+        <div class="visitor-map-drawer" id="visitor-map-drawer" hidden>
+          <div class="visitor-map-drawer-inner">
+            <p class="visitor-map-regions" data-visitor-regions title="Locations are approximate. Repeat visits in the same tab within 30 minutes count once."></p>
+            <p class="visitor-map-status" data-visitor-status role="status"></p>
+            <button class="visitor-map-retry" type="button" data-visitor-retry hidden data-zh="重试">Try again</button>
+            <ol class="visitor-map-countries" data-visitor-countries></ol>
+          </div>
+        </div>
+        <button class="visitor-map-toggle" type="button" aria-expanded="false" aria-controls="visitor-map-drawer">
           <span class="visitor-map-accessible" data-zh="查看地区统计">View visitor statistics</span>
           <svg class="visitor-map-world" viewBox="0 0 720 360" aria-hidden="true">
             <image href="assets/images/visitor-world.svg?v=12d5ae12866a" width="720" height="360" />
@@ -303,16 +325,8 @@
             <span class="visitor-map-unit" data-zh="访问">Visits</span>
             <span class="visitor-map-period" data-zh="累计">All time</span>
           </span>
-        </summary>
-        <div class="visitor-map-panel">
-          <p class="visitor-map-totals" data-visitor-totals hidden></p>
-          <p class="visitor-map-status" data-visitor-status role="status"></p>
-          <button class="visitor-map-retry" type="button" data-visitor-retry hidden data-zh="重试">Try again</button>
-          <p class="visitor-map-since" data-visitor-since hidden></p>
-          <ul class="visitor-map-countries" data-visitor-countries></ul>
-          <p class="visitor-map-note" data-zh="按大致位置汇总；同一标签页 30 分钟内的重复访问计为一次。">Locations are approximate. Repeat visits in the same tab within 30 minutes count once.</p>
-        </div>
-      </details>
+        </button>
+      </div>
       <noscript><p class="visitor-map-note" data-zh="启用 JavaScript 后可查看访客统计。">Enable JavaScript to view visitor statistics.</p></noscript>
     </section>
   </footer>

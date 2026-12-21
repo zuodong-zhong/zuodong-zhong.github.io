@@ -72,8 +72,6 @@
 .quantum-diagram { width: 100%; margin: 30px 0; }
 .quantum-diagram img { display: block; width: 100%; height: auto; }
 .quantum-diagram figcaption { margin: 10px 0 0; font-size: 12px; color: var(--article-muted); line-height: 1.8; }
-.quantum-series-nav { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 32px 0; padding-top: 20px; border-top: 1px solid var(--article-rule); font-size: 14px; }
-.article-content .quantum-series-nav a { color: var(--article-accent); }
 @media (max-width: 600px) {
   .quantum-demo { padding: 19px 15px; }
   .demo-grid { grid-template-columns: minmax(0, 1fr); gap: 6px; }

@@ -11,7 +11,8 @@
       element.textContent = chinese ? element.dataset.zh : element.dataset.en;
     });
     button.setAttribute('aria-label', chinese ? 'Switch to English' : '切换到中文');
-    document.querySelectorAll('[data-site-nav]').forEach((navigation) => {
+    // An article's header lists its chapters instead (data-contents) and keeps its own label.
+    document.querySelectorAll('[data-site-nav]:not([data-contents])').forEach((navigation) => {
       navigation.setAttribute('aria-label', chinese ? '主导航' : 'Main navigation');
     });
     try { localStorage.setItem('homepage-language', language); } catch { /* The site also works without browser storage. */ }
@@ -112,8 +113,8 @@
 })();
 
 (() => {
-  // On the homepage, highlight the header link for the section being read.
-  const sections = [...document.querySelectorAll('[data-site-nav] a[href^="#"]')]
+  // On the homepage, highlight the header link for the section being read (articles do this in blog/article.js).
+  const sections = [...document.querySelectorAll('[data-site-nav]:not([data-contents]) a[href^="#"]')]
     .map((link) => ({ link, target: document.getElementById(link.hash.slice(1)) }))
     .filter(({ target }) => target);
   if (!sections.length) return;
@@ -126,6 +127,10 @@
     sections.forEach((section) => {
       if (section.target.getBoundingClientRect().top <= offset) active = section;
     });
+    // The last sections (Awards) can be too short to reach that line; at the very end, the last one is current.
+    if (window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+      active = sections[sections.length - 1];
+    }
     sections.forEach(({ link }) => {
       const current = link === active.link;
       link.classList.toggle('is-active', current);

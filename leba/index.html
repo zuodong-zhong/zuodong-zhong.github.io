@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LeBA · Learned Block Attention</title>
+  <meta name="description" content="LeBA jointly learns block indices and routing for block-sparse long-video LLMs. Each query reads 25% of visual tokens and still beats dense fine-tuning.">
+  <meta property="og:title" content="LeBA · Learned Block Attention for Long-Video LLMs">
+  <meta property="og:description" content="Read a quarter of the video. Understand it better. Block-sparse attention that beats dense fine-tuning on four backbones, with zero new parameters.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://zuodong-zhong.github.io/leba/">
+  <meta property="og:image" content="https://zuodong-zhong.github.io/leba/assets/img/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://zuodong-zhong.github.io/leba/">
+  <meta name="cloudflare-web-analytics-token" content="fadc7d9e94934e929d942f3db425607f">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d1d1f'/%3E%3Cpath d='M16 7l7 9-7 9-7-9z' fill='%23ff8a00'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/style.css?v=7">
+  <script>document.documentElement.classList.add('js');</script>
+  <script src="../analytics.js?v=c43d561513f5" defer></script>
+</head>
+<body>
+
+<!-- ============================ NAV ============================ -->
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top" aria-label="LeBA home"><span class="brand-mark" aria-hidden="true"></span>LeBA</a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#results">Results</a>
+      <a href="#needle">Needle</a>
+      <a href="#efficiency">Efficiency</a>
+      <a href="#method">Method</a>
+      <a href="#insights">Insights</a>
+    </nav>
+    <a class="nav-cta" href="#cite">BibTeX</a>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ============================ HERO ============================ -->
+<section class="hero">
+  <div class="wrap center">
+    <p class="eyebrow reveal">LeBA · Learned Block Attention</p>
+    <h1 class="hero-title reveal">Read a quarter of the video.<br><span class="grad">Understand it better.</span></h1>
+    <p class="hero-sub reveal">LeBA teaches a dense-pretrained Video-LLM where to look. Each query attends to just <strong>25% of the visual tokens</strong>, and the model still beats dense fine-tuning on every backbone we tested.</p>
+
+    <p class="paper-title reveal">Jointly Learning Block Indices and Routing for Block-Sparse Long-Video LLMs</p>
+    <p class="authors reveal"><a href="../">Zuodong Zhong</a>, Handong Li, JiaKui Hu, Guiyu Zhao, Yifan Wang, Zhibin Wang, Xianing Chen, Cheng&nbsp;Yu, Jing&nbsp;Liu, Yixing Huang, Longteng Guo</p>
+
+    <div class="cta-row reveal">
+      <!-- When the paper / code are public, turn these spans back into <a class="btn" href="..."> links. -->
+      <a class="btn btn-primary" href="#results">See the results</a>
+      <span class="btn btn-soon" aria-disabled="true">Paper <small>soon</small></span>
+      <span class="btn btn-soon" aria-disabled="true">Code <small>soon</small></span>
+      <a class="btn" href="#cite">BibTeX</a>
+    </div>
+  </div>
+
+  <!-- Hero visual: a long video as 128 blocks; each query reads 25% of them -->
+  <div class="wrap-wide">
+    <figure class="strip-card reveal" aria-label="Animation: for each question, LeBA reads only 32 of 128 video blocks.">
+      <div class="strip-head">
+        <span class="chip">Question</span>
+        <span class="strip-q" id="stripQ">How many times does the abseiling scene appear?</span>
+      </div>
+      <div class="strip-grid" id="stripGrid" aria-hidden="true"></div>
+      <div class="strip-foot">
+        <span class="legend-item"><i class="sw sw-on"></i>Blocks this query reads (raw tokens)</span>
+        <span class="legend-item"><i class="sw sw-off"></i>Skipped blocks</span>
+        <span class="legend-item"><i class="sw sw-key"></i>Evidence</span>
+        <span class="strip-count"><b id="stripRead">32</b> of 128 blocks · <b>25%</b></span>
+      </div>
+    </figure>
+    <p class="fig-note">Illustration. The video runs left to right, top to bottom; each tile is a block of 16 visual tokens.</p>
+  </div>
+</section>
+
+<!-- ============================ AT A GLANCE ============================ -->
+<section class="section alt" id="glance">
+  <div class="wrap">
+    <h2 class="section-title center reveal">LeBA at a glance.</h2>
+    <div class="stat-grid">
+      <div class="stat reveal">
+        <div class="stat-value grad">25%</div>
+        <div class="stat-label">visual tokens per query</div>
+        <p class="stat-desc">and a higher six-benchmark average than dense fine-tuning on all four backbones.</p>
+      </div>
+      <div class="stat reveal">
+        <div class="stat-value">80.8%</div>
+        <div class="stat-label">needle accuracy</div>
+        <p class="stat-desc">on a single-token visual cue, up from 58.5% for MoBA at the same budget.</p>
+      </div>
+      <div class="stat reveal">
+        <div class="stat-value">20%</div>
+        <div class="stat-label">less post-training time</div>
+        <p class="stat-desc">than dense fine-tuning: 33.6 h vs 42.1 h per epoch at 32K on 8× A800.</p>
+      </div>
+      <div class="stat reveal">
+        <div class="stat-value">0</div>
+        <div class="stat-label">new parameters</div>
+        <p class="stat-desc">One next-token loss. No gates, no distillation, no auxiliary objectives.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ RESULTS ============================ -->
+<section class="section" id="results">
+  <div class="wrap">
+    <p class="eyebrow center reveal">Accuracy</p>
+    <h2 class="section-title center reveal">Sparse attention<br>that beats dense.</h2>
+    <p class="lead center reveal">With the same data, recipe and steps, LeBA raises the average over six video benchmarks above dense fine-tuning on <strong>all four backbones</strong>, while each query attends to a nominal 25% of visual tokens. MoBA, trained the same way at the same budget, falls below it.</p>
+
+    <div class="card chart-card reveal">
+      <div class="chart-head">
+        <div>
+          <h3 class="chart-title">Change in six-benchmark average vs. dense fine-tuning</h3>
+          <p class="chart-sub">Points. 32K visual-token context. Dense SFT reads 100% of tokens; LeBA and MoBA read 25%.</p>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><i class="key" style="background:var(--leba)"></i>LeBA</span>
+          <span class="legend-item"><i class="key" style="background:var(--mean)"></i>MoBA</span>
+        </div>
+      </div>
+      <div class="chart" id="chartDelta"></div>
+    </div>
+
+    <div class="pill-row reveal">
+      <div class="pill-stat"><b>+4.2</b><span>on LVBench with InternVL2-2B</span></div>
+      <div class="pill-stat"><b>4 / 4</b><span>backbones improve on MLVU and LVBench</span></div>
+      <div class="pill-stat"><b>≤ 2.0</b><span>points from dense on short-form and spatial tasks</span></div>
+    </div>
+
+    <div class="card table-card reveal">
+      <div class="chart-head">
+        <div>
+          <h3 class="chart-title">Full benchmark breakdown</h3>
+          <p class="chart-sub">Accuracy (%). Token-reduction methods run on the dense SFT model. Bold is the best in each column.</p>
+        </div>
+      </div>
+      <div class="segmented" role="tablist" id="backboneTabs"></div>
+      <div class="table-scroll"><table class="bench" id="benchTable"></table></div>
+      <p class="table-note" id="benchNote"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ NEEDLE ============================ -->
+<section class="section alt" id="needle">
+  <div class="wrap">
+    <p class="eyebrow center reveal">Fine-grained retrieval</p>
+    <h2 class="section-title center reveal">Finds the needle.<br>Even when it is a single token.</h2>
+    <p class="lead center reveal">We paint a 28×28-pixel colored square, one visual token or 1/16 of a block, into 16 frames of a long video and ask for its color. A mean-pooled index averages the cue away. A Clue Token keeps it.</p>
+
+    <div class="duo duo-keep">
+      <div class="card meter-card reveal">
+        <h3 class="chart-title">Native inference</h3>
+        <p class="chart-sub">Route by index, then read the raw tokens.</p>
+        <div class="meters" id="meterNative"></div>
+      </div>
+      <div class="card meter-card reveal">
+        <h3 class="chart-title">Index-only inference</h3>
+        <p class="chart-sub">Read earlier blocks only through their index.</p>
+        <div class="meters" id="meterIndex"></div>
+      </div>
+    </div>
+    <p class="fig-note center reveal">8K needle probe, Qwen2.5-VL-3B, 1,024 questions, four choices (chance 25%). Same blocks and budget for both methods.</p>
+
+    <div class="card chart-card reveal">
+      <div class="chart-head">
+        <div>
+          <h3 class="chart-title">Trained at 8K. Still ahead at 221K.</h3>
+          <p class="chart-sub">V-NIAH accuracy (%) vs. visual context length. Both indices are trained with Clue Bottleneck Learning; dense SFT reads every token.</p>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><i class="key" style="background:var(--leba)"></i>Clue Token (LeBA)</span>
+          <span class="legend-item"><i class="key" style="background:var(--mean)"></i>Mean pooling</span>
+          <span class="legend-item"><i class="key key-dash"></i>Dense SFT</span>
+        </div>
+      </div>
+      <div class="chart" id="chartNiah"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ EFFICIENCY (dark band) ============================ -->
+<section class="section dark" id="efficiency">
+  <div class="wrap">
+    <p class="eyebrow center reveal">Efficiency</p>
+    <h2 class="section-title center reveal">Faster to train.<br>Faster to run.</h2>
+    <p class="lead center reveal">During training, a query reads one Clue Token per earlier block instead of 16 raw tokens, so only 6.4% of dense query–key pairs are computed at 32K. At inference, the same scores pick which raw blocks to read.</p>
+
+    <div class="big-grid">
+      <div class="big reveal">
+        <div class="big-value">20<span>%</span></div>
+        <p>less end-to-end post-training time than dense fine-tuning at 32K, with the same peak memory.</p>
+      </div>
+      <div class="big reveal">
+        <div class="big-value">3.15<span>×</span></div>
+        <p>faster training step at 128K with our fused kernel (g=16), and 4.00× at g=128.</p>
+      </div>
+      <div class="big reveal">
+        <div class="big-value">1.84<span>×</span></div>
+        <p>faster prefill per layer at 128K (g=128), and 1.35× at g=16, vs. FlashAttention-2.</p>
+      </div>
+      <div class="big reveal">
+        <div class="big-value">62.4<span>%</span></div>
+        <p>fewer prefill FLOPs with training-free LeBA&#8209;P pruning, still 0.4 points above dense.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-tight" id="efficiency-charts">
+  <div class="wrap">
+    <div class="duo">
+      <div class="card chart-card reveal">
+        <h3 class="chart-title">Training attention, per layer</h3>
+        <p class="chart-sub">Forward + backward latency (ms), Qwen2.5-VL-3B, A800. Up to 10.2× faster at g=16 and 46× at g=128.</p>
+        <div class="legend legend-left">
+          <span class="legend-item"><i class="key" style="background:var(--dense)"></i>Dense FA2</span>
+          <span class="legend-item"><i class="key" style="background:var(--leba)"></i>LeBA g=16</span>
+          <span class="legend-item"><i class="key" style="background:var(--leba-deep)"></i>LeBA g=128</span>
+        </div>
+        <div class="chart" id="chartTrain"></div>
+      </div>
+      <div class="card chart-card reveal">
+        <h3 class="chart-title">Prefill, per layer</h3>
+        <p class="chart-sub">Routing + sparse attention + Clue aggregation (ms) at a 25% budget, vs. native GQA FlashAttention-2.</p>
+        <div class="legend legend-left">
+          <span class="legend-item"><i class="key" style="background:var(--dense)"></i>Dense FA2</span>
+          <span class="legend-item"><i class="key" style="background:var(--leba)"></i>LeBA g=16</span>
+          <span class="legend-item"><i class="key" style="background:var(--leba-deep)"></i>LeBA g=128</span>
+        </div>
+        <div class="chart" id="chartPrefill"></div>
+      </div>
+    </div>
+
+    <div class="card chart-card reveal">
+      <div class="chart-head">
+        <div>
+          <h3 class="chart-title">Halve the budget, lose 0.37 points.</h3>
+          <p class="chart-sub">Six-benchmark average (%) of one 8K LeBA checkpoint as the selection budget shrinks at inference. At 6.25% it still beats dense fine-tuning.</p>
+        </div>
+      </div>
+      <div class="chart" id="chartBudget"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ METHOD ============================ -->
+<section class="section alt" id="method">
+  <div class="wrap">
+    <p class="eyebrow center reveal">Method</p>
+    <h2 class="section-title center reveal">Two things to learn.<br>One loss to learn them.</h2>
+    <p class="lead center reveal">Block-sparse attention needs a <strong>block index</strong>, which decides what each block keeps, and a <strong>router</strong>, which decides which blocks a query reads. Each depends on the other, yet existing methods never train the two together from the task.</p>
+
+    <div class="card compare-card reveal">
+      <div class="table-scroll">
+        <table class="compare">
+          <thead>
+            <tr><th></th><th>MoBA</th><th>NSA</th><th>DSA</th><th class="us">LeBA</th></tr>
+          </thead>
+          <tbody>
+            <tr><th>Block index</th><td>Mean pooling, fixed</td><td>MLP compressor</td><td>Separate indexer</td><td class="us">Clue Token, computed by the LLM</td></tr>
+            <tr><th>Routing signal</th><td>None (hard&nbsp;top&#8209;k)</td><td>Through a gated branch</td><td>Distillation target</td><td class="us">Task gradient</td></tr>
+            <tr><th>Direct routing supervision</th><td><span class="no">✕</span></td><td><span class="half">◐</span></td><td><span class="no">✕</span></td><td class="us"><span class="yes">✓</span></td></tr>
+            <tr><th>Joint index–routing learning</th><td><span class="no">✕</span></td><td><span class="half">◐</span></td><td><span class="no">✕</span></td><td class="us"><span class="yes">✓</span></td></tr>
+            <tr><th>No new parameters</th><td><span class="yes">✓</span></td><td><span class="no">✕</span></td><td><span class="no">✕</span></td><td class="us"><span class="yes">✓</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="steps">
+      <article class="step reveal">
+        <div class="step-num">1</div>
+        <h3>Clue Token</h3>
+        <p>One extra token per block of 16 video tokens. It starts as the block's mean embedding and, in every layer, attends to its own block with the model's own weights. Its key becomes the block's index, so informative tokens can dominate it. No new weights.</p>
+      </article>
+      <article class="step reveal">
+        <div class="step-num">2</div>
+        <h3>Clue Bottleneck Learning</h3>
+        <p>During post-training, a query sees earlier blocks <em>only</em> through their Clue Tokens, inside one shared softmax. To answer, the model has to pack the cue into the Clue Token (<b>what to keep</b>) and attend to the right one (<b>where to look</b>). One next-token loss trains both.</p>
+      </article>
+      <article class="step reveal">
+        <div class="step-num">3</div>
+        <h3>Clue-routed sparse inference</h3>
+        <p>At inference, Clue keys only route. Every query, including the question, picks its top 25% of blocks per head and reads their raw tokens, so fine detail is never lost. The same scores also drive training-free token pruning (LeBA&#8209;P).</p>
+      </article>
+    </div>
+
+    <figure class="card figure-card reveal">
+      <img src="assets/img/overview.webp" width="2600" height="1169" alt="Overview of LeBA: (a) Clue Tokens appended per block, (b) Clue Bottleneck Learning attention mask, (c) top-k block selection at inference." loading="lazy">
+      <figcaption><b>Overview.</b> (a) One Clue Token per block, updated in every layer by attending to its block. (b) Post-training: queries read earlier blocks only through Clue Tokens, in one softmax with their local context. (c) Inference: the same scores rank blocks, and the query reads the raw tokens of the top-ranked ones.</figcaption>
+    </figure>
+
+    <div class="card eq-card reveal">
+      <p class="eq-kicker">Why it learns where to look</p>
+      <div class="eq"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mrow><mi mathvariant="normal">∂</mi><mi mathvariant="script">J</mi></mrow><mrow><mi mathvariant="normal">∂</mi><msub><mi>s</mi><mrow><mi>i</mi><mo separator="true">,</mo><mi>b</mi></mrow></msub></mrow></mfrac><mtext>  </mtext><mo>=</mo><mtext>  </mtext><msub><mi>β</mi><mrow><mi>i</mi><mo separator="true">,</mo><mi>b</mi></mrow></msub><mtext> </mtext><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">(</mo><msub><mover accent="true"><mi mathvariant="bold">v</mi><mo>^</mo></mover><mi>b</mi></msub><mo>−</mo><msub><mi mathvariant="bold">o</mi><mi>i</mi></msub><msup><mo fence="false" stretchy="true" minsize="1.2em" maxsize="1.2em">)</mo><mrow><mtext> ⁣</mtext><mi mathvariant="normal">⊤</mi></mrow></msup><mfrac><mrow><mi mathvariant="normal">∂</mi><mi mathvariant="script">J</mi></mrow><mrow><mi mathvariant="normal">∂</mi><msub><mi mathvariant="bold">o</mi><mi>i</mi></msub></mrow></mfrac></mrow><annotation encoding="application/x-tex">\frac{\partial \mathcal{J}}{\partial s_{i,b}} \;=\; \beta_{i,b}\,\big(\hat{\mathbf{v}}_b-\mathbf{o}_i\big)^{\!\top}\frac{\partial \mathcal{J}}{\partial \mathbf{o}_i}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.3435em;vertical-align:-0.9721em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.05556em;">∂</span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">b</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.05556em;">∂</span><span class="mord mathcal" style="margin-right:0.18472em;">J</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.9721em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.2em;vertical-align:-0.35em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05278em;">β</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0528em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">b</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="delimsizing size1">(</span></span><span class="mord"><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7079em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathbf" style="margin-right:0.01597em;">v</span></span><span style="top:-3.0134em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.2222em;"><span class="mord">^</span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.016em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">b</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:2.2074em;vertical-align:-0.836em;"></span><span class="mord"><span class="mord mathbf">o</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mord"><span class="mord"><span class="delimsizing size1">)</span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:1.089em;"><span style="top:-3.3029em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mspace mtight" style="margin-right:-0.1952em;"></span><span class="mord mtight">⊤</span></span></span></span></span></span></span></span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.05556em;">∂</span><span class="mord"><span class="mord mathbf">o</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord" style="margin-right:0.05556em;">∂</span><span class="mord mathcal" style="margin-right:0.18472em;">J</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></div>
+      <p class="eq-text">Because a Clue Token's attention weight <span class="m"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>β</mi><mrow><mi>i</mi><mo separator="true">,</mo><mi>b</mi></mrow></msub></mrow><annotation encoding="application/x-tex">\beta_{i,b}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9805em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.05278em;">β</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0528em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">b</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span></span> is proportional to its routing probability, the task loss reaches every routing score <span class="m"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mrow><mi>i</mi><mo separator="true">,</mo><mi>b</mi></mrow></msub></mrow><annotation encoding="application/x-tex">s_{i,b}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7167em;vertical-align:-0.2861em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mpunct mtight">,</span><span class="mord mathnormal mtight">b</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span></span></span></span></span> directly. Under hard top-k training, this gradient is <b>zero</b> wherever it exists.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ INSIGHTS ============================ -->
+<section class="section" id="insights">
+  <div class="wrap">
+    <p class="eyebrow center reveal">Inside LeBA</p>
+    <h2 class="section-title center reveal">Clue Tokens keep the clue.</h2>
+    <p class="lead center reveal">Decode a Clue Token through the model's own output head (the logit lens) and it names what the question is about. The mean of the same block says almost nothing.</p>
+
+    <div class="card example-card reveal">
+      <div class="segmented" role="tablist" id="exampleTabs"></div>
+      <div class="example" id="example"></div>
+    </div>
+    <p class="fig-note center reveal">Top-3 decoded words for the same block, checkpoint and readout layer. Red outlines mark the block's 16 visual tokens. Gray glosses are English translations.</p>
+
+    <div class="stat-grid stat-grid-3">
+      <div class="stat reveal">
+        <div class="stat-value">6.4<span class="unit">×</span></div>
+        <div class="stat-label">higher top-1 probability</div>
+        <p class="stat-desc">on answer-related words: 0.256 for Clue Tokens vs 0.040 for block means, over 64 MLVU videos.</p>
+      </div>
+      <div class="stat reveal">
+        <div class="stat-value">0.893</div>
+        <div class="stat-label">block specificity</div>
+        <p class="stat-desc">up from 0.787 pretrained. Dense SFT (0.775) and MoBA (0.779) stay at the pretrained level.</p>
+      </div>
+      <div class="stat reveal">
+        <div class="stat-value">+14.7</div>
+        <div class="stat-label">points of routing hit rate</div>
+        <p class="stat-desc">for Clue keys over mean keys from the same weights, in the final 12 layers (49.6% vs 35.0%).</p>
+      </div>
+    </div>
+
+    <div class="card reveal transfer-card">
+      <div class="chart-head">
+        <div>
+          <h3 class="chart-title">A better fine-tuning recipe, even for dense attention.</h3>
+          <p class="chart-sub">Six-benchmark average (%), 8K training. LeBA-trained weights beat dense SFT under dense attention on every backbone, and lose at most 0.68 points when switched to 25% sparse attention.</p>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="bench transfer">
+          <thead><tr><th>Backbone</th><th>Dense SFT</th><th class="us">LeBA weights, dense</th><th>Gain</th><th class="us">LeBA weights, sparse 25%</th><th>Drop</th></tr></thead>
+          <tbody>
+            <tr><td>Qwen2.5-VL-3B</td><td>51.08</td><td class="us">53.17</td><td class="pos">+2.09</td><td class="us">52.67</td><td>0.50</td></tr>
+            <tr><td>Qwen2.5-VL-7B</td><td>54.44</td><td class="us">56.46</td><td class="pos">+2.02</td><td class="us">55.78</td><td>0.68</td></tr>
+            <tr><td>Qwen3-VL-8B</td><td>61.40</td><td class="us">61.83</td><td class="pos">+0.43</td><td class="us">61.50</td><td>0.33</td></tr>
+            <tr><td>InternVL2-2B</td><td>44.15</td><td class="us">44.63</td><td class="pos">+0.48</td><td class="us">44.62</td><td>0.01</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ ABLATIONS ============================ -->
+<section class="section alt" id="ablations">
+  <div class="wrap">
+    <p class="eyebrow center reveal">Ablations</p>
+    <h2 class="section-title center reveal">The bottleneck is the point.</h2>
+    <p class="lead center reveal">If queries can still peek at raw tokens during training, they lean on their pretrained keys, and the signal to the index and the router weakens. Every such alternative falls 1.6 to 2.7 points behind.</p>
+
+    <div class="duo">
+      <div class="card chart-card reveal">
+        <h3 class="chart-title">Post-training strategy</h3>
+        <p class="chart-sub">Average over five benchmarks (%). All use the Clue Token as the index; only LeBA hides raw tokens of earlier blocks.</p>
+        <div class="chart" id="chartTraining"></div>
+      </div>
+      <div class="card chart-card reveal">
+        <h3 class="chart-title">Block selection rule</h3>
+        <p class="chart-sub">Six-benchmark average (%) with the same LeBA weights. Only the rule that picks blocks changes.</p>
+        <div class="chart" id="chartRouter"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ ABSTRACT ============================ -->
+<section class="section" id="abstract">
+  <div class="wrap narrow">
+    <p class="eyebrow center reveal">Abstract</p>
+    <div class="abstract reveal">
+      <p>Long-video understanding with Video Large Language Models (Video-LLMs) is bottlenecked by the quadratic cost of dense attention over extensive visual contexts. Block-sparse attention alleviates this cost, but adapting a dense-pretrained model to it requires learning block indices and routing, which are inherently coupled yet not jointly optimized by the task loss in existing methods.</p>
+      <p>We present LeBA, a block-sparse attention framework that learns both from task supervision alone. LeBA introduces a Clue Token for each visual block, computed by the pretrained Transformer itself without additional parameters. During Clue Bottleneck Learning, preceding blocks are accessible only through their Clue Tokens within a shared attention softmax, so that routing scores act as attention weights and a single task loss optimizes both the index content and the routing distribution. At inference, the learned routing selects blocks whose raw tokens are retrieved for fine-grained understanding.</p>
+      <p>Across four backbones and six benchmarks, LeBA outperforms dense fine-tuning and existing efficient methods with a nominal 25% visual-token budget, while reducing post-training time by 20% relative to dense fine-tuning.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ CITE ============================ -->
+<section class="section alt" id="cite">
+  <div class="wrap narrow">
+    <p class="eyebrow center reveal">Citation</p>
+    <h2 class="section-title center reveal">BibTeX</h2>
+    <div class="bib reveal">
+      <button class="copy" id="copyBib" type="button">Copy</button>
+<pre id="bibtex">@misc{zhong2026leba,
+  title  = {Jointly Learning Block Indices and Routing
+            for Block-Sparse Long-Video LLMs},
+  author = {Zhong, Zuodong and Li, Handong and Hu, JiaKui and
+            Zhao, Guiyu and Wang, Yifan and Wang, Zhibin and
+            Chen, Xianing and Yu, Cheng and Liu, Jing and
+            Huang, Yixing and Guo, Longteng},
+  year   = {2026}
+}</pre>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p>LeBA · Learned Block Attention for long-video understanding.</p>
+    <p class="muted">All numbers are taken from the paper and its supplementary material.</p>
+    <p class="muted"><a href="../">Zuodong Zhong · Homepage</a></p>
+  </div>
+</footer>
+
+<script defer src="assets/main.js?v=6"></script>
+</body>
+</html>

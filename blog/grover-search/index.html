@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title lang="zh-CN">Grover 搜索：标记相位，放大正确答案的振幅 | 钟祚栋</title>
   <meta name="description" content="从四选一的完整推导出发，逐步执行 Oracle 和 Diffusion，观察振幅放大、测量概率与过度迭代。">
-  <meta name="theme-color" content="#e4e8d8">
+  <meta name="theme-color" content="#ffffff">
   <meta name="cloudflare-web-analytics-token" content="fadc7d9e94934e929d942f3db425607f">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Grover 搜索：标记相位，放大正确答案的振幅">
@@ -16,12 +16,11 @@
   <link rel="icon" type="image/jpeg" href="../../assets/images/头像.jpg?v=9dfdd1931b47">
   <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css?v=0.16.22">
   <link rel="stylesheet" href="../../site-theme.css?v=0325a12068d1">
-  <link rel="stylesheet" href="../article.css?v=2b4d66c6f065">
-  <link rel="stylesheet" href="../../site-header.css?v=9e99cc62615e">
-  <link rel="stylesheet" href="../quantum/demos.css?v=1">
-  <style>:root { --article-wash-start: #e4e8d8; --article-wash-middle: #eef0e5; --article-wash-end: #f6f7f0; --article-surface: #fbfcf8; --article-accent: #6b7950; --article-cover-image: url("/blog/quantum/grover-cover.svg"); }</style>
-  <script src="../../site.js?v=52d1408c00e5" defer></script>
-  <script src="../article.js?v=3" defer></script>
+  <link rel="stylesheet" href="../article.css?v=e60dad3fb051">
+  <link rel="stylesheet" href="../../site-header.css?v=2b32d54ed997">
+  <link rel="stylesheet" href="../quantum/demos.css?v=0805fcc24502">
+  <script src="../../site.js?v=e2db0b5bdfad" defer></script>
+  <script src="../article.js?v=e7279584c560" defer></script>
   <script src="../quantum/quantum-math.js?v=1" defer></script>
   <script src="../quantum/demos.js?v=1" defer></script>
   <script src="../../analytics.js?v=1" defer></script>
@@ -31,47 +30,32 @@
   <header class="site-header">
     <div class="site-header-inner">
       <a class="site-name" href="../../" data-zh="钟祚栋">Zuodong Zhong</a>
-      <nav class="site-nav" data-site-nav aria-label="Main navigation">
-        <a href="../../#about" data-zh="简介">About</a>
-        <a href="../../#news" data-zh="动态">News</a>
-        <a href="../../#publications" data-zh="论文">Publications</a>
-        <a href="../../#experience" data-zh="经历">Experience</a>
-        <a href="../" class="is-active" data-zh="博客">Blog</a>
+      <nav class="site-nav article-chapters" data-site-nav data-contents aria-label="文章目录">
+        <a href="#intro">从验证到搜索</a>
+        <a href="#oracle">Oracle</a>
+        <a href="#diffusion">Diffusion</a>
+        <a href="#four">四选一</a>
+        <a href="#iterations">迭代次数</a>
+        <a href="#references">回看这组笔记</a>
       </nav>
       <div class="site-tools">
+        <a class="site-blog is-active" href="../"><span data-zh="博客">Blog</span></a>
         <button class="site-language" type="button" data-language-toggle aria-label="切换到中文" hidden><span data-language="en">EN</span><span data-language="zh" lang="zh-CN">中</span></button>
       </div>
     </div>
   </header>
-  <main class="article-layout" lang="zh-CN">
-    <aside class="article-sidebar">
-      <details class="article-toc" open>
-        <summary><span class="toc-desktop-label">TABLE OF CONTENTS</span><span class="toc-mobile-label">文章目录</span><svg class="toc-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-        <nav aria-label="文章目录">
-          <a href="#intro">从“验证答案”到“更容易找到答案”</a>
-          <a href="#oracle">Oracle：标记答案，却还没有提高概率</a>
-          <a href="#diffusion">Diffusion：以平均振幅为中心反射</a>
-          <a href="#four">四选一：完整算一次</a>
-          <a href="#iterations">为什么不能无限次放大？</a>
-          <a href="#references">回看这组笔记</a>
-        </nav>
-      </details>
-      <a class="article-back" href="../?collection=quantum"><span aria-hidden="true">←</span> 量子计算专栏</a>
-    </aside>
-    <article class="article-content">
-      <figure class="article-cover"><img src="../quantum/grover-cover.svg" width="1400" height="740" fetchpriority="high" alt="Grover 搜索原创概念封面"></figure>
-      <header class="article-header">
-        <div class="article-meta">
-          <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18"/></svg><time datetime="2026-10-16">2026 年 10 月 16 日</time></span>
-          <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 3"/></svg>11 分钟阅读</span>
-          <span class="article-tags"><a href="../?collection=quantum">quantum</a><span aria-hidden="true">/</span><a href="../?tag=grover">grover</a></span>
-        </div>
+  <main class="article-shell" lang="zh-CN">
+    <article class="article">
+      <header class="article-head">
+        <div class="article-backdrop" aria-hidden="true"><img src="../quantum/grover-cover-v2.jpg" width="1727" height="911" fetchpriority="high" alt=""></div>
+        <p class="article-crumb"><a href="../">博客</a><span aria-hidden="true">›</span><a href="../?collection=quantum">量子计算</a><span aria-hidden="true">›</span><span>学习 03</span></p>
+        <p class="article-eyebrow"><span><time datetime="2026-10-16">2026 年 10 月 16 日</time></span><span>11 分钟阅读</span></p>
         <h1>Grover 搜索</h1>
-        <p class="article-subtitle">标记相位，放大正确答案的振幅</p>
-        <p class="article-byline">钟祚栋 <span aria-hidden="true">/</span> 学习笔记</p>
-        <a class="article-series" href="../?collection=quantum"><span>Quantum Notes · 量子计算入门</span><span class="series-lesson">学习 03 <span aria-hidden="true">↗</span></span></a>
+        <p class="article-standfirst">标记相位，放大正确答案的振幅</p>
+        <a class="article-author" href="../../"><img src="../../assets/images/头像.jpg?v=9dfdd1931b47" width="36" height="36" alt=""><span>钟祚栋</span><span class="article-author-role">学习笔记</span></a>
       </header>
-<section class="article-section" id="intro"><h2><a class="heading-anchor" href="#intro" aria-label="链接到此章节">#</a>从“验证答案”到“更容易找到答案”</h2>
+      <div class="article-content">
+<section class="article-section" id="intro"><h2>从“验证答案”到“更容易找到答案”<a class="heading-anchor" href="#intro" aria-label="链接到此章节">¶</a></h2>
 
 <p>笔记的最后一页写下了一个很有吸引力的想法：如果能判断某个候选是不是答案，能不能把判断规则放进量子电路，让正确答案更容易被测到？</p>
 <p>Grover 搜索给出了一个清楚的例子。与<a href="../quantum-neural-networks/">上一篇的 QNN</a>不同，它不靠训练参数拟合数据，而是设计两种反射：<strong>Oracle 改变相位，Diffusion 把相位差转成振幅差。</strong>读这篇只需要前面关于<a href="../quantum-computing-basics/#interference">相位与干涉</a>的基础。</p>
@@ -79,7 +63,7 @@
 
 </section>
 
-<section class="article-section" id="oracle"><h2><a class="heading-anchor" href="#oracle" aria-label="链接到此章节">#</a>Oracle：标记答案，却还没有提高概率</h2>
+<section class="article-section" id="oracle"><h2>Oracle：标记答案，却还没有提高概率<a class="heading-anchor" href="#oracle" aria-label="链接到此章节">¶</a></h2>
 
 <p>设有 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><msup><mn>2</mn><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">N=2^n</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">N</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6644em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span> 个候选，验证规则 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>∈</mo><mo stretchy="false">{</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">f(x)\in\{0,1\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10764em;">f</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">}</span></span></span></span> 在正确候选上取 1。先用 H 门制备均匀叠加：</p>
 <div class="equation" tabindex="0" role="group" aria-label="公式，可横向滚动"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi mathvariant="normal">∣</mi><mi>s</mi><mo stretchy="false">⟩</mo><mo>=</mo><msup><mi>H</mi><mrow><mo>⊗</mo><mi>n</mi></mrow></msup><mi mathvariant="normal">∣</mi><mn>0</mn><msup><mo stretchy="false">⟩</mo><mrow><mo>⊗</mo><mi>n</mi></mrow></msup><mo>=</mo><mfrac><mn>1</mn><msqrt><mi>N</mi></msqrt></mfrac><munderover><mo>∑</mo><mrow><mi>x</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>N</mi><mo>−</mo><mn>1</mn></mrow></munderover><mi mathvariant="normal">∣</mi><mi>x</mi><mo stretchy="false">⟩</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">|s\rangle=H^{\otimes n}|0\rangle^{\otimes n}=\frac1{\sqrt N}\sum_{x=0}^{N-1}|x\rangle.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">∣</span><span class="mord mathnormal">s</span><span class="mclose">⟩</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0713em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.08125em;">H</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8213em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">⊗</span><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span><span class="mord">∣0</span><span class="mclose"><span class="mclose">⟩</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8213em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">⊗</span><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:3.0954em;vertical-align:-1.2671em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.1833em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.9267em;"><span class="svg-align" style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;padding-left:0.833em;">N</span></span><span style="top:-2.8867em;"><span class="pstrut" style="height:3em;"></span><span class="hide-tail" style="min-width:0.853em;height:1.08em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="1.08em" viewBox="0 0 400000 1080" preserveAspectRatio="xMinYMin slice"><path d="M95,702
@@ -115,7 +99,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 
 </section>
 
-<section class="article-section" id="diffusion"><h2><a class="heading-anchor" href="#diffusion" aria-label="链接到此章节">#</a>Diffusion：以平均振幅为中心反射</h2>
+<section class="article-section" id="diffusion"><h2>Diffusion：以平均振幅为中心反射<a class="heading-anchor" href="#diffusion" aria-label="链接到此章节">¶</a></h2>
 
 <p>接下来施加：</p>
 <div class="equation" tabindex="0" role="group" aria-label="公式，可横向滚动"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>D</mi><mo>=</mo><mn>2</mn><mi mathvariant="normal">∣</mi><mi>s</mi><mo stretchy="false">⟩</mo><mo stretchy="false">⟨</mo><mi>s</mi><mi mathvariant="normal">∣</mi><mo>−</mo><mi>I</mi><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">D=2|s\rangle\langle s|-I.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">D</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">2∣</span><span class="mord mathnormal">s</span><span class="mclose">⟩</span><span class="mopen">⟨</span><span class="mord mathnormal">s</span><span class="mord">∣</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">I</span><span class="mord">.</span></span></span></span></span></div>
@@ -128,7 +112,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 
 </section>
 
-<section class="article-section" id="four"><h2><a class="heading-anchor" href="#four" aria-label="链接到此章节">#</a>四选一：完整算一次</h2>
+<section class="article-section" id="four"><h2>四选一：完整算一次<a class="heading-anchor" href="#four" aria-label="链接到此章节">¶</a></h2>
 
 <p>设目标是 <code>10</code>。四个候选的初始振幅都是 0.5，Oracle 只把目标的符号翻转：</p>
 <table class="quantum-table"><thead><tr><th scope="col">候选</th><th scope="col">初始振幅</th><th scope="col">Oracle 后</th><th scope="col">Diffusion 后</th></tr></thead><tbody><tr><td>00</td><td>+0.5</td><td>+0.5</td><td>0</td></tr><tr><td>01</td><td>+0.5</td><td>+0.5</td><td>0</td></tr><tr><td><strong>10</strong></td><td>+0.5</td><td>−0.5</td><td>1</td></tr><tr><td>11</td><td>+0.5</td><td>+0.5</td><td>0</td></tr></tbody></table>
@@ -141,7 +125,7 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 
 </section>
 
-<section class="article-section" id="iterations"><h2><a class="heading-anchor" href="#iterations" aria-label="链接到此章节">#</a>为什么不能无限次放大？</h2>
+<section class="article-section" id="iterations"><h2>为什么不能无限次放大？<a class="heading-anchor" href="#iterations" aria-label="链接到此章节">¶</a></h2>
 
 <p>若 N 个候选里有 M 个答案，令：</p>
 <div class="equation" tabindex="0" role="group" aria-label="公式，可横向滚动"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>sin</mi><mo>⁡</mo><mi>ϑ</mi><mo>=</mo><msqrt><mfrac><mi>M</mi><mi>N</mi></mfrac></msqrt><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">\sin\vartheta=\sqrt{\frac MN}.</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mop">sin</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">ϑ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.44em;vertical-align:-0.769em;"></span><span class="mord sqrt"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.671em;"><span class="svg-align" style="top:-4.4em;"><span class="pstrut" style="height:4.4em;"></span><span class="mord" style="padding-left:1em;"><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3603em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10903em;">N</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.10903em;">M</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span><span style="top:-3.631em;"><span class="pstrut" style="height:4.4em;"></span><span class="hide-tail" style="min-width:1.02em;height:2.48em;"><svg xmlns="http://www.w3.org/2000/svg" width="400em" height="2.48em" viewBox="0 0 400000 2592" preserveAspectRatio="xMinYMin slice"><path d="M424,2478
@@ -208,19 +192,19 @@ M834 80h400000v40h-400000z"/></svg></span></span></span><span class="vlist-s">�
 
 </section>
 
-<section class="article-section" id="references"><h2><a class="heading-anchor" href="#references" aria-label="链接到此章节">#</a>回看这组笔记</h2>
+<section class="article-section" id="references"><h2>回看这组笔记<a class="heading-anchor" href="#references" aria-label="链接到此章节">¶</a></h2>
 
 <p>这三个部分终于连在了一起：复振幅让状态拥有相位；酉门让这些振幅相干地演化；测量把它们变成经典结果。QNN 用损失函数来调整演化，Grover 则直接设计相位标记与反射。</p>
 <p>对我而言，入门时最有用的区分是：状态不等于测量结果，叠加不等于纠缠，联合空间很大也不等于能免费读出其中所有信息。先把这些区别算清楚，才更容易判断一个量子算法究竟利用了什么。</p>
 <ol class="article-references"><li><a href="https://arxiv.org/abs/quant-ph/9605043">Lov K. Grover · A fast quantum mechanical algorithm for database search</a>，1996：原始搜索算法论文。</li><li><a href="https://quantum.cloud.ibm.com/learning/en/courses/fundamentals-of-quantum-algorithms/grover-algorithm/grover-algorithm-description">John Watrous / IBM Quantum Learning · Grover's algorithm description</a>：Oracle、Grover 操作与算法流程。</li><li><a href="https://quantum.cloud.ibm.com/learning/en/courses/fundamentals-of-quantum-algorithms/grover-algorithm/analysis">IBM Quantum Learning · Grover's algorithm analysis</a>：二维旋转与成功概率。</li></ol>
 
 </section>
-
-      <nav class="quantum-series-nav" aria-label="量子计算系列文章"><a href="../quantum-computing-basics/">01 · 量子计算入门 →</a><a href="../quantum-neural-networks/">02 · 量子神经网络 →</a></nav>
-      <footer class="article-end"><p>根据自己的手写笔记与整理稿编辑。封面、电路图及交互演示均为本站绘制；数值为理想模型的教学计算。</p><a href="../?collection=quantum">← 量子计算专栏</a><a href="../">全部文章 →</a></footer>
+        <p class="article-note">根据自己的手写笔记与整理稿编辑。封面、电路图及交互演示均为本站绘制；数值为理想模型的教学计算。</p>
+        <nav class="article-foot" aria-label="继续阅读"><a href="../quantum-neural-networks/" rel="prev"><span class="visually-hidden">上一篇：</span><span aria-hidden="true">← </span>学习 02 · 量子神经网络</a><a href="../">全部文章<span aria-hidden="true"> →</span></a></nav>
+      </div>
     </article>
   </main>
-  <footer class="blog-footer" lang="zh-CN"><p>© 2026 钟祚栋</p><p>阅读布局参考 <a href="https://axi404.top/blog/embodied-talk-5">Axi’s Blog</a></p></footer>
-  <a class="reading-return" href="#top" aria-label="回到文章顶部"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg><span data-reading-percent>0%</span></a>
+  <footer class="blog-footer" lang="zh-CN"><p>© 2026 钟祚栋</p><p>阅读布局参考 <a href="https://wenhaochai.com/blogs.html">Wenhao Chai’s blog</a></p></footer>
+  <a class="reading-return" href="#top" aria-label="回到顶部" lang="zh-CN"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12 6-6 6 6M12 6v14"/></svg><span data-reading-percent aria-hidden="true"></span></a>
 </body>
 </html>

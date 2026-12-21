@@ -8,22 +8,22 @@ My personal academic website, featuring my research, publications, and academic 
 
 ## 博客
 
-博客列表位于 `blog/index.html`。个人主页、博客列表和文章页共用同一个顶部导航，布局参考 [Haoyi Zhu](https://www.haoyizhu.site/)：左侧姓名回到主页，中间是 `About / News / Publications / Experience / Blog`（简介 / 动态 / 论文 / 经历 / 博客），右侧是 `EN | 中` 语言切换。在主页上，链接跳到对应章节并随滚动高亮当前章节；在博客页上，章节链接回到主页对应位置，`Blog` 保持高亮。页眉参考 [DeepSeek Harness](https://www.deepseek.com/harness/) 的滚动收拢交互：顶部舒展开，向下滚动超过 48px 后姓名和语言切换向中间靠拢，浮现圆角毛玻璃底板；回到距顶部 24px 内时展开。桌面收拢宽度为 840px（按实际导航宽度调整），手机保留两行与可横滑链接。页眉始终吸顶，占位高度不变，章节跳转预留遮挡空间；系统减少动态效果时直接切换状态。页眉样式在 `site-header.css`。全站共用的字体、颜色和 1040px 内容宽度集中在 `site-theme.css`，每个页面都要先加载它，再加载自己的样式。页眉、博客列表（`blog/blog.css`）和文章页使用无衬线字体；主页（`styles.css`）保留学术主页的衬线字体、蓝色章节标题与标题下的细线，并共用同一链接蓝色和内容宽度。文章页保留各自的阅读色调。页眉 HTML 直接写在 `index.html`、`blog/index.html` 和 `content/*.html` 中，导航不依赖 JavaScript。修改页眉结构时需同步这些源文件，再运行 `npm run build:blog`。
+博客列表位于 `blog/index.html`。个人主页、博客列表和文章页共用同一个顶部导航，布局参考 [Haoyi Zhu](https://www.haoyizhu.site/)：左侧姓名回到主页，右侧依次是 `Blog`（博客）和 `EN | 中` 语言切换，这三样在每个页面都处在同一位置；中间是每页都相同的 500px 固定区域，内容随页面变化：主页和博客列表是 `About / News / Publications / Experience / Awards`（简介 / 动态 / 论文 / 经历 / 荣誉，Awards 指向 `#honors`），文章页是这篇文章的章节；放不下时可横向滑动。在主页上，链接跳到对应章节并随滚动高亮当前章节（滚到页面最底部时高亮最后一节）；在博客列表上，它们回到主页对应位置。`Blog` 是和其他页眉链接一样的文字链接，没有边框，悬停时出现浅蓝底；在博客列表和文章页上保持浅蓝底，与主页当前章节的高亮一致。页眉参考 [DeepSeek Harness](https://www.deepseek.com/harness/) 的滚动收拢交互：顶部舒展开，向下滚动超过 48px 后姓名和语言切换向中间靠拢，浮现圆角毛玻璃底板；回到距顶部 24px 内时展开。桌面收拢宽度在每个页面都是 840px，手机保留两行与可横滑链接。页眉始终吸顶，占位高度不变，章节跳转预留遮挡空间；系统减少动态效果时直接切换状态。页眉样式在 `site-header.css`。全站共用的字体、颜色和 1040px 内容宽度集中在 `site-theme.css`，每个页面都要先加载它，再加载自己的样式。页眉、博客列表（`blog/blog.css`）和文章页使用无衬线字体；主页（`styles.css`）保留学术主页的衬线字体、蓝色章节标题与标题下的细线，并共用同一链接蓝色和内容宽度。页眉 HTML 直接写在 `index.html`、`blog/index.html` 和 `content/*.html` 中，导航不依赖 JavaScript。修改页眉结构时需同步这些源文件，再运行 `npm run build:blog`。
 
-博客布局参考 [Axi's Blog](https://axi404.top/blog/research)，主页保持统一的浅灰白色调；文章使用横向封面卡片，标题与简介叠在轻度虚化、渐隐的图片上。卡片高度随文字自然增长，手机上会加强遮罩以保证可读性。列表本身不需要安装依赖或构建，可直接部署到 GitHub Pages。
+博客列表参考 [柴文浩的博客](https://wenhaochai.com/blogs.html)：标题与一句介绍，下面一行文字筛选「全部 / 量子计算 / Diffusion + RL」，然后每篇一行：日期 · 系列 · 阅读时间、标题、一句话摘要和「阅读」「知乎原文」链接，行间一条细线。不放封面、标签按钮、搜索框和侧栏；封面只在主页的 Blogs 区块和文章页中使用。文章页里的 `?collection=` 与 `?tag=` 链接仍会筛选列表。列表本身不需要安装依赖或构建，可直接部署到 GitHub Pages。
 
 目前有六篇可在本站完整阅读的学习笔记，分为量子计算与扩散模型两个系列。量子计算系列根据作者提供的手写笔记与整理稿编辑，日期为本站整理发布日期；扩散模型系列的日期为知乎原文显示的最后编辑日期，不是首次发布日期。
 
-| 文章 | 正文源文件 | 生成页面 | 文章色调 |
+| 文章 | 正文源文件 | 生成页面 | 系列 |
 | --- | --- | --- | --- |
-| 量子计算入门 | `content/quantum-computing-basics.html` | `blog/quantum-computing-basics/index.html` | 雾蓝 |
-| 量子神经网络 | `content/quantum-neural-networks.html` | `blog/quantum-neural-networks/index.html` | 灰紫 |
-| Grover 搜索 | `content/grover-search.html` | `blog/grover-search/index.html` | 苔绿 |
-| Score-based Generative Models | `content/score-based-generative-models.html` | `blog/score-based-generative-models/index.html` | 暖灰与金棕 |
-| DDPM：从逐步去噪到一步加噪 | `content/ddpm.html` | `blog/ddpm/index.html` | 冷蓝灰 |
-| DDIM：相同前向分布与跳步采样 | `content/ddim.html` | `blog/ddim/index.html` | 灰绿与墨绿 |
+| 量子计算入门 | `content/quantum-computing-basics.html` | `blog/quantum-computing-basics/index.html` | 量子计算 · 学习 01 |
+| 量子神经网络 | `content/quantum-neural-networks.html` | `blog/quantum-neural-networks/index.html` | 量子计算 · 学习 02 |
+| Grover 搜索 | `content/grover-search.html` | `blog/grover-search/index.html` | 量子计算 · 学习 03 |
+| DDPM：从逐步去噪到一步加噪 | `content/ddpm.html` | `blog/ddpm/index.html` | Diffusion + RL · 学习 01 |
+| DDIM：相同前向分布与跳步采样 | `content/ddim.html` | `blog/ddim/index.html` | Diffusion + RL · 学习 02 |
+| Score-based Generative Models | `content/score-based-generative-models.html` | `blog/score-based-generative-models/index.html` | Diffusion + RL · 学习 03 |
 
-文章采用与各自封面相配的渐变背景、封面柔光、右侧目录、阅读进度、移动端折叠目录和可横向滚动的公式排版。文章页使用独立的 `blog/article.css`，不继承首页样式。每篇正文在源文件的 `:root` 样式中设置自己的 `--article-wash-start`、`--article-wash-middle`、`--article-wash-end`、`--article-surface`、`--article-accent` 和 `--article-cover-image`。链接、校注、引用、算法与目录强调色均从 `--article-accent` 自动派生；需要微调时可覆盖 `--article-accent-strong`、`--article-accent-muted`、`--article-accent-line`、`--article-accent-rule`、`--article-accent-soft`、`--article-accent-soft-hover` 和 `--article-selection`。封面变量使用以 `/blog/` 开头的站点根相对路径。
+文章页的排版参考 [Wenhao Chai 的博客文章](https://wenhaochai.com/blogs.html)：文章区与页眉同宽、左右对齐（桌面 1040px，与 `site-header.css` 同样的断点）；正文是靠左的 720px 阅读栏（每行约 42 个汉字），1120px 以上的屏幕把「整理校注」和论文卡片移到右侧页边（272px），与它们所跟的段落齐平，页边右缘对齐页眉右缘；更窄的屏幕上它们回到正文中。依次是面包屑（博客 › 系列 › 学习 0N）、日期与阅读时间、大标题、一句副标题、作者行，然后是正文。封面不单独占位，而是铺满页面顶部，作为标题区的淡背景（`.article-backdrop`）：在页眉后方和左侧标题处更淡，向下渐隐为白色。文章页的页眉不放首页的 About / News / Publications / Experience，而是放这篇文章的章节（`<nav class="site-nav article-chapters" data-site-nav data-contents>`），右侧是「Blog」和语言切换；章节固定占 500px（因此每篇文章的浮动页眉都是 840px，与首页和博客列表一致），章节少时居中，放不下时可横向滑动（手机上在页眉第二行）；正在读的章节落在页眉的浅蓝胶囊上，胶囊随阅读位置滑动。页眉里的章节名用短标签，正文标题保持完整。正文统一使用站点无衬线字体和站点蓝色，链接平时是浅蓝细线，悬停时一条蓝线从左向右扫过；图片加载后淡入，点击可放大查看；`¶` 在悬停章节标题时出现；文末只有整理说明和一行链接：左边是同系列上一篇（第一篇为「← 全部文章」），右边是下一篇（最后一篇为「全部文章 →」）。文章页使用独立的 `blog/article.css` 与 `blog/article.js`，不继承首页样式。
 
 ### 编辑文章与公式
 
@@ -42,21 +42,25 @@ npm run build:blog
 
 新增文章时：
 
-1. 新建 `content/<slug>.html`，设置标题、正文、配色与封面，将文章素材放在 `blog/<slug>/`，然后执行批量构建。在 `blog/index.html` 的 `.post-list` 内复制一个 `<article data-post>`，按专栏系列顺序或日期安排（当前扩散模型系列按学习 01 → 02 → 03 排列）；填写标题、摘要、链接和准确日期，并替换 `.post-art img` 的封面路径。链接既可以指向知乎，也可以指向本站的文章文件，例如 `./my-new-post/`（对应 `blog/my-new-post/index.html`）。
-2. 填写 `data-collection`、空格分隔的 `data-tags`，以及中英文搜索关键词 `data-search`。新增专栏或标签时，在筛选按钮中添加对应的 `data-filter`。搜索与专栏/标签筛选可组合使用。
+1. 复制同系列的一篇 `content/<slug>.html` 作为起点，改写页眉 `[data-contents]` 里的章节短标签（每项链接到正文 `section` 的 `id`）、面包屑里的「学习 0N」、日期行、标题、副标题、封面、正文、文末整理说明；同时更新本篇与相邻文章 `.article-foot` 里的上一篇/下一篇链接。文章素材放在 `blog/<slug>/`，然后执行批量构建。在 `blog/index.html` 的 `.post-list` 内复制一个 `<article class="post-row" data-post>`，按专栏系列顺序安排（当前每个系列都按学习 01 → 02 → 03 排列）；填写日期行、标题（主标题与副标题用冒号连接）、一句话摘要和链接，有知乎原文时加上「知乎原文」链接。链接既可以指向知乎，也可以指向本站的文章文件，例如 `./my-new-post/`（对应 `blog/my-new-post/index.html`）。
+2. 填写 `data-collection` 和空格分隔的 `data-tags`（文章页的 `?tag=` 链接会用到）。新增专栏时，在 `.blog-filters` 里加一个 `data-collection-link` 链接。
 3. 英文文案放在元素正文，中文放在同一元素的 `data-zh` 中；`data-zh` 只用于纯文本元素。中文文章标题也可以直接保留中文并设置 `lang="zh-CN"`。新增独立文章页时可复用 `site.js`，并给 `<title>` 设置 `data-zh` 以支持双语标题。
-4. 同步文章计数的静态默认值，保证关闭 JavaScript 时仍显示正确的数量。脚本启用后会自动计算数量；正文列表和文章链接在不启用 JavaScript 时也能正常访问。
+4. 列表和文章链接在不启用 JavaScript 时也能正常访问，只是不做筛选。
 5. `index.html` 的 Blogs（博客）区块保留精选文章，不自动同步完整博客列表；本次量子计算系列只加入博客页，首页原有三项保持不变。为兼容原有链接和样式，区块仍保留 `writing` 锚点与 `.writing-list` 类名。只有需要在首页展示文章时才添加项目；已有精选文章的缩略图为封面的 360px 副本 `blog/<slug>/thumb.jpg`。
 
 ### 量子计算交互演示
 
-`blog/quantum/` 保存封面、两张根据手写笔记重画的电路图，以及不依赖第三方运行时的交互样式和脚本。当前三张封面使用原来的 `basics-cover.svg`、`qnn-cover.svg`、`grover-cover.svg`。内置 imagegen 生成的轻纸纹、半透明叠印版本作为备选保留：`basics-cover-v2.jpg`、`qnn-cover-v2.jpg`、`grover-cover-v2.jpg`；同名 `.png` 保留原图，`*-cover-v2-prompt.txt` 记录完整提示词与生成来源。封面是概念插画，不是实验数据或精确电路图。
+`blog/quantum/` 保存封面、两张根据手写笔记重画的电路图，以及不依赖第三方运行时的交互样式和脚本。文章页标题区的背景使用内置 imagegen 生成的无文字、轻纸纹版本：`basics-cover-v2.jpg`、`qnn-cover-v2.jpg`、`grover-cover-v2.jpg`（原来的 `basics-cover.svg`、`qnn-cover.svg`、`grover-cover.svg` 带有文字，仍用作分享预览图）；同名 `.png` 保留原图，`*-cover-v2-prompt.txt` 记录完整提示词与生成来源。封面是概念插画，不是实验数据或精确电路图。
 
 五个演示分别为：布洛赫球与单比特门、相位干涉、Bell 态与经典混合态的联合测量、单 qubit QNN 的参数位移训练、Grover 分步振幅放大。数值为理想模型的教学计算；采样按钮表示独立重复制备和测量，不模拟硬件噪声。
 
 数学计算集中在 `quantum-math.js`，界面在 `demos.js` / `demos.css`。QNN 的九个软目标由文中公开的正弦公式生成；训练通过当前输出的参数位移梯度和损失链式法则更新参数。关闭 JavaScript 时，正文、预渲染公式、电路图与默认示例仍可阅读，交互控件禁用。`npm test` 包含酉门、相位不变性、联合测量、梯度、训练收敛与 Grover 成功概率的数值检查。
 
 本地预览：在仓库根目录运行 `python3 -m http.server 8000 --bind 127.0.0.1`，打开 `http://127.0.0.1:8000/blog/`。页面复用首页的语言偏好与访问统计排除设置。
+
+## LeBA 项目主页
+
+`leba/` 是论文 LeBA（Jointly Learning Block Indices and Routing for Block-Sparse Long-Video LLMs）的独立宣传页，入口为 `/leba/`。页面采用 Apple 风格的独立样式，不使用站点页眉；图表为手写 SVG，公式预渲染为 KaTeX HTML 并复用 `assets/vendor/katex/`，不依赖 CDN。访问统计复用 `analytics.js`。论文与代码公开后，按 [`leba/README.md`](leba/README.md) 把 “soon” 按钮改成链接并更新 BibTeX。
 
 ## 访问统计
 

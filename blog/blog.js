@@ -1,62 +1,52 @@
 (() => {
+  // Filters the post list by ?collection= (All / Quantum Notes / Diffusion + RL) or by ?tag=,
+  // which the article pages link to. Without JavaScript every post stays visible.
   const posts = [...document.querySelectorAll('[data-post]')];
-  const search = document.querySelector('#blog-search');
-  const filters = [...document.querySelectorAll('[data-filter]')];
-  const collections = [...document.querySelectorAll('[data-collection-link]')];
-  const empty = document.querySelector('.blog-empty');
-  const count = document.querySelector('[data-visible-count]');
-  if (!search || !empty || !count) return;
+  const links = [...document.querySelectorAll('[data-collection-link]')];
+  const tagFilter = document.querySelector('[data-tag-filter]');
+  const tagName = document.querySelector('[data-tag-name]');
+  if (!posts.length || !links.length) return;
 
-  // Keep both languages searchable even after the shared language switch runs.
-  const searchableText = posts.map((post) => [
-    post.textContent, post.dataset.search,
-    ...[...post.querySelectorAll('[data-zh]')].flatMap((element) => [element.dataset.zh, element.dataset.en]),
-  ].join(' ').normalize('NFKC').toLowerCase());
-  const params = new URLSearchParams(window.location.search);
-  const requestedFilter = params.get('collection') || params.get('tag');
-  const validFilter = posts.some((post) => post.dataset.collection === requestedFilter)
-    || filters.some((button) => button.dataset.filter === requestedFilter);
-  let activeFilter = validFilter ? requestedFilter : 'all';
+  const collections = new Set(posts.map((post) => post.dataset.collection));
+  const tagsOf = (post) => (post.dataset.tags || '').split(/\s+/).filter(Boolean);
+  const tags = new Set(posts.flatMap(tagsOf));
 
-  function update() {
-    const words = search.value.normalize('NFKC').trim().toLowerCase().split(/\s+/).filter(Boolean);
-    let visible = 0;
-    posts.forEach((post, index) => {
-      const matchesFilter = activeFilter === 'all' || post.dataset.collection === activeFilter || (post.dataset.tags || '').split(/\s+/).includes(activeFilter);
-      const matchesSearch = words.every((word) => searchableText[index].includes(word));
-      post.hidden = !(matchesFilter && matchesSearch);
-      if (!post.hidden) visible += 1;
+  function read() {
+    const params = new URLSearchParams(window.location.search);
+    const collection = params.get('collection');
+    const tag = params.get('tag');
+    if (collections.has(collection)) return { collection };
+    if (tags.has(tag)) return { tag };
+    return {};
+  }
+
+  // Tags keep the spelling the old topic buttons used.
+  const labels = { qnn: 'QNN', grover: 'Grover', ddpm: 'DDPM', ddim: 'DDIM' };
+  const tagLabel = (tag) => labels[tag] || tag.replace(/-/g, ' ');
+
+  function render({ collection, tag }) {
+    posts.forEach((post) => {
+      post.hidden = Boolean(collection && post.dataset.collection !== collection)
+        || Boolean(tag && !tagsOf(post).includes(tag));
+      post.classList.remove('is-last');
     });
-    count.textContent = visible;
-    empty.hidden = visible !== 0;
-    filters.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.filter === activeFilter)));
-    collections.forEach((link) => {
-      if (link.dataset.collectionLink === activeFilter) link.setAttribute('aria-current', 'true');
+    // The last visible row drops its rule, even when hidden rows follow it.
+    posts.filter((post) => !post.hidden).at(-1)?.classList.add('is-last');
+    links.forEach((link) => {
+      const current = link.dataset.collectionLink === (collection || (tag ? '' : 'all'));
+      if (current) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
+    tagFilter.hidden = !tag;
+    tagName.textContent = tag ? tagLabel(tag) : '';
   }
 
-  filters.forEach((button) => button.addEventListener('click', () => {
-    activeFilter = button.dataset.filter === activeFilter ? 'all' : button.dataset.filter;
-    update();
+  links.forEach((link) => link.addEventListener('click', (event) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    history.replaceState(null, '', link.getAttribute('href'));
+    render(read());
   }));
-  search.addEventListener('input', update);
-  document.querySelector('[data-reset]').addEventListener('click', () => {
-    activeFilter = 'all';
-    search.value = '';
-    update();
-    search.focus();
-  });
 
-  function updateLanguage() {
-    const chinese = document.documentElement.lang.startsWith('zh');
-    search.placeholder = chinese ? '搜索文章…' : 'Search posts…';
-    document.querySelector('.tag-filters').setAttribute('aria-label', chinese ? '标签筛选' : 'Tags');
-    document.querySelectorAll('.post-tags').forEach((element) => element.setAttribute('aria-label', chinese ? '标签' : 'Tags'));
-  }
-  new MutationObserver(updateLanguage).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
-  document.querySelector('[data-total-count]').textContent = posts.length;
-  document.querySelectorAll('[data-blog-controls]').forEach((element) => { element.hidden = false; });
-  updateLanguage();
-  update();
+  render(read());
 })();

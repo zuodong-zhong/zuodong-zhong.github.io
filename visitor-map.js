@@ -3,13 +3,15 @@
   if (!root) return;
 
   const status = root.querySelector('[data-visitor-status]');
-  const totals = root.querySelector('[data-visitor-totals]');
-  const since = root.querySelector('[data-visitor-since]');
+  const regions = root.querySelector('[data-visitor-regions]');
   const points = root.querySelector('[data-visitor-points]');
   const countries = root.querySelector('[data-visitor-countries]');
   const compactCount = root.querySelector('[data-visitor-count]');
   const beacon = root.querySelector('[data-visitor-beacon]');
   const card = root.querySelector('.visitor-map-card');
+  const toggle = root.querySelector('.visitor-map-toggle');
+  const drawer = root.querySelector('.visitor-map-drawer');
+  const inner = root.querySelector('.visitor-map-drawer-inner');
   const retry = root.querySelector('[data-visitor-retry]');
   const configured = document.querySelector('meta[name="visitor-map-endpoint"]')?.content.trim();
   let endpoint;
@@ -20,14 +22,21 @@
 
   let state = endpoint ? 'loading' : 'unavailable';
   let data;
+  let rows = [];
+  let labels = { full: '', short: '' };
   let loading = false;
+  let open = false;
   const text = (en, zh) => document.documentElement.lang.startsWith('zh') ? zh : en;
 
   function render() {
     const locale = document.documentElement.lang;
     const number = new Intl.NumberFormat(locale);
+    const compact = new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 });
     const names = typeof Intl.DisplayNames === 'function' ? new Intl.DisplayNames([locale], { type: 'region' }) : null;
     const countryName = (code) => code === 'ZZ' ? text('Unknown location', '未知位置') : names?.of(code) || code;
+    // The region grid uses short names ("US", "UK"); the full name stays in the tooltip.
+    const shortNames = typeof Intl.DisplayNames === 'function' ? new Intl.DisplayNames([locale], { type: 'region', style: 'short' }) : null;
+    const shortName = (code) => code === 'ZZ' ? countryName(code) : shortNames?.of(code) || countryName(code);
     status.textContent = {
       loading: text('Loading visitor statistics…', '正在加载访客统计…'),
       unavailable: text('Visitor statistics are not available yet.', '访客统计暂未开放。'),
@@ -36,32 +45,40 @@
       ready: '',
     }[state];
     retry.hidden = state !== 'error';
-    totals.hidden = !data;
-    since.hidden = !data?.since;
+    regions.textContent = '';
+    labels = { full: '', short: '' };
+    rows = [];
     compactCount.textContent = data
-      ? new Intl.NumberFormat(locale, { notation: 'compact', maximumFractionDigits: 1 }).format(data.total)
+      ? compact.format(data.total)
       : state === 'error' || state === 'unavailable' ? '!' : '—';
     beacon.setAttribute('data-state', state);
-    card.setAttribute('title', status.textContent || text('View visitor statistics', '查看地区统计'));
-    if (!data) return;
+    toggle.setAttribute('title', status.textContent || text('View visitor statistics', '查看地区统计'));
+    if (!data) { if (open) fit(); return; }
 
     const count = data.countries.filter(({ country }) => country !== 'ZZ').length;
-    totals.textContent = text(
+    toggle.setAttribute('title', text(
       `${number.format(data.total)} ${data.total === 1 ? 'visit' : 'visits'} · ${number.format(count)} ${count === 1 ? 'region' : 'regions'}`,
       `${number.format(data.total)} 次访问 · ${number.format(count)} 个地区`,
-    );
-    card.setAttribute('title', totals.textContent);
-    since.textContent = data.since ? text(`Since ${data.since} · All time`, `自 ${data.since} 起累计`) : '';
+    ));
+    const month = data.since
+      ? new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${data.since}T00:00:00Z`))
+      : '';
+    const short = text(`${number.format(count)} ${count === 1 ? 'region' : 'regions'}`, `${number.format(count)} 个地区`);
+    labels = { full: month ? text(`${short} · since ${month}`, `${short} · 自 ${month} 起`) : short, short };
+    regions.textContent = labels.full;
+    regions.setAttribute('title', text(
+      'Locations are approximate. Repeat visits in the same tab within 30 minutes count once.',
+      '按大致位置汇总；同一标签页 30 分钟内的重复访问计为一次。',
+    ));
 
-    countries.replaceChildren(...data.countries.map(({ country, visits }) => {
-      const item = document.createElement('li');
-      const name = document.createElement('span');
-      const count = document.createElement('strong');
-      name.textContent = countryName(country);
-      count.textContent = number.format(visits);
-      item.append(name, count);
-      return item;
-    }));
+    // Most visited first; an unknown location, if any, goes last.
+    rows = [...data.countries]
+      .sort((a, b) => (a.country === 'ZZ') - (b.country === 'ZZ') || b.visits - a.visits)
+      .map(({ country, visits }) => ({
+        name: shortName(country), full: countryName(country), visits: (visits < 1000 ? number : compact).format(visits),
+      }));
+    if (open) fit();
+
     points.replaceChildren(...data.locations.map(({ country, latitude, longitude, visits }) => {
       const marker = document.createElementNS('http://www.w3.org/2000/svg', 'g');
       marker.setAttribute('transform', `translate(${(longitude + 180) * 2} ${(90 - latitude) * 2})`);
@@ -77,6 +94,101 @@
       marker.append(title);
       return marker;
     }));
+  }
+
+  // Width the drawer may take without crowding the copyright text beside the card.
+  function room() {
+    const footer = root.parentElement;
+    const info = footer?.querySelector('.footer-info');
+    const layout = getComputedStyle(footer);
+    const sideBySide = layout.gridTemplateColumns.trim().split(/\s+/).length > 1;
+    let used = 0;
+    if (sideBySide && info) {
+      // Measure each line unwrapped, so an already-squeezed line cannot make the drawer grow further.
+      for (const line of info.children) {
+        const previous = line.style.whiteSpace;
+        line.style.whiteSpace = 'nowrap';
+        const range = document.createRange();
+        range.selectNodeContents(line);
+        used = Math.max(used, range.getBoundingClientRect().width);
+        line.style.whiteSpace = previous;
+      }
+      used += parseFloat(layout.columnGap) || 0;
+    }
+    return Math.max(0, footer.clientWidth - used - (card.offsetWidth - drawer.offsetWidth) - 8);
+  }
+
+  // Regions fill a grid of equal columns, two rows, at most five columns (ten cells).
+  // Every column takes the width of the widest entry (capped), so names and counts line up.
+  // Columns are added only while they fit beside the copyright text. When there are more regions
+  // than cells, the last cell becomes "+N more" and names the rest on hover. With room for a
+  // single column, it shows the top two and lets the region count in the heading speak.
+  function fit() {
+    const space = room();
+    inner.style.maxWidth = `${space}px`;
+    const grid = getComputedStyle(countries);
+    const cap = parseFloat(grid.getPropertyValue('--column-max')) || 112;
+    const gap = parseFloat(grid.columnGap) || 0;
+    const box = getComputedStyle(inner);
+    const padding = parseFloat(box.paddingLeft) + parseFloat(box.paddingRight);
+    const cell = ({ name, full, visits }) => {
+      const li = document.createElement('li');
+      const label = document.createElement('span');
+      const count = document.createElement('strong');
+      label.textContent = name;
+      label.setAttribute('title', full);
+      count.textContent = visits;
+      li.append(label, count);
+      return li;
+    };
+    const more = (hidden) => {
+      const li = document.createElement('li');
+      li.setAttribute('class', 'visitor-map-more');
+      li.textContent = text(`+${hidden.length} more`, `另有 ${hidden.length} 个`);
+      li.setAttribute('title', hidden.map(({ full, visits }) => `${full} ${visits}`).join(' · '));
+      return li;
+    };
+
+    // Measure every entry that could appear, laid out on one line at its natural width.
+    const candidates = rows.slice(0, 10).map(cell);
+    if (rows.length > 10) candidates.push(more(rows.slice(9)));
+    countries.setAttribute('style', `--columns: ${Math.max(1, candidates.length)}; --column: max-content`);
+    countries.replaceChildren(...candidates);
+    const widest = Math.ceil(Math.max(0, ...candidates.map((li) => li.getBoundingClientRect().width)));
+    const column = Math.min(cap, widest);
+
+    const fitting = Math.floor((space - padding + gap) / (column + gap));
+    const columns = Math.max(1, Math.min(5, fitting, Math.ceil(rows.length / 2)));
+    const cells = columns * 2;
+    const fold = columns > 1 && rows.length > cells;
+    const shown = fold ? cells - 1 : Math.min(rows.length, cells);
+    const items = rows.slice(0, shown).map(cell);
+    if (fold) items.push(more(rows.slice(shown)));
+    items.forEach((item, index) => { if (index % columns) item.classList.add('is-ruled'); });
+    countries.setAttribute('style', `--columns: ${columns}; --column: ${column}px`);
+    countries.replaceChildren(...items);
+
+    regions.textContent = labels.full;
+    if (regions.scrollWidth > regions.clientWidth + 1) regions.textContent = labels.short;
+    if (open) drawer.style.width = `${Math.min(inner.scrollWidth, space)}px`;
+  }
+
+  function setOpen(next) {
+    open = next;
+    toggle.setAttribute('aria-expanded', String(open));
+    if (open) {
+      // Show the drawer in its closed style first (fit() measures, which commits that style),
+      // so both the widening and the text fade-in start from zero.
+      drawer.hidden = false;
+      drawer.style.width = '0px';
+      fit();
+      card.classList.add('is-open');
+      return;
+    }
+    card.classList.remove('is-open');
+    drawer.style.width = '0px';
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(() => { if (!open) drawer.hidden = true; }, still ? 0 : 440);
   }
 
   function validData(value) {
@@ -132,6 +244,16 @@
         headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: session.id }),
       });
     } catch { /* Tracking must never interfere with reading the homepage. */ }
+  }
+
+  toggle.addEventListener('click', () => setOpen(!open));
+  card.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !open) return;
+    setOpen(false);
+    toggle.focus();
+  });
+  if (typeof ResizeObserver === 'function') {
+    new ResizeObserver(() => { if (open) fit(); }).observe(root.parentElement);
   }
 
   retry.addEventListener('click', load);

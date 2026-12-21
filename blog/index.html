@@ -13,10 +13,10 @@
   <link rel="canonical" href="https://zuodong-zhong.github.io/blog/">
   <link rel="icon" type="image/jpeg" href="../assets/images/头像.jpg?v=9dfdd1931b47">
   <link rel="stylesheet" href="../site-theme.css?v=0325a12068d1">
-  <link rel="stylesheet" href="blog.css?v=3aad1bc7ee68">
-  <link rel="stylesheet" href="../site-header.css?v=9e99cc62615e">
-  <script src="../site.js?v=52d1408c00e5" defer></script>
-  <script src="blog.js?v=9e02872289af" defer></script>
+  <link rel="stylesheet" href="blog.css?v=e426c5307db1">
+  <link rel="stylesheet" href="../site-header.css?v=2b32d54ed997">
+  <script src="../site.js?v=e2db0b5bdfad" defer></script>
+  <script src="blog.js?v=b43652409c89" defer></script>
   <script src="../analytics.js?v=1" defer></script>
 </head>
 <body class="blog-page">
@@ -29,162 +29,93 @@
         <a href="../#news" data-zh="动态">News</a>
         <a href="../#publications" data-zh="论文">Publications</a>
         <a href="../#experience" data-zh="经历">Experience</a>
-        <a href="./" class="is-active" aria-current="page" data-zh="博客">Blog</a>
+        <a href="../#honors" data-zh="荣誉">Awards</a>
       </nav>
       <div class="site-tools">
+        <a class="site-blog is-active" href="./" aria-current="page"><span data-zh="博客">Blog</span></a>
         <button class="site-language" type="button" data-language-toggle aria-label="切换到中文" hidden><span data-language="en">EN</span><span data-language="zh" lang="zh-CN">中</span></button>
       </div>
     </div>
   </header>
 
+  <!-- A plain list after Wenhao Chai's blog: title and intro, light collection filters, then one row per post
+       (meta line, title, one-sentence summary, text links). Each series stays in learning order.
+       ?collection= and ?tag= links from the articles still filter the list. -->
   <main class="blog-main">
-    <div class="blog-intro">
+    <header class="blog-intro">
       <h1 data-zh="博客">Blog</h1>
-      <label class="blog-search" data-blog-controls hidden>
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.75" cy="10.75" r="6.75"/><path d="m16 16 4.25 4.25"/></svg>
-        <span class="visually-hidden" data-zh="搜索文章">Search posts</span>
-        <input type="search" id="blog-search" placeholder="Search posts…" autocomplete="off">
-      </label>
-    </div>
+      <p class="blog-lede" data-zh="量子计算与扩散模型的学习笔记。我喜欢费曼学习法：把学到的东西讲清楚，是检验自己是否真正理解的方式。">Notes on quantum computing and diffusion models. I like the Feynman technique: explaining what I learn is how I find out whether I really understand it.</p>
+      <nav class="blog-filters" aria-label="Collections">
+        <a href="./" data-collection-link="all" data-zh="全部">All</a>
+        <span aria-hidden="true">/</span>
+        <a href="./?collection=quantum" data-collection-link="quantum" data-zh="量子计算">Quantum Notes</a>
+        <span aria-hidden="true">/</span>
+        <a href="./?collection=diffusion-rl" data-collection-link="diffusion-rl">Diffusion + RL</a>
+        <span class="blog-tag-filter" data-tag-filter hidden><span aria-hidden="true">/</span> <span data-tag-name></span></span>
+      </nav>
+    </header>
 
-    <div class="blog-grid">
-      <section id="posts" class="blog-posts" aria-labelledby="posts-heading" tabindex="-1">
-        <div class="posts-heading">
-          <h2 id="posts-heading" data-zh="文章列表">Posts</h2>
-          <p class="post-count" role="status"><span data-visible-count>6</span> / <span data-total-count>6</span> <span data-zh="篇文章">posts</span></p>
-        </div>
-        <div class="post-list">
-          <!-- Each series is arranged in learning order. -->
-          <article class="post-card" data-post data-collection="quantum" data-tags="quantum qubits" data-search="量子计算 量子比特 布洛赫球 叠加 相位 干涉 酉门 测量 纠缠 quantum computing qubit Bloch sphere superposition interference measurement entanglement Bell CNOT">
-            <div class="post-art" aria-hidden="true"><img src="quantum/basics-cover.svg" width="1400" height="740" alt="" fetchpriority="high"></div>
-            <div class="post-content">
-              <div class="post-meta">
-                <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3v4m8-4v4M4 10h16"/><rect x="8" y="13" width="3" height="3" rx=".5" fill="currentColor" stroke="none"/></svg><time datetime="2026-10-16">2026.10.16</time><span data-zh="发布">Published</span></span>
-                <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v4.8l3.2 1.9"/></svg><span data-zh="22 分钟阅读">22 min read</span></span>
-              </div>
-              <p class="post-series"><span data-zh="量子计算">Quantum Notes</span> <span aria-hidden="true">/</span> <span data-zh="学习 1">Study 01</span></p>
-              <h3 class="post-title"><a href="./quantum-computing-basics/"><span data-zh="量子计算入门">Quantum Computing</span><span class="post-subtitle" data-zh="从复振幅、相位到测量与纠缠">From amplitudes and phase to measurement and entanglement</span></a></h3>
-              <p class="post-excerpt" data-zh="用布洛赫球、振幅干涉和联合测量实验，整理量子比特、酉门、测量基与纠缠之间的关系。">Explore qubits, unitary gates, measurement bases, and entanglement through three interactive experiments.</p>
-              <div class="post-bottom"><ul class="post-tags" aria-label="Tags"><li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m10 4-2 16m8-16-2 16M4 9h16M3 15h16"/></svg> quantum</li><li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m10 4-2 16m8-16-2 16M4 9h16M3 15h16"/></svg> qubits</li></ul><span class="post-read" aria-hidden="true"><span data-zh="阅读全文">Read article</span><svg class="read-arrow" viewBox="0 0 24 24" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></div>
-            </div>
+    <section id="posts" class="blog-posts" aria-labelledby="posts-heading" tabindex="-1">
+      <h2 id="posts-heading" class="visually-hidden" data-zh="文章列表">Posts</h2>
+      <div class="post-list">
+          <article class="post-row" data-post data-collection="quantum" data-tags="quantum qubits">
+            <p class="post-meta"><time datetime="2026-10-16" data-zh="2026.10.16">Oct 16, 2026</time><span aria-hidden="true">·</span><span data-zh="量子计算 · 学习 1">Quantum Notes · Study 01</span><span aria-hidden="true">·</span><span data-zh="22 分钟阅读">22 min read</span></p>
+            <h3 class="post-title"><a href="./quantum-computing-basics/" data-zh="量子计算入门：从复振幅、相位到测量与纠缠">Quantum Computing: From amplitudes and phase to measurement and entanglement</a></h3>
+            <p class="post-excerpt" data-zh="用布洛赫球、振幅干涉和联合测量实验，整理量子比特、酉门、测量基与纠缠之间的关系。">Explore qubits, unitary gates, measurement bases, and entanglement through three interactive experiments.</p>
+            <p class="post-links">
+              <a href="./quantum-computing-basics/" data-zh="阅读">Read</a>
+            </p>
           </article>
-          <article class="post-card" data-post data-collection="quantum" data-tags="quantum qnn" data-search="量子神经网络 量子机器学习 变分 参数位移 编码 梯度 非线性 quantum neural networks machine learning variational circuit QNN parameter shift gradient">
-            <div class="post-art" aria-hidden="true"><img src="quantum/qnn-cover.svg" width="1400" height="740" alt="" loading="lazy"></div>
-            <div class="post-content">
-              <div class="post-meta">
-                <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3v4m8-4v4M4 10h16"/><rect x="8" y="13" width="3" height="3" rx=".5" fill="currentColor" stroke="none"/></svg><time datetime="2026-10-16">2026.10.16</time><span data-zh="发布">Published</span></span>
-                <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v4.8l3.2 1.9"/></svg><span data-zh="14 分钟阅读">14 min read</span></span>
-              </div>
-              <p class="post-series"><span data-zh="量子计算">Quantum Notes</span> <span aria-hidden="true">/</span> <span data-zh="学习 2">Study 02</span></p>
-              <h3 class="post-title"><a href="./quantum-neural-networks/"><span data-zh="量子神经网络">Quantum Neural Networks</span><span class="post-subtitle" data-zh="从旋转门到一个可训练的量子模型">From rotation gates to a trainable quantum model</span></a></h3>
-              <p class="post-excerpt" data-zh="把编码、参数化电路、测量与经典优化连成闭环，亲手训练一个最小 QNN，理解参数位移和非线性的来源。">Train a minimal QNN and connect data encoding, parameterized gates, measurement, and classical optimization.</p>
-              <div class="post-bottom"><ul class="post-tags" aria-label="Tags"><li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m10 4-2 16m8-16-2 16M4 9h16M3 15h16"/></svg> quantum</li><li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m10 4-2 16m8-16-2 16M4 9h16M3 15h16"/></svg> QNN</li></ul><span class="post-read" aria-hidden="true"><span data-zh="阅读全文">Read article</span><svg class="read-arrow" viewBox="0 0 24 24" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></div>
-            </div>
+          <article class="post-row" data-post data-collection="quantum" data-tags="quantum qnn">
+            <p class="post-meta"><time datetime="2026-10-16" data-zh="2026.10.16">Oct 16, 2026</time><span aria-hidden="true">·</span><span data-zh="量子计算 · 学习 2">Quantum Notes · Study 02</span><span aria-hidden="true">·</span><span data-zh="14 分钟阅读">14 min read</span></p>
+            <h3 class="post-title"><a href="./quantum-neural-networks/" data-zh="量子神经网络：从旋转门到一个可训练的量子模型">Quantum Neural Networks: From rotation gates to a trainable quantum model</a></h3>
+            <p class="post-excerpt" data-zh="把编码、参数化电路、测量与经典优化连成闭环，亲手训练一个最小 QNN，理解参数位移和非线性的来源。">Train a minimal QNN and connect data encoding, parameterized gates, measurement, and classical optimization.</p>
+            <p class="post-links">
+              <a href="./quantum-neural-networks/" data-zh="阅读">Read</a>
+            </p>
           </article>
-          <article class="post-card" data-post data-collection="quantum" data-tags="quantum grover" data-search="量子计算 量子搜索 Grover Oracle Diffusion 振幅放大 相位 反射 搜索 quantum search amplitude amplification oracle diffusion">
-            <div class="post-art" aria-hidden="true"><img src="quantum/grover-cover.svg" width="1400" height="740" alt="" loading="lazy"></div>
-            <div class="post-content">
-              <div class="post-meta">
-                <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3v4m8-4v4M4 10h16"/><rect x="8" y="13" width="3" height="3" rx=".5" fill="currentColor" stroke="none"/></svg><time datetime="2026-10-16">2026.10.16</time><span data-zh="发布">Published</span></span>
-                <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v4.8l3.2 1.9"/></svg><span data-zh="11 分钟阅读">11 min read</span></span>
-              </div>
-              <p class="post-series"><span data-zh="量子计算">Quantum Notes</span> <span aria-hidden="true">/</span> <span data-zh="学习 3">Study 03</span></p>
-              <h3 class="post-title"><a href="./grover-search/"><span data-zh="Grover 搜索">Grover Search</span><span class="post-subtitle" data-zh="标记相位，放大正确答案的振幅">Mark a phase, amplify an answer</span></a></h3>
-              <p class="post-excerpt" data-zh="从四选一的完整推导出发，逐步执行 Oracle 和 Diffusion，观察振幅放大、测量概率与过度迭代。">Step through the oracle and diffusion operator, and see how amplitude amplification can overshoot its target.</p>
-              <div class="post-bottom"><ul class="post-tags" aria-label="Tags"><li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m10 4-2 16m8-16-2 16M4 9h16M3 15h16"/></svg> quantum</li><li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m10 4-2 16m8-16-2 16M4 9h16M3 15h16"/></svg> Grover</li></ul><span class="post-read" aria-hidden="true"><span data-zh="阅读全文">Read article</span><svg class="read-arrow" viewBox="0 0 24 24" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></div>
-            </div>
+          <article class="post-row" data-post data-collection="quantum" data-tags="quantum grover">
+            <p class="post-meta"><time datetime="2026-10-16" data-zh="2026.10.16">Oct 16, 2026</time><span aria-hidden="true">·</span><span data-zh="量子计算 · 学习 3">Quantum Notes · Study 03</span><span aria-hidden="true">·</span><span data-zh="11 分钟阅读">11 min read</span></p>
+            <h3 class="post-title"><a href="./grover-search/" data-zh="Grover 搜索：标记相位，放大正确答案的振幅">Grover Search: Mark a phase, amplify an answer</a></h3>
+            <p class="post-excerpt" data-zh="从四选一的完整推导出发，逐步执行 Oracle 和 Diffusion，观察振幅放大、测量概率与过度迭代。">Step through the oracle and diffusion operator, and see how amplitude amplification can overshoot its target.</p>
+            <p class="post-links">
+              <a href="./grover-search/" data-zh="阅读">Read</a>
+            </p>
           </article>
-          <article class="post-card" data-post data-collection="diffusion-rl" data-tags="diffusion ddpm" data-search="扩散模型 学习笔记 加噪 去噪 一步加噪 逐步采样 马尔可夫链 变分下界 噪声预测 DDPM denoising diffusion probabilistic models forward reverse process reinforcement learning 强化学习">
-            <div class="post-art" aria-hidden="true"><img src="ddpm/cover.jpg" width="1729" height="910" alt="" loading="lazy"></div>
-            <div class="post-content">
-              <div class="post-meta">
-                <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3v4m8-4v4M4 10h16"/><rect x="8" y="13" width="3" height="3" rx=".5" fill="currentColor" stroke="none"/></svg><time datetime="2025-09-09">2025.09.09</time><span data-zh="更新">Updated</span></span>
-                <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v4.8l3.2 1.9"/></svg><span data-zh="18 分钟阅读">18 min read</span></span>
-              </div>
-              <p class="post-series"><span>GO UP! Diffusion + RL</span> <span aria-hidden="true">/</span> <span data-zh="学习 1">Study 01</span></p>
-              <h3 class="post-title"><a href="./ddpm/"><span>DDPM</span><span class="post-subtitle" data-zh="一步加噪，逐步去噪">Adding noise in one step, denoising step by step</span></a></h3>
-              <p class="post-excerpt" data-zh="从前向过程的一步加噪公式，到噪声预测目标与逐步反向采样，梳理 DDPM 的推导。">Deriving DDPM from its one-step noising formula to noise prediction and iterative reverse sampling.</p>
-              <div class="post-bottom">
-                <ul class="post-tags" aria-label="Tags"><li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m10 4-2 16m8-16-2 16M4 9h16M3 15h16"/></svg> diffusion</li><li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m10 4-2 16m8-16-2 16M4 9h16M3 15h16"/></svg> DDPM</li></ul>
-                <span class="post-read" aria-hidden="true"><span data-zh="阅读全文">Read article</span><svg class="read-arrow" viewBox="0 0 24 24" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
-              </div>
-            </div>
+          <article class="post-row" data-post data-collection="diffusion-rl" data-tags="diffusion ddpm">
+            <p class="post-meta"><time datetime="2025-09-09" data-zh="2025.09.09 更新">Updated Sep 9, 2025</time><span aria-hidden="true">·</span><span data-zh="Diffusion + RL · 学习 1">Diffusion + RL · Study 01</span><span aria-hidden="true">·</span><span data-zh="18 分钟阅读">18 min read</span></p>
+            <h3 class="post-title"><a href="./ddpm/" data-zh="DDPM：一步加噪，逐步去噪">DDPM: Adding noise in one step, denoising step by step</a></h3>
+            <p class="post-excerpt" data-zh="从前向过程的一步加噪公式，到噪声预测目标与逐步反向采样，梳理 DDPM 的推导。">Deriving DDPM from its one-step noising formula to noise prediction and iterative reverse sampling.</p>
+            <p class="post-links">
+              <a href="./ddpm/" data-zh="阅读">Read</a>
+              <a href="https://zhuanlan.zhihu.com/p/22870758906" data-zh="知乎原文">Zhihu</a>
+            </p>
           </article>
-          <article class="post-card" data-post data-collection="diffusion-rl" data-tags="diffusion ddim" data-search="扩散模型 学习笔记 加噪 去噪 相同边缘分布 跳步采样 非马尔可夫 确定性采样 加速生成 DDIM denoising diffusion implicit models marginal distribution deterministic sampling reinforcement learning 强化学习">
-            <div class="post-art" aria-hidden="true"><img src="ddim/cover.jpg" width="1727" height="911" alt="" loading="lazy"></div>
-            <div class="post-content">
-              <div class="post-meta">
-                <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3v4m8-4v4M4 10h16"/><rect x="8" y="13" width="3" height="3" rx=".5" fill="currentColor" stroke="none"/></svg><time datetime="2025-02-21">2025.02.21</time><span data-zh="更新">Updated</span></span>
-                <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v4.8l3.2 1.9"/></svg><span data-zh="8 分钟阅读">8 min read</span></span>
-              </div>
-              <p class="post-series"><span>GO UP! Diffusion + RL</span> <span aria-hidden="true">/</span> <span data-zh="学习 2">Study 02</span></p>
-              <h3 class="post-title"><a href="./ddim/"><span>DDIM</span><span class="post-subtitle" data-zh="相同边缘分布，跳步生成">The same marginals, fewer sampling steps</span></a></h3>
-              <p class="post-excerpt" data-zh="保持与 DDPM 相同的边缘分布，重新构造生成过程，理解 DDIM 如何实现跳步与确定性采样。">Keeping DDPM’s marginals while rethinking the generative process: how DDIM enables skipped steps and deterministic sampling.</p>
-              <div class="post-bottom">
-                <ul class="post-tags" aria-label="Tags"><li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m10 4-2 16m8-16-2 16M4 9h16M3 15h16"/></svg> diffusion</li><li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m10 4-2 16m8-16-2 16M4 9h16M3 15h16"/></svg> DDIM</li></ul>
-                <span class="post-read" aria-hidden="true"><span data-zh="阅读全文">Read article</span><svg class="read-arrow" viewBox="0 0 24 24" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
-              </div>
-            </div>
+          <article class="post-row" data-post data-collection="diffusion-rl" data-tags="diffusion ddim">
+            <p class="post-meta"><time datetime="2025-02-21" data-zh="2025.02.21 更新">Updated Feb 21, 2025</time><span aria-hidden="true">·</span><span data-zh="Diffusion + RL · 学习 2">Diffusion + RL · Study 02</span><span aria-hidden="true">·</span><span data-zh="8 分钟阅读">8 min read</span></p>
+            <h3 class="post-title"><a href="./ddim/" data-zh="DDIM：相同边缘分布，跳步生成">DDIM: The same marginals, fewer sampling steps</a></h3>
+            <p class="post-excerpt" data-zh="保持与 DDPM 相同的边缘分布，重新构造生成过程，理解 DDIM 如何实现跳步与确定性采样。">Keeping DDPM’s marginals while rethinking the generative process: how DDIM enables skipped steps and deterministic sampling.</p>
+            <p class="post-links">
+              <a href="./ddim/" data-zh="阅读">Read</a>
+              <a href="https://zhuanlan.zhihu.com/p/25355354086" data-zh="知乎原文">Zhihu</a>
+            </p>
           </article>
-          <article class="post-card" data-post data-collection="diffusion-rl" data-tags="diffusion score-matching" data-search="扩散模型理解 学习笔记 梯度 加噪 去噪 生成模型 朗之万 郎之万 Langevin dynamics score-based generative models score matching diffusion reinforcement learning 强化学习">
-            <div class="post-art" aria-hidden="true"><img src="score-based-generative-models/diffusion-cover.jpg" width="1726" height="911" alt="" loading="lazy"></div>
-            <div class="post-content">
-              <div class="post-meta">
-                <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3v4m8-4v4M4 10h16"/><rect x="8" y="13" width="3" height="3" rx=".5" fill="currentColor" stroke="none"/></svg><time datetime="2025-09-09">2025.09.09</time><span data-zh="更新">Updated</span></span>
-                <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v4.8l3.2 1.9"/></svg><span data-zh="15 分钟阅读">15 min read</span></span>
-              </div>
-              <p class="post-series"><span>GO UP! Diffusion + RL</span> <span aria-hidden="true">/</span> <span data-zh="学习 3">Study 03</span></p>
-              <h3 class="post-title"><a href="./score-based-generative-models/"><span>Score-based Generative Models</span><span class="post-subtitle" data-zh="真正意义的“扩散”模型，从梯度角度理解加噪去噪">Understanding diffusion and denoising through gradients</span></a></h3>
-              <p class="post-excerpt" data-zh="从 Score 与噪声的联系，到梯度场的学习，再到 Langevin dynamics 采样。">From scores and noise prediction to learning gradient fields and sampling with Langevin dynamics.</p>
-              <div class="post-bottom">
-                <ul class="post-tags" aria-label="Tags"><li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m10 4-2 16m8-16-2 16M4 9h16M3 15h16"/></svg> diffusion</li><li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m10 4-2 16m8-16-2 16M4 9h16M3 15h16"/></svg> score matching</li></ul>
-                <span class="post-read" aria-hidden="true"><span data-zh="阅读全文">Read article</span><svg class="read-arrow" viewBox="0 0 24 24" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
-              </div>
-            </div>
+          <article class="post-row" data-post data-collection="diffusion-rl" data-tags="diffusion score-matching">
+            <p class="post-meta"><time datetime="2025-09-09" data-zh="2025.09.09 更新">Updated Sep 9, 2025</time><span aria-hidden="true">·</span><span data-zh="Diffusion + RL · 学习 3">Diffusion + RL · Study 03</span><span aria-hidden="true">·</span><span data-zh="15 分钟阅读">15 min read</span></p>
+            <h3 class="post-title"><a href="./score-based-generative-models/" data-zh="Score-based Generative Models：真正意义的“扩散”模型，从梯度角度理解加噪去噪">Score-based Generative Models: Understanding diffusion and denoising through gradients</a></h3>
+            <p class="post-excerpt" data-zh="从 Score 与噪声的联系，到梯度场的学习，再到 Langevin dynamics 采样。">From scores and noise prediction to learning gradient fields and sampling with Langevin dynamics.</p>
+            <p class="post-links">
+              <a href="./score-based-generative-models/" data-zh="阅读">Read</a>
+              <a href="https://zhuanlan.zhihu.com/p/25390096275" data-zh="知乎原文">Zhihu</a>
+            </p>
           </article>
-        </div>
-        <div class="blog-empty" hidden>
-          <p data-zh="没有找到匹配的文章。试试其他关键词，或清除筛选。">No matching posts. Try another keyword or clear the filters.</p>
-          <button class="reset-button" type="button" data-reset data-zh="清除筛选">Clear filters</button>
-        </div>
-      </section>
-
-      <aside class="blog-sidebar">
-        <section aria-labelledby="collections-heading">
-          <h2 id="collections-heading"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="icon-wash" d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg><span data-zh="专栏">Collections</span></h2>
-          <a class="collection-card" href="./?collection=quantum" data-collection-link="quantum">
-            <span class="collection-title"><span data-zh="量子计算">Quantum Notes</span><svg class="collection-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
-            <span class="collection-source" data-zh="3 篇文章 · 5 个交互实验">3 posts · 5 interactive experiments</span>
-          </a>
-          <a class="collection-card" href="./?collection=diffusion-rl" data-collection-link="diffusion-rl">
-            <span class="collection-title"><span>Diffusion + RL</span><svg class="collection-arrow" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
-            <span class="collection-source" data-zh="3 篇文章">3 posts</span>
-          </a>
-        </section>
-        <section class="sidebar-tags" aria-labelledby="tags-heading" data-blog-controls hidden>
-          <h2 id="tags-heading"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="icon-wash" d="M4 4h7.5L21 13.5 13.5 21 4 11.5V4Z"/><circle class="icon-cutout" cx="8" cy="8" r="1.5"/></svg><span data-zh="标签">Topics</span></h2>
-          <div class="tag-filters" role="group" aria-label="Tags">
-            <button type="button" data-filter="quantum" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m10 4-2 16m8-16-2 16M4 9h16M3 15h16"/></svg> quantum</button>
-            <button type="button" data-filter="qnn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m10 4-2 16m8-16-2 16M4 9h16M3 15h16"/></svg> QNN</button>
-            <button type="button" data-filter="grover" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m10 4-2 16m8-16-2 16M4 9h16M3 15h16"/></svg> Grover</button>
-            <button type="button" data-filter="diffusion" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m10 4-2 16m8-16-2 16M4 9h16M3 15h16"/></svg> diffusion</button>
-            <button type="button" data-filter="ddpm" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m10 4-2 16m8-16-2 16M4 9h16M3 15h16"/></svg> DDPM</button>
-            <button type="button" data-filter="ddim" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m10 4-2 16m8-16-2 16M4 9h16M3 15h16"/></svg> DDIM</button>
-            <button type="button" data-filter="score-matching" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m10 4-2 16m8-16-2 16M4 9h16M3 15h16"/></svg> score matching</button>
-          </div>
-        </section>
-        <section class="blog-about" aria-labelledby="about-heading">
-          <h2 id="about-heading" data-zh="关于这里">About these notes</h2>
-          <p data-zh="我喜欢费曼学习法。把学到的东西讲清楚，也是检验自己是否真正理解的一种方式。">I enjoy the Feynman technique. Explaining what I learn is a way to find out how well I understand it.</p>
-          <div class="about-links"><a href="../#biography"><span data-zh="更多关于我">About me</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a><a href="https://www.zhihu.com/people/11-30-9-68/posts"><span data-zh="知乎">Zhihu</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M7 7h10v10"/></svg></a></div>
-        </section>
-      </aside>
-    </div>
+      </div>
+    </section>
   </main>
 
   <footer class="blog-footer">
     <p>© 2026 <span data-zh="钟祚栋">Zuodong Zhong</span></p>
-    <p><span data-zh="布局灵感来自 ">Layout inspired by </span><a href="https://axi404.top/blog/research">Axi’s Blog</a></p>
+    <p><span data-zh="布局参考 ">Layout inspired by </span><a href="https://wenhaochai.com/blogs.html" data-zh="柴文浩的博客">Wenhao Chai’s blog</a></p>
   </footer>
 </body>
 </html>

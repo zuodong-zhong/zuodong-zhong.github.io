@@ -554,6 +554,12 @@ li p {
   list-style: none;
 }
 
+/* Each publication is a row sized to its own content. Every figure hangs from the same line: its frame's
+   top edge meets the top of the title's capitals, whatever the figure's proportions. No rules between rows. */
+.publication-list {
+  gap: 32px;
+}
+
 .publication-entry {
   display: grid;
   grid-template-columns: var(--publication-width) minmax(0, 1fr);
@@ -572,6 +578,8 @@ li p {
   background: var(--site-surface);
   box-shadow: 0 1px 3px rgba(37, 38, 43, 0.05);
   cursor: zoom-in;
+  /* The title's capitals start 5px below its line box (16.8px Georgia at a 1.4 line height). */
+  margin-top: 5px;
 }
 
 .publication-figure:hover,
@@ -743,36 +751,80 @@ li p {
   line-height: 1.4;
 }
 
+/* One fixed order per entry: title, authors, venue (+ ★ result), link buttons, one-sentence TL;DR. */
 .publication-title {
   display: block;
-  margin-bottom: 0.55em;
+  margin-bottom: 0.4em;
 }
 
 .publication-details .publication-authors {
   font-size: 0.95em;
   line-height: 1.55;
-  margin-bottom: 0.6em;
+  margin-bottom: 0.3em;
 }
 
-.publication-venue {
-  white-space: nowrap;
+.publication-details .publication-venue {
+  margin-bottom: 0.65em;
+  font-size: 0.95em;
+  font-weight: bold;
+  line-height: 1.5;
+}
+
+.publication-highlight {
+  margin-left: 0.7em;
+  color: #b03a2e;
+}
+
+.publication-highlight::before {
+  content: "★ ";
 }
 
 .publication-links {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 8px;
+  gap: 6px;
+  margin-bottom: 0.7em;
 }
 
-.publication-details .publication-summary {
-  padding-left: 20px;
-  margin-top: 0.75em;
+.publication-links a {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 28px;
+  padding: 0 11px;
+  border: 1px solid var(--site-line);
+  border-radius: 999px;
+  background: var(--site-surface);
+  color: var(--site-accent);
+  font: 500 12.5px/1 var(--site-font);
+  white-space: nowrap;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.publication-links a:hover {
+  border-color: #a8bfdf;
+  background: #f3f7fd;
+  text-decoration: none;
+}
+
+.publication-links a:focus-visible {
+  outline: 2px solid var(--site-accent);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .publication-links a { min-height: 36px; padding: 0 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .publication-links a { transition: none; }
+}
+
+.publication-details .publication-tldr {
   margin-bottom: 0;
-}
-
-.publication-summary > li {
-  margin-top: 0;
+  color: var(--site-text);
+  font-size: 0.95em;
+  line-height: 1.55;
 }
 
 /* Writing: equal columns, each ordered cover → date → title. Rows follow content height. */
@@ -941,7 +993,7 @@ li p {
 
 .visitor-map {
   box-sizing: border-box;
-  width: 170px;
+  width: max-content;
   max-width: 100%;
   justify-self: end;
   font-family: var(--site-font);
@@ -964,21 +1016,38 @@ li p {
 
 .visitor-map p { margin: 0; }
 .visitor-map [hidden] { display: none; }
+/* The card is one surface: an optional region drawer on the left, the map button on the right.
+   Opening only widens the card to the left, into empty footer space. */
 .visitor-map-card {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 36px;
-  align-items: stretch;
+  display: flex;
+  justify-content: flex-end;
   box-sizing: border-box;
   height: 85px;
   padding: 3px;
-  list-style: none;
   background: #eaf1fc;
   border: 1px solid #dce6f5;
   border-radius: 9px;
   box-shadow: inset 0 1px 0 #ffffffb3;
+  transition: transform 160ms ease, border-color 160ms ease;
+}
+
+.visitor-map-toggle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px;
+  align-items: stretch;
+  flex: none;
+  width: 162px;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  appearance: none;
   cursor: pointer;
-  transition: transform 160ms ease;
 }
 
 .visitor-map-card::after {
@@ -992,29 +1061,28 @@ li p {
   transition: opacity 160ms ease;
 }
 
-.visitor-map-card::-webkit-details-marker { display: none; }
-.visitor-map-card::marker { content: ''; }
-.visitor-map-card:focus-visible,
+.visitor-map-toggle:focus-visible { outline: none; }
+.visitor-map-card:has(.visitor-map-toggle:focus-visible),
 .visitor-map-retry:focus-visible {
   outline: 2px solid var(--site-accent);
   outline-offset: 4px;
 }
 
-.visitor-map-card:active { background: #dee9fa; }
-.visitor-map-details[open] .visitor-map-card { border-color: #a8bfdf; }
+.visitor-map-card:has(.visitor-map-toggle:active) { background: #dee9fa; }
+.visitor-map-card.is-open { border-color: #a8bfdf; }
 @media (hover: hover) and (pointer: fine) {
-  .visitor-map-card:hover {
+  .visitor-map-card:has(.visitor-map-toggle:hover) {
     border-color: #a8bfdf;
     transform: translateY(-1px);
   }
-  .visitor-map-card:hover::after { opacity: 1; }
-  .visitor-map-card:active { transform: translateY(0); }
+  .visitor-map-card:has(.visitor-map-toggle:hover)::after { opacity: 1; }
+  .visitor-map-card:has(.visitor-map-toggle:active) { transform: translateY(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .visitor-map-card,
   .visitor-map-card::after { transition: none; }
-  .visitor-map-card:hover { transform: none; }
+  .visitor-map-card:has(.visitor-map-toggle:hover) { transform: none; }
 }
 
 .visitor-map-world { display: block; width: 100%; height: 100%; }
@@ -1053,28 +1121,109 @@ li p {
 .visitor-map-unit { margin-top: 2px; font-size: 6px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
 .visitor-map-period { width: 100%; margin-top: 5px; padding-top: 4px; border-top: 1px solid #dce6f5; font-size: 6px; font-weight: 500; letter-spacing: .03em; white-space: nowrap; text-align: center; text-transform: uppercase; }
 
-.visitor-map-panel { padding: 14px 2px 0; }
-.visitor-map-totals { color: var(--site-accent); font-weight: 500; font-variant-numeric: tabular-nums; }
-.visitor-map-since { font-size: 12px; }
-.visitor-map-status:empty { display: none; }
+/* The drawer opens like a Live Activity: the card widens first, then the text settles in. */
+.visitor-map-drawer {
+  flex: none;
+  width: 0;
+  min-width: 0;
+  overflow: hidden;
+  transition: width 420ms cubic-bezier(.3, 0, .1, 1);
+}
+.visitor-map-drawer-inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  width: max-content;
+  height: 100%;
+  padding: 0 14px 0 12px;
+  opacity: 0;
+  transform: translateX(6px);
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+.visitor-map-card.is-open .visitor-map-drawer-inner {
+  opacity: 1;
+  transform: none;
+  transition: opacity 260ms ease 150ms, transform 360ms cubic-bezier(.3, 0, .1, 1) 110ms;
+}
+
+.visitor-map-regions {
+  overflow: hidden;
+  color: #7686a0;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 14px;
+  letter-spacing: .08em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+}
+.visitor-map-regions:empty, .visitor-map-status:empty { display: none; }
+.visitor-map-drawer .visitor-map-status { color: #5d6b82; font-size: 12px; line-height: 18px; white-space: normal; }
 .visitor-map-retry {
-  min-height: 44px;
+  align-self: flex-start;
+  margin-top: 2px;
   padding: 0;
   border: 0;
   background: none;
   color: var(--site-accent);
   font: inherit;
+  font-size: 12px;
+  line-height: 18px;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
 }
 
-.visitor-map-countries { margin: 8px 0 12px; padding: 0; list-style: none; }
+/* Regions sit in a grid of equal columns (at most 5 x 2), read left to right like text.
+   Names align left and counts align right, so every column has a clean edge on both sides.
+   The script sets --column to the widest entry, up to --column-max. */
+.visitor-map-countries {
+  --column-max: 112px;
+  --column: var(--column-max);
+  display: grid;
+  grid-template-columns: repeat(var(--columns, 4), var(--column));
+  grid-auto-rows: 18px;
+  column-gap: 20px;
+  row-gap: 3px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
 .visitor-map-countries:empty { display: none; }
-.visitor-map-countries li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--site-line); }
-.visitor-map-countries span { overflow-wrap: anywhere; }
-.visitor-map-countries strong { font-weight: 500; font-variant-numeric: tabular-nums; }
+.visitor-map-countries li {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  color: #5d6b82;
+  font-size: 11.5px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+/* A faint rule between columns keeps each count with its own name. */
+.visitor-map-countries li.is-ruled::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  bottom: -2px;
+  left: -10px;
+  width: 1px;
+  background: #d5e1f2;
+}
+.visitor-map-countries span { overflow: hidden; text-overflow: ellipsis; }
+.visitor-map-countries strong { flex: none; color: var(--site-accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+.visitor-map-countries .visitor-map-more { color: #7686a0; }
+
 .visitor-map-note { font-size: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .visitor-map-drawer,
+  .visitor-map-drawer-inner,
+  .visitor-map-card.is-open .visitor-map-drawer-inner { transition: none; transform: none; }
+}
 
 @media (max-width: 600px) {
   #footer { grid-template-columns: minmax(0, 1fr); }
@@ -1193,11 +1342,13 @@ li p {
 
   .publication-entry {
     grid-template-columns: minmax(0, 1fr);
+    align-items: start;
     row-gap: 16px;
   }
 
   .publication-figure {
     width: min(100%, var(--publication-width));
+    margin-top: 0;
   }
 
   .institution-entry {

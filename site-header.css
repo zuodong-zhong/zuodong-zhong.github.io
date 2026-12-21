@@ -95,7 +95,38 @@ html { scroll-padding-top: calc(var(--site-header-offset) + 20px); }
 }
 .site-nav a:hover { color: var(--site-ink); background: var(--site-accent-soft); }
 .site-nav a.is-active { color: var(--site-accent); background: var(--site-accent-soft); font-weight: 600; }
-.site-tools { grid-area: tools; justify-self: end; display: flex; align-items: center; }
+/* The middle is one fixed 500px slot on every page, whatever it lists (homepage sections or an article's chapters),
+   so the name, Blog and the language switch, and the floating header around them, sit identically everywhere.
+   Links are centred in the slot and slide sideways if they run long; the block padding keeps focus rings unclipped. */
+@media (min-width: 761px) {
+  .site-header-inner { grid-template-columns: minmax(max-content, 1fr) minmax(0, 500px) minmax(max-content, 1fr); }
+  .site-nav { justify-self: stretch; min-width: 0; margin-block: -6px; padding-block: 6px; overflow-x: auto; scrollbar-width: none; }
+  .site-nav::-webkit-scrollbar { display: none; }
+  .site-nav > a:first-of-type { margin-left: auto; }
+  .site-nav > a:last-of-type { margin-right: auto; }
+}
+/* Name on the left and Blog + language on the right stay put on every page; only the middle changes
+   (homepage sections, or an article's chapters). */
+.site-tools { grid-area: tools; justify-self: end; display: flex; align-items: center; gap: 8px; }
+
+/* Blog reads like the header's other links: plain text, a light blue pill on hover, and the pill stays on blog
+   pages, the way the homepage marks its current section. Same weight in both states, so it never moves.
+   (.site-header raises specificity over the header's own `.site-header a` reset.) */
+.site-header .site-blog {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 13px;
+  border-radius: 999px;
+  color: var(--site-muted);
+  font-size: 13.5px;
+  font-weight: 520;
+  line-height: 1;
+  white-space: nowrap;
+  transition: color .2s ease, background .2s ease;
+}
+.site-header .site-blog:hover { color: var(--site-ink); background: var(--site-accent-soft); }
+.site-header .site-blog.is-active { color: var(--site-accent); background: var(--site-accent-soft); }
 
 /* One button switches language; the filled half shows the language in use. */
 .site-language {
@@ -169,7 +200,7 @@ html[lang^="zh"] .site-language [data-language="zh"] { color: var(--site-accent)
 }
 @media (prefers-reduced-motion: reduce) {
   .site-header-inner::before, .site-name, .site-tools,
-  .site-nav a, .site-language, .site-language span { transition: none; }
+  .site-nav a, .site-language, .site-language span, .site-blog { transition: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .site-header-inner::before {
