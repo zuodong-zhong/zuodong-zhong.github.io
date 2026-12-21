@@ -39,7 +39,7 @@
   </header>
 
   <!-- A plain list after Wenhao Chai's blog: title and intro, light collection filters, then one row per post
-       (meta line, title, one-sentence summary, text links). Each series stays in learning order.
+       (meta line, linked title, one-sentence summary, and the Zhihu original where there is one). Each series stays in learning order.
        ?collection= and ?tag= links from the articles still filter the list. -->
   <main class="blog-main">
     <header class="blog-intro">
@@ -62,32 +62,22 @@
             <p class="post-meta"><time datetime="2026-10-16" data-zh="2026.10.16">Oct 16, 2026</time><span aria-hidden="true">·</span><span data-zh="量子计算 · 学习 1">Quantum Notes · Study 01</span><span aria-hidden="true">·</span><span data-zh="22 分钟阅读">22 min read</span></p>
             <h3 class="post-title"><a href="./quantum-computing-basics/" data-zh="量子计算入门：从复振幅、相位到测量与纠缠">Quantum Computing: From amplitudes and phase to measurement and entanglement</a></h3>
             <p class="post-excerpt" data-zh="用布洛赫球、振幅干涉和联合测量实验，整理量子比特、酉门、测量基与纠缠之间的关系。">Explore qubits, unitary gates, measurement bases, and entanglement through three interactive experiments.</p>
-            <p class="post-links">
-              <a href="./quantum-computing-basics/" data-zh="阅读">Read</a>
-            </p>
           </article>
           <article class="post-row" data-post data-collection="quantum" data-tags="quantum qnn">
             <p class="post-meta"><time datetime="2026-10-16" data-zh="2026.10.16">Oct 16, 2026</time><span aria-hidden="true">·</span><span data-zh="量子计算 · 学习 2">Quantum Notes · Study 02</span><span aria-hidden="true">·</span><span data-zh="14 分钟阅读">14 min read</span></p>
             <h3 class="post-title"><a href="./quantum-neural-networks/" data-zh="量子神经网络：从旋转门到一个可训练的量子模型">Quantum Neural Networks: From rotation gates to a trainable quantum model</a></h3>
             <p class="post-excerpt" data-zh="把编码、参数化电路、测量与经典优化连成闭环，亲手训练一个最小 QNN，理解参数位移和非线性的来源。">Train a minimal QNN and connect data encoding, parameterized gates, measurement, and classical optimization.</p>
-            <p class="post-links">
-              <a href="./quantum-neural-networks/" data-zh="阅读">Read</a>
-            </p>
           </article>
           <article class="post-row" data-post data-collection="quantum" data-tags="quantum grover">
             <p class="post-meta"><time datetime="2026-10-16" data-zh="2026.10.16">Oct 16, 2026</time><span aria-hidden="true">·</span><span data-zh="量子计算 · 学习 3">Quantum Notes · Study 03</span><span aria-hidden="true">·</span><span data-zh="11 分钟阅读">11 min read</span></p>
             <h3 class="post-title"><a href="./grover-search/" data-zh="Grover 搜索：标记相位，放大正确答案的振幅">Grover Search: Mark a phase, amplify an answer</a></h3>
             <p class="post-excerpt" data-zh="从四选一的完整推导出发，逐步执行 Oracle 和 Diffusion，观察振幅放大、测量概率与过度迭代。">Step through the oracle and diffusion operator, and see how amplitude amplification can overshoot its target.</p>
-            <p class="post-links">
-              <a href="./grover-search/" data-zh="阅读">Read</a>
-            </p>
           </article>
           <article class="post-row" data-post data-collection="diffusion-rl" data-tags="diffusion ddpm">
             <p class="post-meta"><time datetime="2025-09-09" data-zh="2025.09.09 更新">Updated Sep 9, 2025</time><span aria-hidden="true">·</span><span data-zh="Diffusion + RL · 学习 1">Diffusion + RL · Study 01</span><span aria-hidden="true">·</span><span data-zh="18 分钟阅读">18 min read</span></p>
             <h3 class="post-title"><a href="./ddpm/" data-zh="DDPM：一步加噪，逐步去噪">DDPM: Adding noise in one step, denoising step by step</a></h3>
             <p class="post-excerpt" data-zh="从前向过程的一步加噪公式，到噪声预测目标与逐步反向采样，梳理 DDPM 的推导。">Deriving DDPM from its one-step noising formula to noise prediction and iterative reverse sampling.</p>
             <p class="post-links">
-              <a href="./ddpm/" data-zh="阅读">Read</a>
               <a href="https://zhuanlan.zhihu.com/p/22870758906" data-zh="知乎原文">Zhihu</a>
             </p>
           </article>
@@ -96,7 +86,6 @@
             <h3 class="post-title"><a href="./ddim/" data-zh="DDIM：相同边缘分布，跳步生成">DDIM: The same marginals, fewer sampling steps</a></h3>
             <p class="post-excerpt" data-zh="保持与 DDPM 相同的边缘分布，重新构造生成过程，理解 DDIM 如何实现跳步与确定性采样。">Keeping DDPM’s marginals while rethinking the generative process: how DDIM enables skipped steps and deterministic sampling.</p>
             <p class="post-links">
-              <a href="./ddim/" data-zh="阅读">Read</a>
               <a href="https://zhuanlan.zhihu.com/p/25355354086" data-zh="知乎原文">Zhihu</a>
             </p>
           </article>
@@ -105,7 +94,6 @@
             <h3 class="post-title"><a href="./score-based-generative-models/" data-zh="Score-based Generative Models：真正意义的“扩散”模型，从梯度角度理解加噪去噪">Score-based Generative Models: Understanding diffusion and denoising through gradients</a></h3>
             <p class="post-excerpt" data-zh="从 Score 与噪声的联系，到梯度场的学习，再到 Langevin dynamics 采样。">From scores and noise prediction to learning gradient fields and sampling with Langevin dynamics.</p>
             <p class="post-links">
-              <a href="./score-based-generative-models/" data-zh="阅读">Read</a>
               <a href="https://zhuanlan.zhihu.com/p/25390096275" data-zh="知乎原文">Zhihu</a>
             </p>
           </article>

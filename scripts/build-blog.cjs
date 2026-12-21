@@ -12,6 +12,21 @@ const sources = fs.readdirSync(contentDir, { withFileTypes: true })
 if (!sources.length) throw new Error('No article sources found in content/*.html');
 
 const decode = (text) => text.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+
+// The chapter list is written once, in the header (<nav data-contents>). On wide screens the
+// same list also sits in the left margin beside the text, as on Wenhao Chai's posts; CSS shows
+// exactly one of the two at any width.
+function addContents(html) {
+  const nav = html.match(/<nav class="site-nav article-chapters"[^>]*data-contents[^>]*>([\s\S]*?)<\/nav>/);
+  if (!nav) throw new Error('No chapter list (<nav data-contents>) in the header');
+  const links = [...nav[1].matchAll(/<a href="(#[^"]+)">([\s\S]*?)<\/a>/g)];
+  if (!links.length) throw new Error('The chapter list has no links');
+  const items = links.map(([, href, label]) => `          <li><a href="${href}">${label}</a></li>`).join('\n');
+  const contents = `      <nav class="article-toc" aria-label="目录">\n        <ol>\n${items}\n        </ol>\n      </nav>\n`;
+  const marker = '      <div class="article-content">';
+  if (html.split(marker).length !== 2) throw new Error('Expected exactly one article-content block');
+  return html.replace(marker, contents + marker);
+}
 // Render every source before writing, so a math error cannot leave a partial batch.
 const articles = sources.map((filename) => {
   const source = path.join(contentDir, filename);
@@ -33,6 +48,7 @@ const articles = sources.map((filename) => {
       },
     );
     if (html.includes('data-math')) throw new Error('Unrendered math in article source');
+    html = addContents(html);
   } catch (error) {
     throw new Error(`Failed to render content/${filename}: ${error.message}`, { cause: error });
   }

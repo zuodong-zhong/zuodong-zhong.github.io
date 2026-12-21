@@ -16,11 +16,11 @@
   <link rel="icon" type="image/jpeg" href="../../assets/images/头像.jpg?v=9dfdd1931b47">
   <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css?v=0.16.22">
   <link rel="stylesheet" href="../../site-theme.css?v=0325a12068d1">
-  <link rel="stylesheet" href="../article.css?v=e60dad3fb051">
+  <link rel="stylesheet" href="../article.css?v=c9a6266c0c90">
   <link rel="stylesheet" href="../../site-header.css?v=2b32d54ed997">
   <link rel="stylesheet" href="../quantum/demos.css?v=0805fcc24502">
   <script src="../../site.js?v=e2db0b5bdfad" defer></script>
-  <script src="../article.js?v=e7279584c560" defer></script>
+  <script src="../article.js?v=f3eacf3187c5" defer></script>
   <script src="../quantum/quantum-math.js?v=1" defer></script>
   <script src="../quantum/demos.js?v=1" defer></script>
   <script src="../../analytics.js?v=1" defer></script>
@@ -54,6 +54,16 @@
         <p class="article-standfirst">从旋转门到一个可训练的量子模型</p>
         <a class="article-author" href="../../"><img src="../../assets/images/头像.jpg?v=9dfdd1931b47" width="36" height="36" alt=""><span>钟祚栋</span><span class="article-author-role">学习笔记</span></a>
       </header>
+      <nav class="article-toc" aria-label="目录">
+        <ol>
+          <li><a href="#intro">可训练的电路</a></li>
+          <li><a href="#pipeline">整体流程</a></li>
+          <li><a href="#minimal">最小 QNN</a></li>
+          <li><a href="#gradient">参数位移</a></li>
+          <li><a href="#nonlinearity">非线性从哪来</a></li>
+          <li><a href="#references">走向实际问题</a></li>
+        </ol>
+      </nav>
       <div class="article-content">
 <section class="article-section" id="intro"><h2>把量子电路看成可训练的函数<a class="heading-anchor" href="#intro" aria-label="链接到此章节">¶</a></h2>
 

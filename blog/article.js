@@ -49,38 +49,14 @@
     });
   }
 
-  // ---------- Wide screens: notes and paper links sit in the margin beside the paragraph they follow ----------
-  const marginNotes = [...article.querySelectorAll('.editor-note, .reference-card')];
-  const marginLayout = window.matchMedia('(min-width: 1120px)');
-
-  function placeMarginNotes() {
-    const on = marginLayout.matches && marginNotes.length > 0;
-    article.classList.toggle('has-margin-notes', on);
-    if (!on) { article.style.removeProperty('min-height'); return; }
-    const base = article.getBoundingClientRect().top;
-    let floor = 0;
-    marginNotes.forEach((note) => {
-      // Level with the paragraph (or heading) just before it; a note that would overlap the one above moves down.
-      let anchor = note.previousElementSibling;
-      while (anchor && (marginNotes.includes(anchor) || !anchor.offsetHeight)) anchor = anchor.previousElementSibling;
-      const top = (anchor || note.parentElement).getBoundingClientRect().top - base + 4;
-      const y = Math.round(Math.max(top, floor));
-      note.style.setProperty('--note-y', `${y}px`);
-      floor = y + note.offsetHeight + 20;
-    });
-    // A long note near the end must not run into the page footer.
-    const last = [...article.children].reverse().find((child) => !marginNotes.includes(child) && child.offsetHeight);
-    const contentBottom = last ? last.getBoundingClientRect().bottom - base : 0;
-    if (floor > contentBottom) article.style.minHeight = `${Math.ceil(floor)}px`;
-    else article.style.removeProperty('min-height');
-  }
-
-  // ---------- Header chapters: mark the chapter being read ----------
+  // ---------- Chapters: mark the one being read, in the header and in the margin contents ----------
+  // The margin list (wide screens) repeats the header's links; CSS shows one of the two.
   const nav = document.querySelector('[data-contents]');
   const entries = nav ? [...nav.querySelectorAll('a[href^="#"]')].map((link) => ({
     link,
     section: document.getElementById(decodeURIComponent(link.hash.slice(1))),
   })).filter((entry) => entry.section) : [];
+  const margin = new Map([...document.querySelectorAll('.article-toc a[href^="#"]')].map((link) => [link.hash, link]));
   const indicator = document.createElement('span');
   indicator.className = 'chapter-indicator';
   indicator.setAttribute('aria-hidden', 'true');
@@ -141,8 +117,10 @@
       }
       if (active !== current) {
         current?.removeAttribute('aria-current');
+        if (current) margin.get(current.hash)?.removeAttribute('aria-current');
         current = active;
         current?.setAttribute('aria-current', 'location');
+        if (current) margin.get(current.hash)?.setAttribute('aria-current', 'location');
         placeIndicator();
         keepInView();
       }
@@ -164,23 +142,21 @@
   }
 
   function relayout() {
-    placeMarginNotes();
     placeIndicator();
     markOverflow();
     schedule();
   }
 
-  entries.forEach((entry) => entry.link.addEventListener('click', () => {
+  entries.forEach((entry) => [entry.link, margin.get(entry.link.hash)].forEach((link) => link?.addEventListener('click', () => {
     pinned = entry;
     pinnedAt = performance.now();
     schedule();
-  }));
+  })));
   nav?.addEventListener('scroll', markOverflow, { passive: true });
   window.addEventListener('scroll', schedule, { passive: true });
   window.addEventListener('resize', relayout);
   window.addEventListener('hashchange', schedule);
   window.addEventListener('pageshow', relayout);
-  marginLayout.addEventListener?.('change', relayout);
   document.querySelector('[data-language-toggle]')?.addEventListener('click', () => requestAnimationFrame(relayout));
   if (typeof ResizeObserver === 'function') {
     const observer = new ResizeObserver(relayout);
@@ -188,7 +164,6 @@
     if (nav) observer.observe(nav);
   }
   if (document.fonts?.ready) document.fonts.ready.then(relayout);
-  placeMarginNotes();
   update();
   markOverflow();
   // Let the first placement land without sliding in from the left.

@@ -1,4 +1,6 @@
-/* Article pages: one reading column after Wenhao Chai's posts. Homepage styles do not affect reading. */
+/* Article pages, laid out after Wenhao Chai's posts (wenhaochai.com/blogs/swe-pretrain.html), with its
+   proportions: a 760px reading column centred on the page; from 1320px the contents sit 40px to its left,
+   200px wide. Figures span the column; references are numbered. Homepage styles do not affect reading. */
 :root {
   color-scheme: light;
   --article-paper: #ffffff;
@@ -15,9 +17,10 @@
   --article-tint: color-mix(in srgb, var(--article-accent) 6%, #fff);
   --article-mint: color-mix(in srgb, var(--article-accent) 24%, #fff);
   --article-read-font: var(--site-font);
-  /* The reading column; on wide screens notes and paper links sit in the margin to its right. */
-  --article-measure: 720px;
-  --article-margin-gap: 48px;
+  /* The reading column, centred; on wide screens the contents hang in the margin to its left. */
+  --article-measure: 760px;
+  --article-toc-width: 200px;
+  --article-toc-gap: 40px;
   --article-motion: 280ms cubic-bezier(.2, .7, .3, 1);
 }
 * { box-sizing: border-box; }
@@ -44,15 +47,18 @@ a:focus-visible, summary:focus-visible, button:focus-visible, .equation:focus-vi
 .skip-link:focus { top: 16px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
-/* ---------- Column: the same width as the site header at every size (site-header.css) ---------- */
-.article-shell, .blog-footer { width: min(var(--site-width), calc(100% - 80px)); margin-inline: auto; }
+/* ---------- Column: 760px, centred on the page ----------
+   Below 1320px the chapters stay in the header; from 1320px (at the end) they move to the left margin.
+   Phones and small tablets keep the header's edges (see the max-width queries at the end). */
+.article-shell { width: min(var(--article-measure), calc(100% - 80px)); margin-inline: auto; }
+.blog-footer { width: min(var(--site-width), calc(100% - 80px)); margin-inline: auto; }
 .article { position: relative; min-width: 0; }
 .article-head, .article-content { min-width: 0; }
 /* Text keeps to the reading column; the head itself spans the header's width so its backdrop can fill the window. */
 .article-content, .article-head > :not(.article-backdrop) { max-width: var(--article-measure); }
 
 /* ---------- Head: crumb, date, title, standfirst, author, over the cover as a soft backdrop ---------- */
-.article-head { position: relative; isolation: isolate; padding: 48px 0 56px; }
+.article-head { position: relative; isolation: isolate; padding: 40px 0 48px; }
 /* The cover fills the top of the page behind the header and the title, then fades into the page. */
 .article-backdrop {
   position: absolute;
@@ -75,7 +81,7 @@ a:focus-visible, summary:focus-visible, button:focus-visible, .equation:focus-vi
   align-items: center;
   gap: 8px;
   min-width: 0;
-  margin: 0 0 34px;
+  margin: 0 0 36px;
   color: var(--article-muted);
   font-size: 14px;
   font-weight: 600;
@@ -103,12 +109,12 @@ a:focus-visible, summary:focus-visible, button:focus-visible, .equation:focus-vi
   margin: 0;
   color: var(--article-ink);
   font-size: clamp(34px, 4.6vw, 46px);
-  font-weight: 650;
-  line-height: 1.12;
+  font-weight: 600;
+  line-height: 1.1;
   letter-spacing: -.01em;
   text-wrap: balance;
 }
-.article-standfirst { margin: 16px 0 0; color: var(--article-text); font-size: 20px; line-height: 1.5; text-wrap: pretty; }
+.article-standfirst { margin: 18px 0 0; color: var(--article-text); font-size: 20px; line-height: 1.35; text-wrap: pretty; }
 .article-author {
   display: inline-flex;
   align-items: center;
@@ -170,19 +176,19 @@ a:focus-visible, summary:focus-visible, button:focus-visible, .equation:focus-vi
   padding-top: 8px;
   font-family: var(--article-read-font);
   font-size: 17px;
-  line-height: 1.85;
+  line-height: 1.65;
   overflow-wrap: break-word;
 }
-.article-content p { margin: 0 0 22px; }
+.article-content p { margin: 0 0 20px; }
 .article-content strong { color: var(--article-ink); font-weight: 600; }
 .article-section h2 {
-  margin: clamp(56px, 8vw, 80px) 0 16px;
+  margin: clamp(56px, 9vw, 88px) 0 16px;
   color: var(--article-ink);
   font-family: var(--site-font);
-  font-size: clamp(25px, 2.4vw, 29px);
-  font-weight: 650;
-  line-height: 1.3;
-  letter-spacing: -.005em;
+  font-size: clamp(25px, 2.4vw, 30px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.01em;
   text-wrap: balance;
 }
 .article-content > .article-section:first-child > h2:first-child { margin-top: 0; }
@@ -197,7 +203,7 @@ a:focus-visible, summary:focus-visible, button:focus-visible, .equation:focus-vi
 }
 h2:hover .heading-anchor, .heading-anchor:focus-visible { opacity: 1; }
 .heading-anchor:hover { color: var(--article-accent); }
-.article-section h3 { margin: 36px 0 12px; color: var(--article-ink); font-family: var(--site-font); font-size: 20px; font-weight: 650; line-height: 1.4; }
+.article-section h3 { margin: 32px 0 12px; color: var(--article-ink); font-family: var(--site-font); font-size: 21px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; }
 
 /* Prose links rest on a light blue hairline; on hover a heavier line sweeps in from the left. */
 .article-section a:not([class]), .article-note a {
@@ -211,7 +217,7 @@ h2:hover .heading-anchor, .heading-anchor:focus-visible { opacity: 1; }
 }
 .article-section a:not([class]):hover, .article-note a:hover { color: var(--article-accent); background-size: 100% 2px, 100% 1px; }
 
-.article-content ul, .article-content ol { margin: 0 0 22px; padding-left: 1.5em; }
+.article-content ul, .article-content ol { margin: 0 0 20px; padding-left: 1.5em; }
 .article-content li { margin: 6px 0; padding-left: .2em; }
 .article-content li::marker { color: var(--article-muted); }
 .article-content li p { margin-bottom: 10px; }
@@ -226,7 +232,7 @@ h2:hover .heading-anchor, .heading-anchor:focus-visible { opacity: 1; }
 .article-content .katex { overflow-wrap: normal; }
 
 /* Notes read like Wenhao's tips: a light blue panel with a short label. */
-.article-content .editor-note { margin: 28px 0; padding: 16px 20px 18px; border-radius: 8px; background: var(--article-tint); color: var(--article-text); font-family: var(--site-font); font-size: 15.5px; line-height: 1.8; }
+.article-content .editor-note { margin: 24px 0; padding: 14px 18px 16px; border-radius: 8px; background: var(--article-tint); color: var(--article-ink); font-family: var(--site-font); font-size: 16px; line-height: 1.6; }
 .editor-note > strong:first-child { display: block; margin-bottom: 4px; color: var(--article-accent); font-size: 14px; font-weight: 600; }
 .article-content .editor-note p { margin: 0 0 10px; }
 .article-content .editor-note > :last-child { margin-bottom: 0; }
@@ -234,8 +240,8 @@ h2:hover .heading-anchor, .heading-anchor:focus-visible { opacity: 1; }
 .reference-card {
   display: grid;
   gap: 3px;
-  margin: 28px 0;
-  padding: 16px 20px;
+  margin: 24px 0;
+  padding: 14px 18px;
   border: 1px solid var(--article-rule);
   border-radius: 8px;
   font-family: var(--site-font);
@@ -248,9 +254,13 @@ h2:hover .heading-anchor, .heading-anchor:focus-visible { opacity: 1; }
 .reference-card:hover strong { color: var(--article-accent); }
 .reference-card > span:last-child { color: var(--article-muted); font-size: 13.5px; }
 
-.article-figure { margin: 32px auto; width: min(100%, 540px); }
-.article-figure > img, .quantum-diagram > img { display: block; width: 100%; height: auto; border: 1px solid var(--article-rule-2); border-radius: 8px; }
-.article-figure figcaption, .article-content .quantum-diagram figcaption { margin-top: 10px; color: var(--article-muted); font-family: var(--site-font); font-size: 14px; line-height: 1.6; text-align: center; }
+/* Figures span the column in a hairline frame, the caption left-aligned below it. A picture smaller
+   than the frame keeps its own size in the middle (scale-down never enlarges it), and a tall one is
+   capped so it does not take over the screen. */
+.article-figure, .article-content .quantum-diagram { width: 100%; margin: 32px 0; }
+.article-figure > img, .quantum-diagram > img { display: block; box-sizing: border-box; width: 100%; height: auto; border: 1px solid var(--article-rule-2); border-radius: 8px; background: #fff; }
+.article-figure > img { max-height: 480px; padding: 20px; object-fit: scale-down; }
+.article-figure figcaption, .article-content .quantum-diagram figcaption { margin-top: 10px; color: var(--article-muted); font-family: var(--site-font); font-size: 14px; line-height: 1.5; text-align: left; }
 
 .derivation { margin: 28px 0; padding: 0 20px; border: 1px solid var(--article-rule-2); border-radius: 8px; }
 /* The summary stays inline text so formulas in it flow with the words; the chevron sits in its left padding. */
@@ -289,8 +299,10 @@ h2:hover .heading-anchor, .heading-anchor:focus-visible { opacity: 1; }
 .article-content .algorithm p, .article-content .algorithm li { font-size: 15.5px; }
 .article-content .algorithm > :last-child { margin-bottom: 0; }
 .sampling-path { margin: 32px 0; }
-.article-content .article-references { color: var(--article-muted); font-size: 15px; line-height: 1.75; }
-.article-references li { margin-bottom: 10px; }
+/* References: one entry per row with its number in the accent colour, hairlines between rows. */
+.article-content .article-references { counter-reset: article-ref; margin: 0 0 20px; padding: 0; list-style: none; color: var(--article-text); font-size: 15px; line-height: 1.55; }
+.article-content .article-references > li { counter-increment: article-ref; position: relative; margin: 0; padding: 10px 0 10px 38px; border-bottom: 1px solid var(--article-rule-2); }
+.article-content .article-references > li::before { content: counter(article-ref); position: absolute; left: 0; top: 10px; color: var(--article-accent); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* ---------- End: the provenance note, then one row: previous (or all posts) and next (or all posts) ---------- */
 .article-content .article-note { margin: 56px 0 0; color: var(--article-muted); font-family: var(--site-font); font-size: 14.5px; line-height: 1.8; }
@@ -378,23 +390,47 @@ h2:hover .heading-anchor, .heading-anchor:focus-visible { opacity: 1; }
 @keyframes article-fade { from { opacity: 0; } }
 @keyframes article-zoom { from { opacity: 0; transform: scale(.97); } }
 
-/* ---------- Wide screens: notes and paper links move into the right margin, beside the paragraph they follow ---------- */
-@media (min-width: 1120px) {
-  .article-content.has-margin-notes :is(.editor-note, .reference-card) {
-    position: absolute;
-    left: calc(100% + var(--article-margin-gap));
-    top: var(--note-y, 0);
-    width: calc(var(--site-width) - var(--article-measure) - var(--article-margin-gap));
-    margin: 0;
+/* ---------- Contents in the left margin (wide screens only; see the media query below) ---------- */
+.article-toc { display: none; }
+.article-toc ol { margin: 0; padding: 0; list-style: none; border-left: 1px solid var(--article-rule-2); }
+.article-toc a {
+  display: block;
+  margin-left: -1px;
+  padding: 5px 0 5px 12px;
+  border-left: 2px solid transparent;
+  color: var(--article-muted);
+  font-family: var(--site-font);
+  font-size: 13.5px;
+  line-height: 1.35;
+  transition: color .15s, border-color .2s;
+}
+.article-toc a:hover { color: var(--article-ink); }
+/* The chapter being read: darker, bolder, with a short accent bar over the rule. */
+.article-toc a[aria-current] { color: var(--article-ink); font-weight: 600; border-left-color: var(--article-accent); }
+
+/* From 1320px the contents hang 40px to the left of the centred column, beside the text (not the head),
+   and stay in view while reading. They share the text's grid cell and are pulled out with a negative margin,
+   so the column itself never moves. */
+@media (min-width: 1320px) {
+  .article { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .article-head { grid-row: 1; }
+  .article-content { grid-row: 2; grid-column: 1; }
+  .article-toc {
+    display: block;
+    grid-row: 2;
+    grid-column: 1;
+    justify-self: start;
+    align-self: start;
+    position: sticky;
+    top: calc(var(--site-header-height) + 24px);
+    width: var(--article-toc-width);
+    max-height: calc(100vh - var(--site-header-height) - 48px);
+    margin-left: calc(-1 * (var(--article-toc-width) + var(--article-toc-gap)));
+    overflow-y: auto;
+    scrollbar-width: none;
   }
-  /* In the margin a note is quiet text with a short blue label, not a panel. */
-  .article-content.has-margin-notes .editor-note { padding: 0 0 0 14px; border-left: 2px solid var(--article-mint); border-radius: 0; background: none; color: var(--article-muted); font-size: 13.5px; line-height: 1.75; }
-  .article-content.has-margin-notes .editor-note > strong:first-child { margin-bottom: 2px; font-size: 12.5px; }
-  .article-content.has-margin-notes .editor-note p { margin-bottom: 8px; }
-  .article-content.has-margin-notes .reference-card { gap: 2px; padding: 12px 14px; }
-  .article-content.has-margin-notes .reference-card .reference-kind { font-size: 11px; }
-  .article-content.has-margin-notes .reference-card strong { font-size: 14px; line-height: 1.45; }
-  .article-content.has-margin-notes .reference-card > span:last-child { font-size: 12.5px; }
+  /* The margin already lists the chapters, so the header does not repeat them. */
+  .article-page .article-chapters { display: none; }
 }
 @media (max-width: 840px) {
   .article-shell, .blog-footer { width: min(720px, calc(100% - 48px)); }
@@ -408,6 +444,7 @@ h2:hover .heading-anchor, .heading-anchor:focus-visible { opacity: 1; }
   .article-content { font-size: 16px; line-height: 1.8; }
   .article-section h3 { font-size: 19px; }
   .article-content .equation { font-size: .92em; }
+  .article-figure > img { padding: 10px; }
   .article-content .editor-note { padding: 14px 16px 16px; font-size: 15px; }
   .reference-card { padding: 14px 16px; }
   .derivation { padding-inline: 16px; }
@@ -425,8 +462,9 @@ h2:hover .heading-anchor, .heading-anchor:focus-visible { opacity: 1; }
 }
 @media print {
   html, body.article-page { background: #fff; }
-  .reading-return, .blog-footer, .skip-link, .article-foot, .article-backdrop { display: none; }
+  .reading-return, .blog-footer, .skip-link, .article-foot, .article-backdrop, .article-toc { display: none; }
   .article-shell { width: 100%; }
+  .article { display: block; }
   .article-js .article-content figure img { opacity: 1; }
   .article-content { font-size: 11pt; }
   h2, h3 { break-after: avoid; }
