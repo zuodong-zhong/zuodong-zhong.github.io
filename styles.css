@@ -763,6 +763,10 @@ li p {
   margin-bottom: 0.3em;
 }
 
+.publication-authors a {
+  color: inherit;
+}
+
 .publication-details .publication-venue {
   margin-bottom: 0.65em;
   font-size: 0.95em;
