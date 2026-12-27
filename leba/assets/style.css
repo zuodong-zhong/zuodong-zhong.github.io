@@ -165,6 +165,12 @@ b, strong { font-weight: 600; color: var(--ink); }
 .sw-key { background: var(--leba-deep); }
 .fig-note { margin: 14px auto 0; font-size: 13px; color: var(--ink-3); text-align: center; max-width: 760px; letter-spacing: -0.01em; }
 
+/* explainer video, framed like the hero strip */
+.film {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: var(--r-xl); background: #eeede9;
+  box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 24px 64px rgba(0, 0, 0, 0.09);
+}
+
 /* ---------- sections ---------- */
 .section { padding: 120px 0; }
 .section-tight { padding: 72px 0 120px; }
