@@ -13,7 +13,7 @@
   <meta property="og:description" content="Ph.D. student at Peking University, researching efficient architectures and sparse attention for long-video understanding with multimodal large language models.">
   <link rel="icon" type="image/jpeg" href="assets/images/头像.jpg?v=9dfdd1931b47">
   <link rel="stylesheet" href="site-theme.css?v=0325a12068d1">
-  <link rel="stylesheet" href="styles.css?v=a379026a8d9e">
+  <link rel="stylesheet" href="styles.css?v=c336a27547b3">
   <link rel="stylesheet" href="site-header.css?v=2b32d54ed997">
   <script src="site.js?v=e2db0b5bdfad" defer></script>
   <script src="analytics.js?v=c43d561513f5" defer></script>
@@ -129,8 +129,13 @@
          figure | title → authors → venue (+ at most one ★ result) → link buttons → one-sentence TL;DR.
          Newest first. Link order: Project Page, Paper, Code, then Model / Dataset / Demo / Video / Announcement.
          Figures keep the original light frame at their natural proportions and are never cropped. -->
-    <h2 id="publications" data-zh="论文与项目">Publications &amp; Projects</h2>
-    <p><small><sup>*</sup> <span data-zh="共同第一作者">Equal contribution</span> &nbsp; <sup>†</sup> <span data-zh="通讯作者">Corresponding author</span></small></p>
+    <div class="section-heading publication-heading">
+      <h2 id="publications" data-zh="论文与项目">Publications &amp; Projects</h2>
+      <small class="author-key">
+        <span>* <span data-zh="共同第一作者">Equal contribution</span></span>
+        <span>† <span data-zh="通讯作者">Corresponding author</span></span>
+      </small>
+    </div>
     <ul class="publication-list">
       <li class="publication-entry">
         <a class="publication-figure" href="leba/assets/img/overview.webp" target="_blank" rel="noopener" aria-label="LeBA method overview — 查看方法主图" data-viewer-title="LeBA" data-caption-en="Clue Token construction, bottleneck training, and top-k block selection at inference" data-caption-zh="Clue Token 的构建、瓶颈训练与推理时的 top-k 选块">

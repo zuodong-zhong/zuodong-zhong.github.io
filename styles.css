@@ -847,6 +847,23 @@ li p {
   gap: 16px;
 }
 
+.section-heading.publication-heading {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.author-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  color: var(--site-muted);
+  font: 13px/1.4 var(--site-font);
+}
+
+.publication-authors sup {
+  line-height: 0;
+}
+
 .section-heading h2 {
   margin: 0;
   padding: 0;
