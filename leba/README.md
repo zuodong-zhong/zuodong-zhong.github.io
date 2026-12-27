@@ -29,7 +29,7 @@ All numbers are copied from the paper and its supplementary material:
 | Accuracy chart + table | main Table 1 (`tab/main.tex`) |
 | Needle meters | `tab/supp_needle_results.tex` |
 | V-NIAH curve | `tab/abl_index.tex` |
-| Efficiency numbers / charts | supplementary `tab/train_cost.tex`, `tab/prefill_serving.tex`, `tab/hyperparams.tex`, main `tab/efficiency.tex` |
+| Efficiency numbers / charts | main `tab/train_8gpu.tex`, supplementary `tab/train_cost.tex`, `tab/prefill_serving.tex`, `tab/hyperparams.tex`, main `tab/efficiency.tex` |
 | Budget curve | `tools/analysis_plot_data.json` (scaling.panel_a) |
 | Logit-lens examples | `tools/logitlens_examples_data.json` and `fig/logitlens_routing.pdf` |
 | Dense transfer table | `tab/dense_transfer.tex` |

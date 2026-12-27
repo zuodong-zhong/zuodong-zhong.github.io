@@ -103,9 +103,9 @@
         <p class="stat-desc">on a single-token visual cue, up from 58.5% for MoBA at the same budget.</p>
       </div>
       <div class="stat reveal">
-        <div class="stat-value">20%</div>
-        <div class="stat-label">less post-training time</div>
-        <p class="stat-desc">than dense fine-tuning: 33.6 h vs 42.1 h per epoch at 32K on 8× A800.</p>
+        <div class="stat-value">1.79×</div>
+        <div class="stat-label">faster post-training</div>
+        <p class="stat-desc">than dense fine-tuning: 23.5 h vs 42.1 h per epoch at 32K on 8× A800.</p>
       </div>
       <div class="stat reveal">
         <div class="stat-value">0</div>
@@ -204,8 +204,8 @@
 
     <div class="big-grid">
       <div class="big reveal">
-        <div class="big-value">20<span>%</span></div>
-        <p>less end-to-end post-training time than dense fine-tuning at 32K, with the same peak memory.</p>
+        <div class="big-value">1.79<span>×</span></div>
+        <p>faster end-to-end post-training than dense fine-tuning at 32K, with 1.5 GiB less peak memory per GPU.</p>
       </div>
       <div class="big reveal">
         <div class="big-value">3.15<span>×</span></div>
@@ -397,7 +397,7 @@
     <div class="abstract reveal">
       <p>Long-video understanding with Video Large Language Models (Video-LLMs) is bottlenecked by the quadratic cost of dense attention over extensive visual contexts. Block-sparse attention alleviates this cost, but adapting a dense-pretrained model to it requires learning block indices and routing, which are inherently coupled yet not jointly optimized by the task loss in existing methods.</p>
       <p>We present LeBA, a block-sparse attention framework that learns both from task supervision alone. LeBA introduces a Clue Token for each visual block, computed by the pretrained Transformer itself without additional parameters. During Clue Bottleneck Learning, preceding blocks are accessible only through their Clue Tokens within a shared attention softmax, so that routing scores act as attention weights and a single task loss optimizes both the index content and the routing distribution. At inference, the learned routing selects blocks whose raw tokens are retrieved for fine-grained understanding.</p>
-      <p>Across four backbones and six benchmarks, LeBA outperforms dense fine-tuning and existing efficient methods with a nominal 25% visual-token budget, while reducing post-training time by 20% relative to dense fine-tuning.</p>
+      <p>Across four backbones and six benchmarks, LeBA outperforms dense fine-tuning and existing efficient methods with a nominal 25% visual-token budget, while our optimized training kernel reduces 8-GPU post-training time from 42.1 h to 23.5 h (1.79×) at 32K and from 96.2 h to 44.3 h (2.17×) at 64K, and accelerates 128K training by 3.15×.</p>
     </div>
   </div>
 </section>
