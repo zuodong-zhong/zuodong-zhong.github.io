@@ -121,7 +121,7 @@ The requested reference is [DeepSeek Harness](https://www.deepseek.com/harness/)
 - Figures keep the original light frame (1px hairline, 7px padding, 10px corners, faint shadow) at their natural proportions, and are never cropped. On 2026-11-30 the user rejected a uniform 2:1 frame with a top-cropped FireRed-OCR chart, briefly tried no frame, and asked for the original frame back.
 - Links are small rounded buttons in the shared sans UI font (12.5px/500, 28px tall, 36px on touch screens), ordered Project Page, Paper, Code, then Model / Dataset / Demo / Announcement. Chinese labels drop the brackets (论文, 代码, 项目主页).
 - Research Experience and Education keep their original layout: 80px logos placed directly beside the text, unframed. The user rejected two alternatives on 2026-11-30: logos centered in the 260px figure column (abrupt), and small 44px framed icon tiles with right-aligned dates (logos too small, frames ugly).
-- Titles lead with the project name ("LeBA: …", "FireRed-OCR Technical Report"); a title links to the project page if there is one, otherwise to the paper.
+- Titles lead with the method or project name ("Learned Block Attention: …", "FireRed-OCR Technical Report"); a title links to the project page if there is one, otherwise to the paper.
 - Verified at 1111px and 390px in both languages: framed figures (260px wide on desktop, 320px on phones), the full FireRed-OCR chart, no horizontal overflow, and all 27 repository tests pass.
 
 ## Header verification

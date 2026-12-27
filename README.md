@@ -60,7 +60,7 @@ npm run build:blog
 
 ## LeBA 项目主页
 
-`leba/` 是论文 LeBA（Jointly Learning Block Indices and Routing for Block-Sparse Long-Video LLMs）的独立宣传页，入口为 `/leba/`。页面采用 Apple 风格的独立样式，不使用站点页眉；图表为手写 SVG，公式预渲染为 KaTeX HTML 并复用 `assets/vendor/katex/`，不依赖 CDN。访问统计复用 `analytics.js`。论文与代码公开后，按 [`leba/README.md`](leba/README.md) 把 “soon” 按钮改成链接并更新 BibTeX。
+`leba/` 是论文 LeBA（Learned Block Attention: Jointly Optimized Indices and Routing for Long-Video LLMs）的独立宣传页，入口为 `/leba/`。页面采用 Apple 风格的独立样式，不使用站点页眉；图表为手写 SVG，公式预渲染为 KaTeX HTML 并复用 `assets/vendor/katex/`，不依赖 CDN。访问统计复用 `analytics.js`。论文与代码公开后，按 [`leba/README.md`](leba/README.md) 把 “soon” 按钮改成链接并更新 BibTeX。
 
 ## 访问统计
 
