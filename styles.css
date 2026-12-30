@@ -590,6 +590,12 @@ li p {
   margin-top: 5px;
 }
 
+/* The LeBA diagram already includes a narrow white margin. */
+.publication-figure--tight {
+  padding: 0;
+  border-radius: 5px;
+}
+
 .publication-figure:hover,
 .publication-figure:focus-visible {
   border: 1px solid var(--site-line-strong);
