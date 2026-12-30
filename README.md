@@ -16,7 +16,7 @@ My personal academic website, featuring my research, publications, and academic 
 
 | 文章 | 正文源文件 | 生成页面 | 系列 |
 | --- | --- | --- | --- |
-| 只给 300 万个匿名整数，AI 能自己“搜”出一个语言模型吗？（上） | `content/heuristic-language-model-part1.html` | `blog/heuristic-language-model-part1/index.html` | 启发式语言模型 · 上篇 |
+| 只给 300 万个匿名整数，AI 能从零发明语言模型算法吗？（上） | `content/heuristic-language-model-part1.html` | `blog/heuristic-language-model-part1/index.html` | 启发式语言模型 · 上篇 |
 | 量子计算入门 | `content/quantum-computing-basics.html` | `blog/quantum-computing-basics/index.html` | 量子计算 · 学习 01 |
 | 量子神经网络 | `content/quantum-neural-networks.html` | `blog/quantum-neural-networks/index.html` | 量子计算 · 学习 02 |
 | Grover 搜索 | `content/grover-search.html` | `blog/grover-search/index.html` | 量子计算 · 学习 03 |

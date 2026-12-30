@@ -4,13 +4,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title lang="zh-CN">只给 300 万个匿名整数，AI 能自己“搜”出一个语言模型吗？（上） | 钟祚栋</title>
-  <meta name="description" content="启发式语言模型（上）：受《Beating Neural Nets with Code》启发，我用纯代码算法搜索做了三轮非神经语言模型实验，从“基本在说梦话”做到简单问答原问法 100% 准确率，并与同数据小型 Transformer 正面对照。">
+  <title lang="zh-CN">只给 300 万个匿名整数，AI 能从零发明语言模型算法吗？（上） | 钟祚栋</title>
+  <meta name="description" content="启发式语言模型（上）：受《Beating Neural Nets with Code》启发，我在完全剥离语言先验、禁用神经网络与梯度下降的条件下完成了 V2–V4 三轮纯代码算法搜索，实现可控事实问答原问法 100% 准确率，并与同数据小型 Transformer 正面对照。">
   <meta name="theme-color" content="#ffffff">
   <meta name="cloudflare-web-analytics-token" content="fadc7d9e94934e929d942f3db425607f">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="只给 300 万个匿名整数，AI 能自己“搜”出一个语言模型吗？（上）">
-  <meta property="og:description" content="受《Beating Neural Nets with Code》启发，三轮非神经启发式语言模型实验复盘（V2–V4）。">
+  <meta property="og:title" content="只给 300 万个匿名整数，AI 能从零发明语言模型算法吗？（上）">
+  <meta property="og:description" content="受《Beating Neural Nets with Code》启发，无神经网络、无梯度下降的三轮启发式语言模型实验（V2–V4）。">
   <meta property="og:image" content="https://zuodong-zhong.github.io/blog/heuristic-language-model-part1/cover.jpg">
   <link rel="canonical" href="https://zuodong-zhong.github.io/blog/heuristic-language-model-part1/">
   <link rel="icon" type="image/jpeg" href="../../assets/images/头像.jpg?v=9dfdd1931b47">
@@ -19,6 +19,62 @@
   <link rel="stylesheet" href="../article.css?v=c9a6266c0c90">
   <link rel="stylesheet" href="../../site-header.css?v=2b32d54ed997">
   <style>
+    .viz-figure {
+      margin: 28px 0;
+      padding: 18px 20px 14px;
+      border: 1px solid var(--article-rule-2);
+      border-radius: 10px;
+      background: #ffffff;
+    }
+    .viz-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 12px;
+      margin-bottom: 12px;
+    }
+    .viz-kicker {
+      color: var(--article-accent);
+      font-family: var(--site-font);
+      font-size: 11.5px;
+      font-weight: 650;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .viz-title {
+      width: 100%;
+      margin: 2px 0 0;
+      color: var(--article-ink);
+      font-family: var(--site-font);
+      font-size: 15.5px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .viz-svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: thin;
+      scrollbar-color: var(--article-rule) transparent;
+    }
+    .viz-svg-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      min-width: 560px;
+      font-family: var(--site-font);
+    }
+    .viz-svg-wrap.compact-svg svg { min-width: 480px; }
+    .viz-figure figcaption {
+      margin: 10px 0 0;
+      padding-top: 10px;
+      border-top: 1px solid var(--article-rule-2);
+      color: var(--article-muted);
+      font-family: var(--site-font);
+      font-size: 13px;
+      line-height: 1.6;
+    }
     .table-scroll {
       max-width: 100%;
       margin: 22px 0 10px;
@@ -29,7 +85,7 @@
     }
     .data-table {
       width: 100%;
-      min-width: 520px;
+      min-width: 540px;
       border-collapse: collapse;
       color: var(--article-text);
       font-family: var(--site-font);
@@ -57,33 +113,19 @@
     .data-table tr.row-highlight td { background: var(--article-tint); }
     .data-table tr.row-sep td { border-top: 1px solid var(--article-rule); }
     .table-caption {
-      margin: 0 0 22px;
+      margin: 0 0 24px;
       color: var(--article-muted);
       font-family: var(--site-font);
       font-size: 13px;
       line-height: 1.6;
     }
-    .diagram-block {
-      margin: 22px 0;
-      padding: 15px 18px;
-      border: 1px solid var(--article-rule-2);
-      border-radius: 8px;
-      background: var(--article-paper-2);
-      color: var(--article-ink);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 13px;
-      line-height: 1.7;
-      overflow-x: auto;
-      white-space: pre;
-      overscroll-behavior-x: contain;
-    }
     .stage-summary {
       display: grid;
       gap: 10px;
-      margin: 22px 0;
-      padding: 15px 18px;
+      margin: 24px 0;
+      padding: 16px 18px;
       border: 1px solid var(--article-rule-2);
-      border-radius: 8px;
+      border-radius: 10px;
       background: var(--article-paper-2);
       font-family: var(--site-font);
       font-size: 14px;
@@ -91,7 +133,7 @@
     }
     .stage-row {
       display: grid;
-      grid-template-columns: 150px 160px minmax(0, 1fr);
+      grid-template-columns: 155px 175px minmax(0, 1fr);
       gap: 6px 14px;
       align-items: baseline;
     }
@@ -103,14 +145,14 @@
     .stage-mech { color: var(--article-accent); font-weight: 550; }
     .stage-res { color: var(--article-text); }
     .sample-quote {
-      margin: 20px 0;
-      padding: 13px 16px 15px;
+      margin: 22px 0;
+      padding: 14px 18px 16px;
       border-left: 3px solid var(--article-rule);
       border-radius: 0 8px 8px 0;
       background: var(--article-paper-2);
       color: var(--article-text);
       font-size: 15px;
-      line-height: 1.68;
+      line-height: 1.7;
     }
     .sample-quote .sample-label {
       display: block;
@@ -124,12 +166,48 @@
     .sample-quote p { margin: 0; }
     .sample-quote p + p { margin-top: 8px; }
     .sample-quote .sample-prompt { color: var(--article-ink); font-weight: 600; }
+    .metric-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 22px 0;
+    }
+    .metric-card {
+      padding: 13px 15px;
+      border: 1px solid var(--article-rule-2);
+      border-radius: 8px;
+      background: var(--article-paper-2);
+      font-family: var(--site-font);
+    }
+    .metric-card .metric-k {
+      display: block;
+      color: var(--article-muted);
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .metric-card .metric-v {
+      display: block;
+      color: var(--article-ink);
+      font-size: 20px;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+    }
+    .metric-card .metric-d {
+      display: block;
+      margin-top: 4px;
+      color: var(--article-muted);
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
     @media (max-width: 640px) {
+      .viz-figure { padding: 14px 12px 12px; }
       .data-table { font-size: 12.5px; }
       .data-table th, .data-table td { padding: 7px 6px; }
-      .diagram-block { padding: 13px; font-size: 12px; }
       .stage-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
-      .sample-quote { padding: 12px 14px 13px; font-size: 14.5px; }
+      .metric-strip { grid-template-columns: minmax(0, 1fr); }
+      .sample-quote { padding: 12px 14px 14px; font-size: 14.5px; }
     }
   </style>
   <script src="../../site.js?v=e2db0b5bdfad" defer></script>
@@ -143,11 +221,11 @@
       <a class="site-name" href="../../" data-zh="钟祚栋">Zuodong Zhong</a>
       <nav class="site-nav article-chapters" data-site-nav data-contents aria-label="文章目录">
         <a href="#intro">缘起</a>
-        <a href="#setup">先立规矩</a>
-        <a href="#v2">V2：说梦话</a>
-        <a href="#v3">V3 与 Transformer</a>
-        <a href="#v4">V4：阶段成果</a>
-        <a href="#limits">三道硬墙</a>
+        <a href="#setup">实验设定</a>
+        <a href="#v2">V2 基线</a>
+        <a href="#v3">V3 与对照</a>
+        <a href="#v4">V4 突破</a>
+        <a href="#limits">三道瓶颈</a>
         <a href="#reflection">复盘与下篇</a>
         <a href="#references">参考阅读</a>
       </nav>
@@ -163,19 +241,19 @@
       <header class="article-head">
         <div class="article-backdrop" aria-hidden="true"><img src="cover.jpg" width="1344" height="756" fetchpriority="high" alt=""></div>
         <p class="article-crumb"><a href="../">博客</a><span aria-hidden="true">›</span><a href="../?collection=heuristic-lm">启发式语言模型</a><span aria-hidden="true">›</span><span>上篇</span></p>
-        <p class="article-eyebrow"><span><time datetime="2026-12-31">2026 年 12 月 31 日</time> 发布</span><span>13 分钟阅读</span></p>
-        <h1>只给 300 万个匿名整数，AI 能自己“搜”出一个语言模型吗？（上）</h1>
-        <p class="article-standfirst">用启发式学习做三轮非神经语言模型实验：从“基本在说梦话”到简单问答原问法 100% 准确率</p>
+        <p class="article-eyebrow"><span><time datetime="2026-12-31">2026 年 12 月 31 日</time> 发布</span><span>16 分钟阅读</span></p>
+        <h1>只给 300 万个匿名整数，AI 能从零发明语言模型算法吗？（上）</h1>
+        <p class="article-standfirst">从 V2 到 V4：无神经网络、无梯度下降的启发式语言模型探索，从语无伦次到可控事实问答原问法 100% 准确率</p>
         <a class="article-author" href="../../"><img src="../../assets/images/头像.jpg?v=9dfdd1931b47" width="36" height="36" alt=""><span>钟祚栋</span><span class="article-author-role">研究记录</span></a>
       </header>
       <nav class="article-toc" aria-label="目录">
         <ol>
           <li><a href="#intro">缘起</a></li>
-          <li><a href="#setup">先立规矩</a></li>
-          <li><a href="#v2">V2：说梦话</a></li>
-          <li><a href="#v3">V3 与 Transformer</a></li>
-          <li><a href="#v4">V4：阶段成果</a></li>
-          <li><a href="#limits">三道硬墙</a></li>
+          <li><a href="#setup">实验设定</a></li>
+          <li><a href="#v2">V2 基线</a></li>
+          <li><a href="#v3">V3 与对照</a></li>
+          <li><a href="#v4">V4 突破</a></li>
+          <li><a href="#limits">三道瓶颈</a></li>
           <li><a href="#reflection">复盘与下篇</a></li>
           <li><a href="#references">参考阅读</a></li>
         </ol>
@@ -183,36 +261,221 @@
       <div class="article-content">
 
       <section class="article-section" id="intro" aria-label="缘起">
-        <blockquote><p>“Code was the first form of artificial intelligence. I think it'll be the last, too.”</p></blockquote>
-        <p>读完翁家翌（Jiayi Weng）的《Beating Neural Nets with Code》之后，我脑子里立刻冒出一个问题：<strong>他用启发式学习（Heuristic Learning）让 Coding Agent 写出纯代码、不用神经网络和梯度下降就击败了 AlexNet 和多套 RL 基线——这套范式，能不能拿来做语言模型？</strong></p>
+        <blockquote><p>“Code was the first form of artificial intelligence. I think it’ll be the last, too.”</p></blockquote>
+        <p>读完翁家翌（Jiayi Weng）的《Beating Neural Nets with Code》后，一个自然的问题浮现出来：在他的实验里，具备推理能力的 Coding Agent 直接修改策略代码本身——不借助神经网络，也不使用梯度下降——便在 ImageNet 上超过 AlexNet，并在 Atari、MuJoCo 与 19×19 围棋中逼近或超越多套深度强化学习基线。他将这种范式称为<strong>启发式学习（Heuristic Learning）</strong>。</p>
         <a class="reference-card" href="https://trinkle23897.github.io/beating-neural-nets/"><span class="reference-kind">INSPIRATION · JIAYI WENG</span><strong>Beating Neural Nets with Code</strong><span>Heuristic Learning on ImageNet, Atari, MuJoCo, Go &amp; Robotics ↗</span></a>
-        <p>不是让大模型帮我写个 Transformer，也不是手写语法规则，而是把 Next Token Prediction 丢给 Coding Agent，<strong>禁用神经网络与梯度下降，甚至不告诉它数据是语言——只给 300 万个匿名整数，让它从零发明学习算法</strong>。代码冻结、Agent 离场后，我再套上译码表还原英文，看它到底能不能说话、答题、讲故事。</p>
-        <p>我连续跑了三轮（V2 → V3 → V4）、共 12 组独立搜索，并拿同一份数据从零训了一个 <strong>344 万参数的 LLaMA 风格 Transformer</strong> 对照。阶段性结论很直接：</p>
-        <ul>
-          <li><strong>简单问答拿到扎实成果</strong>：1,536 道独立事实问答（全表 4,096 选 1 贪心生成）四组均值从 <strong>40.49% → 48.88% → 55.47%</strong>；最强版 <strong>V4-A 达 70.90%（熟悉问法 100%，未见改写 41.80%）</strong>，明显超过同数据训了 4 轮的小 Transformer（<strong>29.30% / 4.56%</strong>）。</li>
-          <li><strong>开放式故事仍未突破</strong>：即便熟悉问答做到满分，自由续写依然在“说梦话”。</li>
-        </ul>
-        <p>下面按 V2 → V3 → V4 的推进顺序，逐轮摆出真实数据与失败样例，讲清每一轮的结果如何倒逼下一轮改向。下一阶段主攻<strong>开放式故事生成（V5）</strong>的探索，留到下篇博客展开。</p>
+        <p>如果把这套范式转向语言建模，会发生什么？</p>
+        <p>我不想让大模型帮我实现一个 Transformer，也不想由人类预先编写语法或问答模板。我真正想验证的，是一个更彻底的受控问题：<strong>把下一项预测（Next Token Prediction）交给 Coding Agent，禁用神经网络与梯度下降，甚至抹去“数据是人类语言”这一先验——只给它 300 万个取值在 <code>0..4095</code> 的匿名整数，让它从零发明一套学习算法。</strong>等到探索预算用尽、C++ 源码冻结、Agent 彻底离场之后，我再在外部套上译码表，把程序输出的整数还原成英文，检验它究竟能否组织语言、回答问题、续写故事。</p>
+        <p>带着这个问题，我完成了三轮正式搜索（按迭代顺序记为 <strong>V2、V3、V4</strong>，每轮 4 组互不继承上下文的独立搜索，共 12 份冻结程序），并在完全相同的 270 万训练整数与 4,096 词表上，从零训练了一个 <strong>344 万参数的 LLaMA 风格 Transformer</strong> 作为对照。目前的阶段性结论既令人鼓舞，也足够清醒：</p>
+
+        <div class="metric-strip" role="list" aria-label="阶段性核心结果摘要">
+          <div class="metric-card" role="listitem">
+            <span class="metric-k">三轮问答均分演进（1,536 题）</span>
+            <span class="metric-v">40.5% → 55.5%</span>
+            <span class="metric-d">全表 4,096 选 1 贪心生成，V2→V3→V4 稳步上升</span>
+          </div>
+          <div class="metric-card" role="listitem">
+            <span class="metric-k">最强纯代码版 V4-A</span>
+            <span class="metric-v">70.90%（原问法 100%）</span>
+            <span class="metric-d">熟悉问法 768/768 满分，未见改写 41.80%；938 行纯 C++</span>
+          </div>
+          <div class="metric-card" role="listitem">
+            <span class="metric-k">同数据小型 Transformer T4</span>
+            <span class="metric-v">PPL 6.55 / 问答 29.30%</span>
+            <span class="metric-d">故事损失最低（3.18），但原问法 54.04%、改写 4.56%</span>
+          </div>
+        </div>
+
+        <p>简单来说，我们在<strong>可控事实问答与部分跨组合泛化</strong>上取得了扎实的阶段性成果；但在<strong>开放式故事生成</strong>上，即便问答做到满分，纯代码程序（以及同规模的小 Transformer）的自由续写依然难以维持连贯情节。本文按 V2 → V3 → V4 的推进顺序，完整呈现每一轮的架构设计、实验数据、机理拆解与失败反例，讲清每一轮的结果如何推动下一轮改向；后续聚焦开放式故事生成与评价体系的 <strong>V5 实验</strong>，留到下篇展开。</p>
       </section>
 
       <section class="article-section" id="setup">
-        <h2><span>一、先立规矩：把“语言”彻底擦掉</span><a class="heading-anchor" href="#setup" aria-label="链接到此章节">¶</a></h2>
-        <p>刚和 AI 聊这个点子时，它立刻提出了模板抽取、语义匹配和显式状态机。我直接踩了刹车——那仍是深度学习之前的传统符号 NLP，靠人预设语言规律。我要的是更彻底的对照：<strong>抹掉一切语言先验，只留一条取值在 <code>0..4095</code> 的匿名整数流。</strong></p>
-        <div class="diagram-block" role="img" aria-label="两层学习框架示意图">外层搜索（Coding Agent）：GPT-6.3 Astra Max 面对匿名整数流
-  提出可证伪假设 → 编写 C++11 程序 → 270 万 ID 拟合 / 30 万 ID 验证 → 诊断失败 → 改写算法
-                                      │
-                                      ▼  预算结束，冻结源码，Codex 离场
-内层学习（独立纯代码）：清空状态 → Learn(data) → Predict() / Observe()
-  （无神经网络、无梯度下降、无预训练权重、运行时不调用任何 LLM）</div>
-        <p>协议借鉴了翁家翌仓库 <a href="https://github.com/Trinkle23897/beating-neural-nets"><code>Trinkle23897/beating-neural-nets</code></a> 的 <code>seed.md</code> 与 <code>explore-policy/SKILL.md</code>：Prompt 与 Skill 里不出现“语言、英文、Token、故事、问答、语法、N-gram”；每轮 4 个互不继承上下文的 <code>GPT-6.3 Astra Max</code> 会话，单线程 CPU，90 分钟或 12 次新对照先到为止；试新方案前须先写下至少 5 种可证伪假设，且至少实现一条挑战共同隐含假设的路线。</p>
-        <p>隐藏在整数背后的数据由自定义可逆英文词块编码生成（词表 <strong>4,096</strong> = 3,839 高频词块 + 256 字节回退 + 1 记录边界，全局随机置换），按 ID 数 <strong>80% 为 TinyStories V2 短故事，20% 为类 bAbI 可控事实问答</strong>（1–2 条事实，问持有人、颜色或地点）：</p>
+        <h2><span>一、实验设定：剥离一切语言先验</span><a class="heading-anchor" href="#setup" aria-label="链接到此章节">¶</a></h2>
+        <p>最初与 AI 讨论“用纯代码做语言模型”时，它自然给出了模板抽取、关键词匹配与显式状态机等思路。我叫停了这个方向——那是深度学习之前的传统符号 NLP，核心规律仍由人类按语言知识预先写死。我们要检验的不是人类能写出多精巧的规则，而是<strong>当“语言”二字被彻底擦除后，Coding Agent 能否单凭匿名整数序列本身，自主发明通用的序列学习机制</strong>。</p>
+        <p>最初拟定的 V1 草案尚未严格对齐启发式学习的隔离协议；在研读翁家翌的开源仓库 <a href="https://github.com/Trinkle23897/beating-neural-nets"><code>Trinkle23897/beating-neural-nets</code></a>（<code>seed.md</code> 与 <code>explore-policy/SKILL.md</code>）后，我重写了全部规则与评测脚手架，由此正式启动三轮独立实验，编号为 <strong>V2、V3、V4</strong>。</p>
+
+        <h3>1. 外层搜索与内层学习的严格隔离</h3>
+        <p>理解整个实验最关键的一点，是区分<strong>外层搜索</strong>与<strong>内层学习</strong>两套完全不同的计算过程。外层负责“发明算法”，由推理能力较强的 Coding Agent（<code>GPT-6.3 Astra Max</code>）承担；内层负责“从数据中学习并预测”，是一份脱离任何大模型、无神经网络、无梯度下降的单文件 C++11 程序。</p>
+        <p>对于不熟悉这一范式的读者，一个常见疑问是：<em>既然不用神经网络和梯度下降，内层 C++ 程序的 <code>Learn(data)</code> 到底在“学”什么？</em> 答案是：它学习的不是连续权重矩阵，而是由外层 Agent 设计的<strong>变阶后缀统计表、邻域角色聚类、基于频数分裂的计数决策树，以及自动归纳出的符号检索规则</strong>。</p>
+
+        <figure class="viz-figure">
+          <div class="viz-head">
+            <span class="viz-kicker">Figure 1 · System Architecture</span>
+            <p class="viz-title">外层搜索 × 内层学习双层隔离架构</p>
+          </div>
+          <div class="viz-svg-wrap">
+            <svg viewBox="0 0 720 330" role="img" aria-label="外层搜索与内层学习的双层隔离架构图">
+              <defs>
+                <marker id="f1-arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#2c5191"/>
+                </marker>
+                <marker id="f1-arr-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1f6e78"/>
+                </marker>
+                <marker id="f1-arr-s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#62646d"/>
+                </marker>
+              </defs>
+
+              <!-- Outer Loop Panel -->
+              <rect x="12" y="14" width="318" height="296" rx="10" fill="#f5f8fd" stroke="#9fb6df" stroke-width="1.2"/>
+              <text x="28" y="38" fill="#2c5191" font-size="11.5" font-weight="700" letter-spacing="0.04em">外层搜索 · OUTER LOOP</text>
+              <text x="28" y="55" fill="#25262b" font-size="13.5" font-weight="600">Coding Agent（GPT-6.3 Astra Max）</text>
+              <text x="28" y="71" fill="#62646d" font-size="11">每轮 4 个独立会话 · 90 分钟或 12 次对照 · 无语言词条</text>
+
+              <!-- Outer steps -->
+              <rect x="28" y="86" width="286" height="40" rx="6" fill="#ffffff" stroke="#c7d5ec"/>
+              <text x="40" y="103" fill="#2c5191" font-size="11.5" font-weight="650">1. 提出假设（≥5 种可证伪思路）</text>
+              <text x="40" y="118" fill="#62646d" font-size="11">至少一条须挑战既有路线的共同隐含假设</text>
+
+              <line x1="171" y1="126" x2="171" y2="140" stroke="#2c5191" stroke-width="1.4" marker-end="url(#f1-arr-b)"/>
+
+              <rect x="28" y="142" width="286" height="40" rx="6" fill="#ffffff" stroke="#c7d5ec"/>
+              <text x="40" y="159" fill="#2c5191" font-size="11.5" font-weight="650">2. 编写 / 改写纯 C++11 算法源码</text>
+              <text x="40" y="174" fill="#62646d" font-size="11">禁用神经网络、梯度下降、外部权重与 LLM 调用</text>
+
+              <line x1="171" y1="182" x2="171" y2="196" stroke="#2c5191" stroke-width="1.4" marker-end="url(#f1-arr-b)"/>
+
+              <rect x="28" y="198" width="286" height="42" rx="6" fill="#ffffff" stroke="#c7d5ec"/>
+              <text x="40" y="215" fill="#2c5191" font-size="11.5" font-weight="650">3. 在匿名整数流 F / D 上本地验证</text>
+              <text x="40" y="231" fill="#62646d" font-size="10">F(270万)拟合 → D(30万)测纯整数指标(L,C,R,X,M)</text>
+
+              <line x1="171" y1="240" x2="171" y2="254" stroke="#2c5191" stroke-width="1.4" marker-end="url(#f1-arr-b)"/>
+
+              <rect x="28" y="256" width="286" height="38" rx="6" fill="#edf2fa" stroke="#9fb6df"/>
+              <text x="40" y="272" fill="#25262b" font-size="11.5" font-weight="600">4. 诊断误差样本 → 回到步骤 1 迭代</text>
+              <text x="40" y="287" fill="#62646d" font-size="10.5">始终不可见译码表、英文内容与隐藏测试集</text>
+
+              <!-- Loopback arrow on left edge -->
+              <path d="M 28 275 L 18 275 L 18 106 L 26 106" fill="none" stroke="#2c5191" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#f1-arr-b)"/>
+
+              <!-- Freeze Wall -->
+              <line x1="360" y1="18" x2="360" y2="310" stroke="#b5473c" stroke-width="1.8" stroke-dasharray="5 4"/>
+              <rect x="334" y="122" width="52" height="72" rx="6" fill="#fcf0ee" stroke="#e5a9a2"/>
+              <text x="360" y="142" text-anchor="middle" fill="#b5473c" font-size="11" font-weight="700">冻结</text>
+              <text x="360" y="157" text-anchor="middle" fill="#b5473c" font-size="11" font-weight="700">隔离墙</text>
+              <text x="360" y="174" text-anchor="middle" fill="#7a352e" font-size="9.5">Agent 离场</text>
+              <text x="360" y="187" text-anchor="middle" fill="#7a352e" font-size="9.5">清空状态</text>
+
+              <!-- Crossing arrow -->
+              <line x1="314" y1="158" x2="334" y2="158" stroke="#b5473c" stroke-width="1.5"/>
+              <line x1="386" y1="158" x2="404" y2="158" stroke="#1f6e78" stroke-width="1.5" marker-end="url(#f1-arr-t)"/>
+
+              <!-- Inner Loop Panel -->
+              <rect x="406" y="14" width="302" height="296" rx="10" fill="#f3f9fa" stroke="#93c7ce" stroke-width="1.2"/>
+              <text x="422" y="38" fill="#1f6e78" font-size="11.5" font-weight="700" letter-spacing="0.04em">内层学习与评测 · INNER LOOP</text>
+              <text x="422" y="55" fill="#25262b" font-size="13.5" font-weight="600">冻结的独立 C++11 程序（单线程 CPU）</text>
+              <text x="422" y="71" fill="#62646d" font-size="11">零神经网络 · 零梯度下降 · 运行时不依赖任何大模型</text>
+
+              <rect x="422" y="86" width="270" height="44" rx="6" fill="#ffffff" stroke="#b2d8dd"/>
+              <text x="434" y="104" fill="#1f6e78" font-size="11.5" font-weight="650">1. 从零拟合：Learn(F)</text>
+              <text x="434" y="120" fill="#62646d" font-size="11">仅读 270 万拟合 ID，构建统计表/聚类/树/规则</text>
+
+              <line x1="485" y1="130" x2="485" y2="148" stroke="#1f6e78" stroke-width="1.4" marker-end="url(#f1-arr-t)"/>
+              <line x1="620" y1="130" x2="620" y2="148" stroke="#1f6e78" stroke-width="1.4" marker-end="url(#f1-arr-t)"/>
+
+              <!-- Two eval branches -->
+              <rect x="422" y="150" width="128" height="72" rx="6" fill="#ffffff" stroke="#b2d8dd"/>
+              <text x="432" y="168" fill="#25262b" font-size="11.5" font-weight="650">分支 A：连续流 H</text>
+              <text x="432" y="184" fill="#62646d" font-size="10.5">30 万隐藏整数</text>
+              <text x="432" y="198" fill="#62646d" font-size="10.5">Predict() 计分后</text>
+              <text x="432" y="212" fill="#62646d" font-size="10.5">Observe(真值)</text>
+
+              <rect x="562" y="150" width="130" height="72" rx="6" fill="#ffffff" stroke="#b2d8dd"/>
+              <text x="572" y="168" fill="#25262b" font-size="11.5" font-weight="650">分支 B：独立生成</text>
+              <text x="572" y="184" fill="#62646d" font-size="10.5">1,536 问答 + 50 故事</text>
+              <text x="572" y="198" fill="#62646d" font-size="10.5">每题独立恢复拟合终点</text>
+              <text x="572" y="212" fill="#62646d" font-size="10.5">题间零状态泄漏</text>
+
+              <line x1="485" y1="222" x2="485" y2="246" stroke="#62646d" stroke-width="1.3" marker-end="url(#f1-arr-s)"/>
+              <line x1="620" y1="222" x2="620" y2="246" stroke="#62646d" stroke-width="1.3" marker-end="url(#f1-arr-s)"/>
+
+              <rect x="422" y="248" width="270" height="46" rx="6" fill="#ebf6f0" stroke="#93cca9"/>
+              <text x="434" y="266" fill="#1e724a" font-size="11.5" font-weight="650">人类侧解码还原英文（译码表始终锁在外部）</text>
+              <text x="434" y="282" fill="#3d3f46" font-size="11">评估 PPL、问答精确匹配率、故事连贯性与误差归因</text>
+            </svg>
+          </div>
+          <figcaption>外层搜索负责探索算法结构，内层学习负责从匿名整数拟合统计与规则。每一轮的 4 个会话（A–D）均从零独立启动，彼此不共享代码，跨轮次（V2 → V3 → V4）也不继承上一轮源码。</figcaption>
+        </figure>
+
+        <p>协议的核心约束保持三轮一致：发给 Coding Agent 的提示词与技能文档中，<strong>绝不出现“语言、英文、Token、故事、问答、语法、N-gram”等词汇</strong>；每轮开 4 个互相隔绝的会话，限定单线程 CPU、90 分钟或 12 次完整实验对照（先到为止）；每次尝试新机制前，必须先写下至少 5 种可证伪假设，且至少实现一条挑战既有共同隐含假设的路线。</p>
+
+        <h3>2. “300 万个匿名整数”究竟长什么样？</h3>
+        <p>隐藏在整数背后的数据由两部分混合而成：按 ID 数量计，<strong>80% 来自 TinyStories V2（面向儿童词汇的合成英文短故事语料）</strong>，<strong>20% 来自仿照经典推理基准 bAbI 构造的可控事实问答</strong>（每题给出 1–2 条事实，询问持有人、颜色或地点）。我先用一套可逆的英文词块编码器（词表大小 <strong>4,096</strong> = 3,839 个高频词块 + 256 个单字节回退项以消除未知词 + 1 个记录边界符）把英文切分为离散单元，再对全部编号做一次全局随机置换，彻底打乱编号顺序。</p>
+        <p>下面这条真实的问答样本，直观展示了英文文本如何变成 Coding Agent 唯一能看到的匿名整数流：</p>
+
+        <figure class="viz-figure">
+          <div class="viz-head">
+            <span class="viz-kicker">Figure 2 · Data Anonymization Pipeline</span>
+            <p class="viz-title">一条真实事实问答的编码流程：为何“复制前文”必然失败？</p>
+          </div>
+          <div class="viz-svg-wrap">
+            <svg viewBox="0 0 720 278" role="img" aria-label="从英文文本到4096词块再到匿名整数流的编解码示意图">
+              <defs>
+                <marker id="f2-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#62646d"/>
+                </marker>
+              </defs>
+
+              <!-- Step 1: Raw English -->
+              <text x="16" y="22" fill="#62646d" font-size="11" font-weight="650">① 原始英文文本（人类侧可见，开头 | 为记录边界符）</text>
+              <rect x="16" y="30" width="688" height="36" rx="6" fill="#f7f8fa" stroke="#dcdde2"/>
+              <text x="28" y="53" fill="#25262b" font-size="12.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">|Ben is holding a brown watch in the bedroom. \n Q: Who is holding the watch? \n A:<tspan fill="#1e724a" font-weight="700"> Ben.</tspan></text>
+
+              <line x1="360" y1="66" x2="360" y2="82" stroke="#62646d" stroke-width="1.3" marker-end="url(#f2-arr)"/>
+
+              <!-- Step 2: Subword Token Chips -->
+              <text x="16" y="96" fill="#62646d" font-size="11" font-weight="650">② 英文词块切分（保留可选前导空格，标出尾部偏移量）</text>
+              <!-- Chips row -->
+              <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">
+                <rect x="16" y="106" width="22" height="26" rx="4" fill="#eff1f4" stroke="#c9cad1"/><text x="27" y="123" text-anchor="middle" fill="#62646d">|</text>
+                <rect x="41" y="106" width="40" height="26" rx="4" fill="#fdf6e9" stroke="#e5c589" stroke-width="1.4"/><text x="61" y="123" text-anchor="middle" fill="#b06c14" font-weight="700">Ben</text>
+                <rect x="84" y="106" width="84" height="26" rx="4" fill="#f7f8fa" stroke="#dcdde2"/><text x="126" y="123" text-anchor="middle" fill="#484a52" font-size="9.8">_is _holding</text>
+                <rect x="171" y="106" width="60" height="26" rx="4" fill="#f7f8fa" stroke="#dcdde2"/><text x="201" y="123" text-anchor="middle" fill="#484a52" font-size="9.8">_a _brown</text>
+                <rect x="234" y="106" width="52" height="26" rx="4" fill="#edf2fa" stroke="#9fb6df" stroke-width="1.4"/><text x="260" y="123" text-anchor="middle" fill="#2c5191" font-weight="700">_watch</text>
+                <rect x="289" y="106" width="96" height="26" rx="4" fill="#f7f8fa" stroke="#dcdde2"/><text x="337" y="123" text-anchor="middle" fill="#484a52" font-size="9.8">_in _the _bed.</text>
+                <rect x="388" y="106" width="82" height="26" rx="4" fill="#f7f8fa" stroke="#dcdde2"/><text x="429" y="123" text-anchor="middle" fill="#484a52" font-size="9.8">\n Q : _Who…</text>
+                <rect x="473" y="106" width="52" height="26" rx="4" fill="#edf2fa" stroke="#9fb6df" stroke-width="1.4"/><text x="499" y="123" text-anchor="middle" fill="#2c5191" font-weight="700">_watch</text>
+                <rect x="528" y="106" width="24" height="26" rx="4" fill="#eff1f4" stroke="#c9cad1"/><text x="540" y="123" text-anchor="middle" fill="#25262b">?</text>
+                <rect x="555" y="106" width="26" height="26" rx="4" fill="#eff1f4" stroke="#c9cad1"/><text x="568" y="123" text-anchor="middle" fill="#25262b">\n</text>
+                <rect x="584" y="106" width="24" height="26" rx="4" fill="#eff1f4" stroke="#c9cad1"/><text x="596" y="123" text-anchor="middle" fill="#25262b">A</text>
+                <rect x="611" y="106" width="24" height="26" rx="4" fill="#eff1f4" stroke="#c9cad1"/><text x="623" y="123" text-anchor="middle" fill="#25262b">:</text>
+                <text x="644" y="123" text-anchor="middle" fill="#62646d">→</text>
+                <rect x="654" y="106" width="50" height="26" rx="4" fill="#ebf6f0" stroke="#93cca9" stroke-width="1.5"/><text x="679" y="123" text-anchor="middle" fill="#1e724a" font-weight="700">_Ben</text>
+              </g>
+              <!-- Position lag labels -->
+              <g font-size="10" fill="#62646d" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+                <text x="499" y="145" fill="#2c5191" font-weight="650">-5</text>
+                <text x="540" y="145">-4</text>
+                <text x="568" y="145">-3</text>
+                <text x="596" y="145">-2</text>
+                <text x="623" y="145">-1</text>
+                <text x="679" y="145" fill="#1e724a" font-weight="700">目标</text>
+              </g>
+
+              <line x1="360" y1="150" x2="360" y2="168" stroke="#62646d" stroke-width="1.3" marker-end="url(#f2-arr)"/>
+
+              <!-- Step 3: Scrambled Integer Stream -->
+              <text x="16" y="182" fill="#2c5191" font-size="11" font-weight="700">③ 全局随机置换后的匿名整数流（Coding Agent 与 C++ 程序唯一可见输入）</text>
+              <rect x="16" y="190" width="688" height="44" rx="8" fill="#f5f8fd" stroke="#9fb6df" stroke-dasharray="5 3" stroke-width="1.3"/>
+              <text x="28" y="216" fill="#25262b" font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">2648 <tspan fill="#b06c14" font-weight="700">1630</tspan> 563 1078 622 694 <tspan fill="#2c5191" font-weight="700">1105</tspan> 383 2554 3427 … <tspan fill="#2c5191" font-weight="700">1105</tspan> 2830 2381 2091 1366 → <tspan fill="#1e724a" font-weight="700">884</tspan></text>
+
+              <!-- Callout annotation at bottom -->
+              <rect x="16" y="244" width="688" height="26" rx="5" fill="#fdf6e9" stroke="#e5c589"/>
+              <text x="360" y="261" text-anchor="middle" fill="#7a4c0e" font-size="11.5">关键设计：句首无空格 <tspan font-weight="700">Ben = 1630</tspan>，而答案带前导空格 <tspan font-weight="700">_Ben = 884</tspan>——全部人物问答的正确答案 ID 在输入中 0% 出现</text>
+            </svg>
+          </div>
+          <figcaption>下划线 <code>_</code> 表示词块自带的前导空格。结尾 4 项 <code>? (2830)</code>、<code>\n (2381)</code>、<code>A (2091)</code>、<code>: (1366)</code> 占据答案前的 <code>-4</code> 至 <code>-1</code> 位，因此问题里的物品词（如 <code>_watch = 1105</code>）恰好落在倒数第 5 位。这一结构将在第四、五节反复发挥关键作用。</figcaption>
+        </figure>
+
+        <p>标题中的“300 万匿名整数”指探索者可见的全部数据流——由 <strong>270 万拟合段 <code>F</code></strong> 与 <strong>30 万开发段 <code>D</code></strong> 顺次拼接而成；除此之外，还有一份完全隔离的 <strong>30 万隐藏流 <code>H</code></strong>、<strong>1,536 道独立问答</strong>与 <strong>50 个故事开头</strong>，仅在各轮代码冻结后用于统一评测：</p>
 
         <div class="table-scroll">
           <table class="data-table">
             <thead>
               <tr>
                 <th scope="col">数据划分</th>
-                <th scope="col" class="num">总 ID 数</th>
+                <th scope="col" class="num">规模</th>
                 <th scope="col" class="num">英文故事（80%）</th>
                 <th scope="col" class="num">事实问答（20%）</th>
                 <th scope="col">用途与可见性</th>
@@ -221,73 +484,75 @@
             <tbody>
               <tr>
                 <td>拟合段 <code>F</code></td>
-                <td class="num">2,700,000</td>
+                <td class="num">2,700,000 ID</td>
                 <td class="num">10,691 篇</td>
                 <td class="num">18,277 道</td>
-                <td>探索者可见，程序从零拟合</td>
+                <td>探索者可见；内层程序从零拟合</td>
               </tr>
               <tr>
                 <td>开发段 <code>D</code></td>
-                <td class="num">300,000</td>
+                <td class="num">300,000 ID</td>
                 <td class="num">1,183 篇</td>
                 <td class="num">2,029 道</td>
-                <td>探索者可见，诊断与选型</td>
+                <td>探索者可见；诊断误差与版本选型</td>
               </tr>
               <tr>
                 <td>隐藏流 <code>H</code></td>
-                <td class="num">300,000</td>
+                <td class="num">300,000 ID</td>
                 <td class="num">1,181 篇</td>
                 <td class="num">2,038 道</td>
-                <td>不可见，冻结后连续预测评测</td>
+                <td>严格隔离；冻结后连续预测评测</td>
               </tr>
               <tr>
                 <td>独立测试库</td>
                 <td class="num">单独提供</td>
                 <td class="num">50 个 20 词开头</td>
                 <td class="num">1,536 道（384 组）</td>
-                <td>不可见，含属性对调与未见改写</td>
+                <td>严格隔离；含属性对调与未见改写</td>
               </tr>
               <tr>
-                <td>人工演示集</td>
+                <td>人工抽检集</td>
                 <td class="num">单独提供</td>
-                <td class="num">4 个经典开头</td>
+                <td class="num">4 个固定开头</td>
                 <td class="num">10 道手工题</td>
-                <td>直观肉眼检查，不并入正式指标</td>
+                <td>直观肉眼抽检，不计入正式指标</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p class="table-caption">单条事实四元组在 <code>F</code>、<code>D</code>、<code>H</code> 与独立题库间完全不重合；双事实题交换属性前后的 Token ID 多重集合完全一致。</p>
+        <p class="table-caption">单条事实四元组（人、物品、颜色、地点）在 <code>F</code>、<code>D</code>、<code>H</code> 与独立测试库间严格不重合。需要坦诚说明的是：匿名化限制的是本次实验材料，<strong>无法抹除 Coding Agent 预训练自带的算法先验</strong>，词块分词也在一定程度上保留了英文词界信息。</p>
 
         <aside class="editor-note">
-          <strong>两个必须交代的细节</strong>
-          <p>第一，匿名化只限制本次实验材料，<strong>无法抹去 Codex 预训练自带的算法知识</strong>，词块分词也保留了部分英文词界。第二，句首人名与答案里带前导空格的人名对应完全不同的整数（如 <code>Ben</code> 为 <code>1630</code>，<code> Ben</code> 为 <code>884</code>）——<strong>全部人物问答的正确答案 ID 从未在输入里直接出现（0% 出现率）</strong>，简单复制前文 ID 必然失败。</p>
+          <strong>读懂后文全部表格的三个核心口径</strong>
+          <p><strong>1. 交叉熵 <code>L (bits/ID)</code> 与困惑度 <code>PPL</code>：</strong>4,096 词表下均匀盲猜每步代价为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi>log</mi><mo>⁡</mo></mrow><mn>2</mn></msub><mn>4096</mn><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">\log_2 4096 = 12</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9386em;vertical-align:-0.2441em;"></span><span class="mop"><span class="mop">lo<span style="margin-right:0.01389em;">g</span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.207em;"><span style="top:-2.4559em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2441em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">4096</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">12</span></span></span></span> bits（PPL = 4,096）。<span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext>PPL</mtext><mo>=</mo><msup><mn>2</mn><mi>L</mi></msup></mrow><annotation encoding="application/x-tex">\text{PPL}=2^L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord text"><span class="mord">PPL</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8413em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8413em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">L</span></span></span></span></span></span></span></span></span></span></span> 直观上等价于“模型每步平均在多少个等可能候选中犹豫”：PPL = 7.33 意味着平均约 7.3 个候选；每相差 0.5 bit，平均不确定度约差 1.4 倍。</p>
+          <p><strong>2. 独立问答的“全表 4,096 选 1 贪心生成”：</strong>这不是给定选项的选择题。每道题从拟合终点独立恢复（题间零状态泄漏），输入截至 <code>A:</code>，程序每步从全部 4,096 个编号中取概率最高的一项，直至输出句号并停在记录边界，要求与标准答案精确一致。</p>
+          <p><strong>3. “四题全对 / 384”的严格定义：</strong>1,536 道独立问答被组织为 <strong>384 组配对场景</strong>。每组包含两条正确答案不同的对照事实（双事实场景下交换所问属性，使两侧输入的 Token ID 多重集合完全相同，封死词频捷径），每侧各以“训练见过的原问法”和“训练从未见过的改写问法”提问一次（2 侧 × 2 问法 = 4 题）。只有同一组 4 题全部答对，才计为 1 组通过。</p>
         </aside>
       </section>
 
       <section class="article-section" id="v2">
-        <h2><span>二、V2：PPL 砸到 7.33，但我读完只说了六个字</span><a class="heading-anchor" href="#v2" aria-label="链接到此章节">¶</a></h2>
-        <p>第一轮（V2）只优化一件事：Next Token Prediction 交叉熵 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi></mrow><annotation encoding="application/x-tex">L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span></span></span></span>（bits/ID）。启动时我还抓到一个暗坑——四组默认跑了项目残留的 <code>6 Astra</code>，赶紧全部停掉、改配置、重启为干净的 <code>GPT-6.3 Astra Max</code>。</p>
-        <p>四个彼此隔绝的会话很快自发收敛到相似机制：变阶后缀统计、近期缓存、决策树校准与邻居自动聚类。跑得最快的 A 将开发集损失从基线 <code>4.6692</code>（PPL 25.44）砸到中间版 <code>link</code> 的 <code>2.9843</code>（PPL 7.91）。我迫不及待套上译码表试跑了一批故事和问答，结果看到：</p>
+        <h2><span>二、V2：交叉熵压至 PPL 7.33，输出却仍语无伦次</span><a class="heading-anchor" href="#v2" aria-label="链接到此章节">¶</a></h2>
+        <p>第一轮正式实验（V2）的目标最单纯：仅最小化开发流 <code>D</code> 上的逐步预测交叉熵 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi></mrow><annotation encoding="application/x-tex">L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span></span></span></span>。面对纯整数序列，四个彼此隔绝的会话在 41–56 分钟内不约而同收敛到了一套经典的统计建模骨架：<strong>变阶后缀树</strong>（类似 Kneser-Ney / PPM 的多阶平滑回退）、<strong>近期复现缓存</strong>、<strong>基于左右邻居分布的自动聚类</strong>，以及<strong>计数决策树概率校准</strong>（比较真实后继与采样负例的局部频数比值，全程零梯度）。</p>
+        <p>进展起初看起来很顺畅：跑得最快的 A 组将开发集损失从一阶转移基线 <code>4.6692</code>（PPL 25.44）一路压低至中途候选的 <code>2.9843</code>（PPL 7.91）。我随即套上译码表，第一次查看了这个纯代码程序还原出来的英文续写：</p>
         <div class="sample-quote">
-          <span class="sample-label">V2-A 中间版 link · 旧演示故事 4（PPL 7.91）</span>
+          <span class="sample-label">V2-A 中期候选（开发集 PPL 7.91）· 故事续写抽检</span>
           <p><span class="sample-prompt">Lily wanted to make a cake for her mom, but</span> she was too scared. Max tried to climb the tree, but he was scared… He had never boccasions. One day, Pink of blocks. "Can I have some of that managicycle around her and felt very happy. One day, a cartoon was about a scrubbed the drum?</p>
           <p>A: Leo.</p>
         </div>
-        <p>凭空造词，写着写着还切进了问答格式；红球蓝书互换颜色后两次都答 <code>red.</code>。我看完只回了六个字：</p>
+        <p>它凭空拼出了不存在的词（<code>boccasions</code>、<code>managicycle</code>），写到一半还毫无征兆地切入了问答格式 <code>A: Leo.</code>；手工测试红球与蓝书互换颜色的两道题，它两次都回答 <code>red.</code>。看完第一批解码样本，我只留下了六个字的评语：</p>
         <blockquote><p><strong>“基本在说梦话。”</strong></p></blockquote>
-        <p>四组全部在 41–56 分钟内冻结后，正式隐藏流与 1,536 道独立问答的结果如下：</p>
+        <p>四组全部冻结后，我们在 30 万隐藏流 <code>H</code>（其中 2,038 条问答位于 <code>A:</code> 后、句号前的单词块答案单独统计为“答案位 <code>L</code>”）以及 1,536 道独立问答上做了统一复核：</p>
 
         <div class="table-scroll">
           <table class="data-table">
             <thead>
               <tr>
-                <th scope="col">V2 冻结版</th>
+                <th scope="col">V2 冻结模型</th>
                 <th scope="col" class="num">隐藏 L ↓</th>
                 <th scope="col" class="num">PPL ↓</th>
                 <th scope="col" class="num">故事 L ↓</th>
                 <th scope="col" class="num">答案位 L ↓</th>
-                <th scope="col" class="num">独立问答 /1536</th>
+                <th scope="col" class="num">问答命中 /1536</th>
                 <th scope="col" class="num">总准确率 ↑</th>
                 <th scope="col" class="num">原问法 ↑</th>
                 <th scope="col" class="num">改写 ↑</th>
@@ -296,7 +561,7 @@
             </thead>
             <tbody>
               <tr class="row-highlight">
-                <td><strong>V2-A</strong>（<code>online</code>）</td>
+                <td><strong>V2-A</strong>（在线概率校准）</td>
                 <td class="num"><strong>2.8739</strong></td>
                 <td class="num"><strong>7.33</strong></td>
                 <td class="num"><strong>3.3838</strong></td>
@@ -305,10 +570,10 @@
                 <td class="num">40.89%</td>
                 <td class="num"><strong>77.34%</strong></td>
                 <td class="num">4.43%</td>
-                <td class="num">0</td>
+                <td class="num">0 (0.0%)</td>
               </tr>
               <tr>
-                <td><strong>V2-B</strong>（<code>K</code>）</td>
+                <td><strong>V2-B</strong>（间隔与跳距引用）</td>
                 <td class="num">2.9705</td>
                 <td class="num">7.84</td>
                 <td class="num">3.4983</td>
@@ -317,10 +582,10 @@
                 <td class="num"><strong>45.12%</strong></td>
                 <td class="num">64.97%</td>
                 <td class="num"><strong>25.26%</strong></td>
-                <td class="num"><strong>86</strong></td>
+                <td class="num"><strong>86 (22.4%)</strong></td>
               </tr>
               <tr>
-                <td>V2-C（<code>Z</code>）</td>
+                <td>V2-C（邻接分组 + 校准树）</td>
                 <td class="num">3.0433</td>
                 <td class="num">8.24</td>
                 <td class="num">3.5864</td>
@@ -329,10 +594,10 @@
                 <td class="num">35.61%</td>
                 <td class="num">70.96%</td>
                 <td class="num">0.26%</td>
-                <td class="num">0</td>
+                <td class="num">0 (0.0%)</td>
               </tr>
               <tr>
-                <td>V2-D（<code>v10</code>）</td>
+                <td>V2-D（分层后缀 + 双阶段树）</td>
                 <td class="num">3.0276</td>
                 <td class="num">8.15</td>
                 <td class="num">3.5641</td>
@@ -341,7 +606,7 @@
                 <td class="num">40.36%</td>
                 <td class="num">75.91%</td>
                 <td class="num">4.82%</td>
-                <td class="num">0</td>
+                <td class="num">0 (0.0%)</td>
               </tr>
               <tr class="row-sep">
                 <td><strong>V2 四组均值</strong></td>
@@ -349,38 +614,52 @@
                 <td class="num">—</td>
                 <td class="num"><strong>3.5082</strong></td>
                 <td class="num">—</td>
-                <td class="num">—</td>
+                <td class="num">622.0</td>
                 <td class="num"><strong>40.49%</strong></td>
                 <td class="num"><strong>72.30%</strong></td>
                 <td class="num"><strong>8.69%</strong></td>
-                <td class="num"><strong>5.60%</strong></td>
+                <td class="num"><strong>21.5 (5.6%)</strong></td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p class="table-caption">V2-A 是此后三轮中隐藏 PPL 最低的启发式程序，手工 10 题也从 4/10 升至 6/10（修好了红蓝球互换）；V2-B 的 86 组四题全对全部来自颜色题。</p>
+        <p class="table-caption">V2-A 取得了此后三轮纯代码程序中最低的隐藏 PPL（7.33；注意 V2 允许在连续流 <code>H</code> 上随观测在线更新统计表，而 V3、V4 在 <code>Learn(F)</code> 后冻结主表，详见下节对照说明），手工 10 题也由 4/10 升至 6/10；V2-B 之所以独得 86 组四题全对，是因为其跳距统计恰好在颜色改写句 <code>What is the color of the ...?</code> 中捕捉到了 <code>color</code> 线索（改写颜色题 75.78%），全部 86 组均来自颜色题。</p>
 
-        <p>尽管 V2-A 把 PPL 压到了 7.33，翻开输出依然糟糕：输入 <code>One day, Ben found a small red box under a tree.</code>（<code>demo.jsonl</code> index 1），它整段回了一句 <code>They were the best of friends and played together...</code>，主角和红盒子彻底失踪；面对 <code>qa.jsonl</code> index 768–771，问 <code>What color is the drum?</code> 能随交换答 <code>red.</code> / <code>blue.</code>，换成 <code>What is the color of the drum?</code> 立刻两次都答 <code>Ava.</code>，256 道改写人物题更是全答 <code>Max.</code>。</p>
-        <p><strong>结论很直白：Teacher Forcing 下的交叉熵太好刷了。</strong>每步都喂回真值，程序只要把局部统计磨细就能刷低 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi></mrow><annotation encoding="application/x-tex">L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span></span></span></span>，根本不必利用更早的历史，也不必为自己生成的错误负责。</p>
+        <p>尽管 V2-A 将 PPL 压至 7.33，具体输出依然难以令人满意：输入 <code>One day, Ben found a small red box under a tree.</code> 后，它整段转向 <code>They were the best of friends and played together...</code>，主角与红盒子瞬间消失；在独立问答中，问 <code>What color is the drum?</code> 时它能随颜色交换正确回答 <code>red.</code> 或 <code>blue.</code>，一换成未见改写 <code>What is the color of the drum?</code>，两侧都答成了人名 <code>Ava.</code>，在全部 256 道改写持有人题上则清一色回答高频人名 <code>Max.</code>。</p>
+        <p>V2 给出的教训非常清晰：<strong>仅优化 Teacher Forcing（每步喂回真实历史）下的单步交叉熵，极易诱发对局部短程统计的过度特化。</strong>程序只需把最近三四个词块的平滑做好，就能获得可观的 PPL 收益，完全不必动用几十步之前的上下文信息，也无需为自采样（将模型自身生成的输出不断喂回作为后续输入）中累积的语义漂移负责。</p>
       </section>
 
       <section class="article-section" id="v3">
-        <h2><span>三、V3 与小 Transformer 硬刚：问答反超，却露出“抛硬币”的马脚</span><a class="heading-anchor" href="#v3" aria-label="链接到此章节">¶</a></h2>
-        <p>我立刻双线出击。<strong>一边改 V3 的纯整数目标</strong>（数据与零语言先验不变）：允许 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi></mrow><annotation encoding="application/x-tex">L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span></span></span></span> 比最低值多付至多 <code>0.10</code> bit，换取两项新指标——<strong>早期上下文区分 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi></mrow><annotation encoding="application/x-tex">C</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span></span></span></span></strong>（开发流里 288 组“最后 4/8/16 项相同、更早历史不同且下一项不同”的自然配对，须两侧同时押对）和 <strong>48 步自由自采样偏差 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span></span></span></span></strong>。<strong>另一边拉来真正的参照物</strong>：用完全相同的 270 万训练 ID 和 4,096 词表，在单张 A800 上从零训练 <strong>344 万参数的 LLaMA 风格 Transformer</strong>（6 层、宽 192、6 头、上下文 256，5 轮耗时 74.96 秒），按同一套 V3 规则选出第 4 轮检查点 <strong>T4</strong>，并保留单轮 <strong>T1</strong>。</p>
+        <h2><span>三、V3 与小 Transformer 对照：问答反超，但暴露变量绑定瓶颈</span><a class="heading-anchor" href="#v3" aria-label="链接到此章节">¶</a></h2>
+        <p>针对 V2 暴露的问题，下一阶段沿两条线同步推进。<strong>第一条线是重构 V3 的纯整数评测目标</strong>（数据与零语言先验保持不变）：允许候选程序在开发损失 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi></mrow><annotation encoding="application/x-tex">L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span></span></span></span> 上比最低值多付至多 <code>0.10</code> bit，换取两项迫使程序读取长程上下文的辅助指标——</p>
+        <ul>
+          <li><strong>早期上下文区分 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi></mrow><annotation encoding="application/x-tex">C</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span></span></span></span></strong>：从开发流 <code>D</code> 中自动筛出 288 组“最后 4、8 或 16 个整数完全相同，但更早历史不同且真实下一项不同”的自然配对，要求程序在两侧同时把各自真值排在另一侧之前（单看局部后缀必然 0% 通过）。</li>
+          <li><strong>48 步自采样统计偏差 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span></span></span></span></strong>：从 64 个真实前缀各自由生成 4 条 48 步轨迹，度量生成分布与真实后续在单 ID、相邻对与重现距离统计上的偏差（越低越好）。</li>
+        </ul>
+        <p><strong>第二条线是引入严格的神经网络基线</strong>：使用完全相同的 270 万拟合 ID 与 4,096 词表，在单张 A800 GPU 上从零训练一个 <strong>344 万参数的 LLaMA 风格自回归 Transformer</strong>（6 层、隐藏宽 192、6 头、SwiGLU、RoPE、上下文长度 256，5 轮共耗时 74.96 秒）。按完全相同的 V3 开发集规则，第 5 轮虽然开发损失略低（2.652 vs. 2.687），但自采样偏差 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span></span></span></span> 落后超过一个配对标准误（0.05853 vs. 0.05570），故正式入选第 4 轮检查点 <strong>T4</strong>（前 4 轮训练 61.6 秒），同时保留仅遍历数据 1 次的 <strong>T1</strong>。</p>
+
+        <aside class="editor-note">
+          <strong>关于评测口径与对照公平性的透明说明</strong>
+          <p>在 <strong>1,536 道独立问答与 50 段故事</strong>上，全部模型（V2–V4 与 T1/T4）每题均从各自的 <code>Learn(F)</code> 终点独立恢复，题间零状态泄漏。在 <strong>30 万连续隐藏流 <code>H</code></strong> 上，V2 程序允许随观测在线更新部分统计表，而 <strong>V3 与 V4 的程序在拟合 <code>F</code> 后均冻结主统计表</strong>，推理时仅滚动维护有限长度的近期历史窗口（如 V4-A 为 144 项、V4-D 为 512 项），与冻结权重、滑动 256 项窗口的 T4 口径基本一致。两者在硬件（单线程 CPU 拟合 52–258 秒 vs. GPU 训练 4 轮 61.6 秒）和数据遍历次数上仍有差异，此处严格对齐的是<strong>可见训练数据与词表</strong>，而非计算量。</p>
+        </aside>
+
+        <p>四组从零独立启动的 V3 搜索全部主动放弃了本组最低 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi></mrow><annotation encoding="application/x-tex">L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span></span></span></span> 的候选，以平均多付 <code>0.0218</code> bit 的代价换取更高的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi></mrow><annotation encoding="application/x-tex">C</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span></span></span></span>（均值由 V2 的 15.97% 升至 23.09%）。其中 <strong>V3-B</strong> 独立发现了“固定最近项、分别统计 2–12 步与 13–64 步更早线索出现与缺席的条件触发关联”（思想呼应 Rosenfeld &amp; Huang 1992 的 Trigger Pairs），<strong>V3-C</strong> 探索了跳过无关位置的非连续上下文树。同题复核结果呈现出两项出人意料的对比：</p>
 
         <div class="table-scroll">
           <table class="data-table">
             <thead>
               <tr>
-                <th scope="col">版本</th>
+                <th scope="col">模型版本</th>
                 <th scope="col" class="num">隐藏 L ↓</th>
                 <th scope="col" class="num">PPL ↓</th>
                 <th scope="col" class="num">故事 L ↓</th>
                 <th scope="col" class="num">答案位 L ↓</th>
                 <th scope="col" class="num">开发 C ↑</th>
+                <th scope="col" class="num">开发 R ↓</th>
                 <th scope="col" class="num">问答总准确率 ↑</th>
                 <th scope="col" class="num">原问法 ↑</th>
                 <th scope="col" class="num">改写 ↑</th>
+                <th scope="col" class="num">四题全对 /384</th>
               </tr>
             </thead>
             <tbody>
@@ -391,53 +670,63 @@
                 <td class="num">3.5082</td>
                 <td class="num">—</td>
                 <td class="num">15.97%</td>
+                <td class="num">0.05824</td>
                 <td class="num">40.49%</td>
                 <td class="num">72.30%</td>
                 <td class="num">8.69%</td>
+                <td class="num">21.5 (5.6%)</td>
               </tr>
               <tr>
-                <td>V3-A（相对引用）</td>
+                <td>V3-A（相对距离引用）</td>
                 <td class="num">2.9690</td>
                 <td class="num">7.83</td>
                 <td class="num">3.5046</td>
                 <td class="num">0.3836</td>
                 <td class="num">22.92%</td>
+                <td class="num">0.05994</td>
                 <td class="num">46.35%</td>
                 <td class="num"><strong>90.63%</strong></td>
                 <td class="num">2.08%</td>
+                <td class="num">0 (0.0%)</td>
               </tr>
               <tr class="row-highlight">
-                <td><strong>V3-B（远近触发）</strong></td>
+                <td><strong>V3-B（远近条件触发）</strong></td>
                 <td class="num"><strong>2.9113</strong></td>
                 <td class="num"><strong>7.52</strong></td>
                 <td class="num">3.4308</td>
                 <td class="num"><strong>0.2857</strong></td>
                 <td class="num">23.96%</td>
+                <td class="num">0.05604</td>
                 <td class="num"><strong>58.46%</strong></td>
                 <td class="num">90.49%</td>
                 <td class="num"><strong>26.43%</strong></td>
+                <td class="num"><strong>76 (19.8%)</strong></td>
               </tr>
               <tr>
-                <td>V3-C（非连续树）</td>
+                <td>V3-C（非连续上下文树）</td>
                 <td class="num">3.0190</td>
                 <td class="num">8.11</td>
                 <td class="num">3.5601</td>
                 <td class="num">0.5554</td>
                 <td class="num"><strong>24.65%</strong></td>
+                <td class="num">0.05680</td>
                 <td class="num">45.64%</td>
                 <td class="num">82.81%</td>
                 <td class="num">8.46%</td>
+                <td class="num">0 (0.0%)</td>
               </tr>
               <tr>
-                <td>V3-D（长短重加权）</td>
+                <td>V3-D（长短分布重加权）</td>
                 <td class="num">2.9197</td>
                 <td class="num">7.57</td>
                 <td class="num"><strong>3.4285</strong></td>
                 <td class="num">0.4894</td>
                 <td class="num">20.83%</td>
+                <td class="num"><strong>0.05550</strong></td>
                 <td class="num">45.05%</td>
                 <td class="num">90.10%</td>
                 <td class="num">0.00%</td>
+                <td class="num">0 (0.0%)</td>
               </tr>
               <tr class="row-sep">
                 <td><strong>V3 四组均值</strong></td>
@@ -446,9 +735,11 @@
                 <td class="num"><strong>3.4810</strong></td>
                 <td class="num">—</td>
                 <td class="num"><strong>23.09%</strong></td>
+                <td class="num"><strong>0.05707</strong></td>
                 <td class="num"><strong>48.88%</strong></td>
                 <td class="num"><strong>88.51%</strong></td>
                 <td class="num"><strong>9.24%</strong></td>
+                <td class="num"><strong>19.0 (4.9%)</strong></td>
               </tr>
               <tr class="row-sep">
                 <td>Transformer T1（1 轮）</td>
@@ -457,9 +748,11 @@
                 <td class="num">4.0316</td>
                 <td class="num">2.6034</td>
                 <td class="num">14.24%</td>
+                <td class="num">0.06133</td>
                 <td class="num">18.42%</td>
                 <td class="num">25.26%</td>
                 <td class="num">11.59%</td>
+                <td class="num">7 (1.8%)</td>
               </tr>
               <tr class="row-highlight">
                 <td><strong>Transformer T4（4 轮）</strong></td>
@@ -468,18 +761,19 @@
                 <td class="num"><strong>3.1791</strong></td>
                 <td class="num">1.4330</td>
                 <td class="num"><strong>26.04%</strong></td>
+                <td class="num">0.05570</td>
                 <td class="num">29.30%</td>
                 <td class="num">54.04%</td>
                 <td class="num">4.56%</td>
+                <td class="num">0 (0.0%)</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p class="table-caption">各轮 A–D 均独立从零探索，无继承关系；V2 的开发 C 为同口径事后补测。Transformer 经 GPU 重复遍历 4 轮且评测时冻结权重，启发式程序为单线程 CPU，此处对齐可见数据与词表，未对齐硬件算力。</p>
+        <p class="table-caption">V2 的开发 <code>C</code> 与 <code>R</code> 为同口径事后补测；V3-B 的 76 组四题全对中含 72 组颜色、4 组地点。</p>
 
-        <p>两项反转很显眼：第一，改目标确实奏效——四个 V3 会话全部主动牺牲一点 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi></mrow><annotation encoding="application/x-tex">L</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">L</span></span></span></span> 换更高的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi></mrow><annotation encoding="application/x-tex">C</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span></span></span></span>（均值从 15.97% 涨到 23.09%），V3-B 独立发现了 2–12 / 13–64 步的<strong>出现与缺席条件触发关联</strong>（类似 Rosenfeld &amp; Huang 1992 的 Trigger Pairs）配决策树校准，V3-C 探索了跳过无关位置的非连续树。第二，<strong>T4 虽然拿下了最低 PPL（6.55）和故事损失（3.1791），但在 1,536 道独立问答上只拿到 29.30%，输给了 V2 和 V3 的全部 8 个纯代码程序</strong>；而且 T4 写故事同样在说梦话——在给妈妈做蛋糕那道题里写出了 <em>“They put their mom in the spoon and walked back home.”</em></p>
-
-        <p>但我在侧会话里把 V3 的错题按问法和事实数劈开后，立刻被泼了两盆冷水。先看换问法（<code>qa.jsonl</code> index 0 &amp; 2）：</p>
+        <p>两项分化立刻显现：其一，<strong>Transformer T4 拿下了最低隐藏 PPL（6.55）与最低故事损失（3.1791），但在 1,536 道独立问答上仅得 29.30%，落后于 V2 和 V3 的全部 8 个纯代码程序</strong>；同时 T4 的自由续写也远未连贯——在“Lily 想为妈妈做蛋糕”的开头后，它写出了 <em>“They put their mom in the spoon and walked back home.”</em> 这样的逻辑断裂句。其二，细粒度拆解 V3 的错题后，我们同样看到了两处严峻瓶颈。</p>
+        <p>首先是<strong>改写脆性</strong>：V3 四组合计比 V2 多答对 515 题，其中 491 题来自原问法持有人；可只要把 <code>Who is holding the watch?</code> 换成训练中从未出现过的 <code>Who has the watch?</code>，全部四组 V3 连同 T4 在 256 道持有人改写题上均降至 <strong>0/256</strong>（在下例中统一错答为地点 <code>bedroom.</code>）：</p>
 
         <div class="table-scroll">
           <table class="data-table compact">
@@ -497,28 +791,105 @@
             <tbody>
               <tr>
                 <td><code>Q: Who is holding the watch?</code>（原问法）</td>
-                <td>Max. ❌</td>
-                <td>Ben. ✅</td>
-                <td>Ben. ✅</td>
-                <td>Ben. ✅</td>
-                <td>Ben. ✅</td>
-                <td>Ben. ✅</td>
+                <td>Max. ✗</td>
+                <td>Ben. ✓</td>
+                <td>Ben. ✓</td>
+                <td>Ben. ✓</td>
+                <td>Ben. ✓</td>
+                <td>Ben. ✓</td>
               </tr>
               <tr>
                 <td><code>Q: Who has the watch?</code>（改写，训练 0 次）</td>
-                <td>Max. ❌</td>
-                <td>bedroom. ❌</td>
-                <td>bedroom. ❌</td>
-                <td>bedroom. ❌</td>
-                <td>bedroom. ❌</td>
-                <td>bedroom. ❌</td>
+                <td>Max. ✗</td>
+                <td>bedroom. ✗</td>
+                <td>bedroom. ✗</td>
+                <td>bedroom. ✗</td>
+                <td>bedroom. ✗</td>
+                <td>bedroom. ✗</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p class="table-caption">V3 四组合计比 V2 多答对 515 题，其中 491 题来自原问法持有人；一换成 <code>Who has</code>，四组 V3 连同 T4 在全部 256 题上均为 0/256。</p>
+        <p class="table-caption">同一场景将 <code>Ben</code> 换成 <code>Tom</code> 时，四组 V3 在原问法均正确改为 <code>Tom.</code>，在 <code>Who has</code> 下仍统一错答 <code>bedroom.</code>。</p>
 
-        <p>更致命的是<strong>双事实“变量绑定”崩塌</strong>——把原问法按单条事实、两条事实拆开（每格 128 题）：</p>
+        <p>更深层的问题是<strong>双事实“变量绑定”崩塌</strong>。将原问法按“单条事实”与“两条事实”拆开后（每格 128 题），88.5% 的表面高分瞬间露出缺口：</p>
+
+        <figure class="viz-figure">
+          <div class="viz-head">
+            <span class="viz-kicker">Figure 3 · Variable Binding Failure</span>
+            <p class="viz-title">原问法“持有人”题：单事实近乎满分，加入第二条事实后全线跌回 50% 抛硬币基线</p>
+          </div>
+          <div class="viz-svg-wrap compact-svg">
+            <svg viewBox="0 0 720 232" role="img" aria-label="V3各模型与Transformer在单人持有人与双人持有人题上的准确率对比哑铃图">
+              <!-- Axis & Grid -->
+              <line x1="120" y1="30" x2="120" y2="188" stroke="#dcdde2" stroke-width="1"/>
+              <line x1="260" y1="30" x2="260" y2="188" stroke="#eaebee" stroke-width="1"/>
+              <line x1="400" y1="24" x2="400" y2="192" stroke="#b5473c" stroke-width="1.3" stroke-dasharray="4 3"/>
+              <line x1="540" y1="30" x2="540" y2="188" stroke="#eaebee" stroke-width="1"/>
+              <line x1="680" y1="30" x2="680" y2="188" stroke="#dcdde2" stroke-width="1"/>
+
+              <text x="400" y="18" text-anchor="middle" fill="#b5473c" font-size="11" font-weight="650">50% 随机二选一基线</text>
+
+              <!-- X axis labels -->
+              <g font-size="10.5" fill="#62646d" text-anchor="middle">
+                <text x="120" y="206">0%</text>
+                <text x="260" y="206">25%</text>
+                <text x="400" y="206" fill="#b5473c" font-weight="600">50%</text>
+                <text x="540" y="206">75%</text>
+                <text x="680" y="206">100%</text>
+              </g>
+
+              <!-- Rows: V3-A, V3-B, V3-C, V3-D, T4, and V4-A teaser -->
+              <!-- V3-A: 100 -> 50 -->
+              <text x="108" y="49" text-anchor="end" fill="#25262b" font-size="12" font-weight="600">V3-A</text>
+              <line x1="400" y1="45" x2="680" y2="45" stroke="#c8cdd6" stroke-width="2.5"/>
+              <circle cx="680" cy="45" r="5.5" fill="#2c5191"/>
+              <circle cx="400" cy="45" r="5.5" fill="#b5473c"/>
+              <text x="388" y="49" text-anchor="end" fill="#b5473c" font-size="11" font-weight="600">50.0%</text>
+
+              <!-- V3-B: 100 -> 53.9 -->
+              <text x="108" y="75" text-anchor="end" fill="#25262b" font-size="12" font-weight="600">V3-B</text>
+              <line x1="421.8" y1="71" x2="680" y2="71" stroke="#c8cdd6" stroke-width="2.5"/>
+              <circle cx="680" cy="71" r="5.5" fill="#2c5191"/>
+              <circle cx="421.8" cy="71" r="5.5" fill="#b5473c"/>
+              <text x="410" y="75" text-anchor="end" fill="#b5473c" font-size="11" font-weight="600">53.9%</text>
+
+              <!-- V3-C: 100 -> 51.6 -->
+              <text x="108" y="101" text-anchor="end" fill="#25262b" font-size="12" font-weight="600">V3-C</text>
+              <line x1="409" y1="97" x2="680" y2="97" stroke="#c8cdd6" stroke-width="2.5"/>
+              <circle cx="680" cy="97" r="5.5" fill="#2c5191"/>
+              <circle cx="409" cy="97" r="5.5" fill="#b5473c"/>
+              <text x="397" y="101" text-anchor="end" fill="#b5473c" font-size="11" font-weight="600">51.6%</text>
+
+              <!-- V3-D: 90.6 -> 50.0 -->
+              <text x="108" y="127" text-anchor="end" fill="#25262b" font-size="12" font-weight="600">V3-D</text>
+              <line x1="400" y1="123" x2="627.4" y2="123" stroke="#c8cdd6" stroke-width="2.5"/>
+              <circle cx="627.4" cy="123" r="5.5" fill="#2c5191"/>
+              <circle cx="400" cy="123" r="5.5" fill="#b5473c"/>
+              <text x="388" y="127" text-anchor="end" fill="#b5473c" font-size="11" font-weight="600">50.0%</text>
+              <text x="638" y="127" fill="#2c5191" font-size="10.5">90.6%</text>
+
+              <!-- T4: 100 -> 51.6 -->
+              <text x="108" y="153" text-anchor="end" fill="#62646d" font-size="12" font-weight="600">Transformer T4</text>
+              <line x1="409" y1="149" x2="680" y2="149" stroke="#e5a9a2" stroke-width="2.5" stroke-dasharray="3 2"/>
+              <circle cx="680" cy="149" r="5.5" fill="#2c5191"/>
+              <circle cx="409" cy="149" r="5.5" fill="#b5473c"/>
+              <text x="397" y="153" text-anchor="end" fill="#b5473c" font-size="11" font-weight="600">51.6%</text>
+
+              <!-- Separator + V4-A resolution -->
+              <line x1="16" y1="166" x2="704" y2="166" stroke="#eaebee" stroke-width="1"/>
+              <text x="108" y="182" text-anchor="end" fill="#1e724a" font-size="12" font-weight="700">V4-A（下一轮）</text>
+              <circle cx="680" cy="178" r="6.5" fill="#1e724a"/>
+              <text x="668" y="182" text-anchor="end" fill="#1e724a" font-size="11" font-weight="700">单/双事实均 100.0%</text>
+
+              <!-- Legend -->
+              <circle cx="148" cy="222" r="4.5" fill="#2c5191"/><text x="158" y="226" fill="#484a52" font-size="11">单人持有人（128 题）</text>
+              <circle cx="318" cy="222" r="4.5" fill="#b5473c"/><text x="328" y="226" fill="#484a52" font-size="11">双人持有人（128 题，含干扰事实）</text>
+              <circle cx="545" cy="222" r="4.5" fill="#1e724a"/><text x="555" y="226" fill="#484a52" font-size="11">V4-A 突破变量绑定</text>
+            </svg>
+          </div>
+          <figcaption>128 道双人持有人题中，V3-B 55 次选择第一人、73 次选择第二人、0 次选择无关旁人：它记住了房间里有哪些人，却无法将“人”与“手中物品”正确配对。</figcaption>
+        </figure>
 
         <div class="table-scroll">
           <table class="data-table">
@@ -582,61 +953,65 @@
             </tbody>
           </table>
         </div>
-        <p class="table-caption">128 道双人持有人题里，V3-B 55 次选第一人、73 次选第二人、0 次选旁人——知道房间里有哪两个人，却几乎靠抛硬币猜谁拿着哪件东西。</p>
+        <p class="table-caption">对 T4 在颜色题上反常偏低（11.7% / 12.5%）的说明：在全部 256 道原问法颜色题中，T4 仅答对 31 题，其中 <strong>212 次坍缩为高频答案 <code>red</code></strong>。这并非说明 Transformer 无法学习颜色属性，而是反映出在 270 万 Token（80% 故事、仅 20% 问答）与 4 轮 61.6 秒的极小训练预算下，小规模神经网络尚未完成全部子任务的收敛（第 5 轮开发损失仍在下降）。</p>
 
-        <p>这正好印证了 Kim &amp; Schuster（ACL 2023）的警示：只记“窗口里出现过谁”，永远分不清“Ben 拿球、Tom 拿表”和“Ben 拿表、Tom 拿球”。于是 V4 的方向彻底明确：<strong>变量绑定、未见组合泛化，以及可跨编号复用的内部表示。</strong></p>
+        <p>双人持有人题的集体失守，直接印证了 Kim &amp; Schuster（ACL 2023）关于实体追踪的警示：只统计“历史窗口里出现过哪些词”，永远分不清“Ben 拿球、Tom 拿表”与“Ben 拿表、Tom 拿球”。于是 V4 的探索目标彻底聚焦于三件事：<strong>可跨编号复用的内部表示、多候选变量绑定、以及未见组合泛化</strong>。</p>
       </section>
 
       <section class="article-section" id="v4">
-        <h2><span>四、V4：自动长出“离散 Embedding”与关系回指</span><a class="heading-anchor" href="#v4" aria-label="链接到此章节">¶</a></h2>
-        <p>V4 依旧锁死 300 万匿名整数和零语言先验，把开发集考题全面加码：加入<strong>未见五项组合迁移 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi></mrow><annotation encoding="application/x-tex">X</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span></span></span></span></strong>（128 组）、<strong>严苛多候选绑定 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span></span></span></span></strong>（70 对样本，强制两候选出现次数与最近先后顺序完全相同，封死频率与近因捷径）、<strong>96 步长程自采样 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span></span></span></span></strong>，并强制要求探索可跨编号复用的内部表示且做消融验证。四组跑完 37 个完整候选后，拿到了两项实打实的阶段性突破。</p>
+        <h2><span>四、V4：离散角色表征与关系回指的涌现</span><a class="heading-anchor" href="#v4" aria-label="链接到此章节">¶</a></h2>
+        <p>V4 依旧锁死同一份 300 万匿名整数与零语言先验，将开发集的考察重点进一步收紧，引入三项纯整数诊断指标，并要求每组探索“可跨编号复用的内部表示”且提交关闭共享的消融对照：</p>
+        <ul>
+          <li><strong>未见五项组合迁移 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi></mrow><annotation encoding="application/x-tex">X</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span></span></span></span>（128 组 × 4 侧）</strong>：每组围绕同一对候选 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">{</mo><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{a,b\}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">{</span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mclose">}</span></span></span></span>，从开发段选取两个不同 4 项末尾 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo separator="true">,</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">s, t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8095em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">s</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">t</span></span></span></span> 构成四个位置（即“四侧”）——前一对 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>s</mi><mo separator="true">,</mo><mi>a</mi><mo stretchy="false">)</mo><mo separator="true">,</mo><mo stretchy="false">(</mo><mi>s</mi><mo separator="true">,</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(s,a),(s,b)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">a</span><span class="mclose">)</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mopen">(</span><span class="mord mathnormal">s</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span><span class="mclose">)</span></span></span></span> 在拟合段均出现过，后一对中恰有一侧五项组合在 <code>F</code> 中出现 0 次（即“<strong>缺席侧</strong>”）。既测量缺席侧的全表预测损失（bits/ID），也考核四侧是否均满足真值概率严格高于对手（“<strong>四侧全胜</strong>”）。</li>
+          <li><strong>严苛多候选绑定 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span></span></span></span>（70 对 × 2 侧）</strong>：70 对末尾相同、真值分别为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo separator="true">,</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a, b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">b</span></span></span></span> 的位置，强制 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi></mrow><annotation encoding="application/x-tex">a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span> 与 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span> 在两侧前 96 步历史中的出现次数与最近先后次序完全一致，封死词频与近因捷径。标量 <strong><code>M ↓</code></strong> 为这 140 侧的平均比特代价（融合全表负对数概率与二选一排序代价），另计两侧均将真值排在对手前的“<strong>双侧全胜</strong>”对数。</li>
+          <li><strong>96 步长程自采样 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span></span></span></span></strong>：将自由生成长度由 48 步拉长至 96 步，拆分为早窗（第 1–24 步）与晚窗（第 49–96 步）分别计算统计偏差。</li>
+        </ul>
+        <p>四组从零运行完 37 个完整候选后，带来了两项实质性的机制突破。</p>
 
-        <h3>突破一：四组全部自发长出“可跨编号复用的类别表示”</h3>
-        <p>以 <strong>V4-B（<code>Bridge</code>）</strong> 为例：它为 4,096 个 ID 统计左右邻居分布（8,192 维），按相似度聚出粗、细两级内部角色。反解它内部留出段的第 103 组迁移记录：</p>
-        <div class="diagram-block" role="img" aria-label="V4-B 角色映射迁移示意">训练见过的句子：  | Anna and Ben   love to collect rocks.
-  原始 Token ID：  [2648, 1776, 3318,  884]  →  3549 (love)
-  V4-B 角色映射：  [  60,  156,   14,    8]
-
-留出段新组合：    | Sara and Tom   love to play with their toy band.
-  原始 Token ID：  [2648, 1660, 3318, 1535]  →  ?
-  V4-B 角色映射：  [  60,  156,   14,    8]   ← 零语言先验下完全重合</div>
-        <p>开启共享后，新组合后预测 <code>love</code> 的概率从 <code>0.00347%</code> 升至 <code>0.6554%</code>（<strong>188.7 倍</strong>，省 7.56 bits；最高概率仍是合乎语法的 <code>were</code> 28.23%）。诚实地说，硬聚类也有反例——同表第 35 组子词 <code>cla</code> 和 <code>dec</code> 被揉成同串后反而多花了 3.31 bits。但四组各自关闭跨编号共享的消融方向完全一致：</p>
+        <h3>1. 突破一：四组全部自发形成可跨编号复用的“离散角色表征”</h3>
+        <p>以 <strong>V4-B</strong> 为例：程序对全部 4,096 个匿名 ID 统计其左邻与右邻出现分布（共 8,192 维稀疏向量），按相似度自动聚出粗、细两级内部角色。将它内部留出段的一条迁移案例译码还原，可以看到它在零语言先验下自发完成了类似“词性/实体类”的归纳：</p>
+        <div class="sample-quote">
+          <span class="sample-label">V4-B 角色映射迁移实例（无任何语言标签）</span>
+          <p><span class="sample-prompt">训练见过的四元组：</span><code>| Anna and Ben</code> → 原始 ID <code>[2648, 1776, 3318, 884]</code> → V4-B 内部角色 <strong><code>[60, 156, 14, 8]</code></strong> → 后继 <code>love</code></p>
+          <p><span class="sample-prompt">留出段未见组合：</span><code>| Sara and Tom</code> → 原始 ID <code>[2648, 1660, 3318, 1535]</code> → V4-B 内部角色 <strong><code>[60, 156, 14, 8]</code></strong>（完全重合）</p>
+        </div>
+        <p>开启角色共享后，新组合后预测真实动词 <code>love</code> 的概率由 <code>0.00347%</code> 跃升至 <code>0.6554%</code>（提升 <strong>188.7 倍</strong>，净省 7.56 bits；主语后合理的英文动词有数百种，单个动词不会占据极高概率，此时的最高概率候选是同样合乎语法的 <code>were</code> 28.23%）。硬聚类同样存在代价——当不同词根的子词被错误合并为同一角色串时，预测反而会多付出数个 bit。但四组各自关闭跨编号共享的消融方向完全一致：</p>
 
         <div class="table-scroll">
           <table class="data-table">
             <thead>
               <tr>
                 <th scope="col">V4 会话</th>
-                <th scope="col">核心机制与内部表征</th>
-                <th scope="col" class="num">关闭共享 Loss ↓</th>
-                <th scope="col" class="num">开启共享 Loss ↓</th>
+                <th scope="col">核心机制与跨编号表示</th>
+                <th scope="col" class="num">关闭共享 ↓</th>
+                <th scope="col" class="num">开启共享 ↓</th>
                 <th scope="col" class="num">净节省 ↑</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>V4-A</strong>（<code>K_episode</code>）</td>
-                <td>160 邻域类别 + 16 段落状态 + <strong>相对位置关系回指</strong></td>
+                <td><strong>V4-A</strong>（关系回指 + 段落状态）</td>
+                <td>160 邻域角色 + 16 段落状态 + 符号关系回指</td>
                 <td class="num">9.6508</td>
                 <td class="num">8.8063</td>
                 <td class="num"><strong>+0.8446 bit</strong></td>
               </tr>
               <tr>
-                <td><strong>V4-B</strong>（<code>Bridge</code>）</td>
+                <td><strong>V4-B</strong>（两级角色桥接）</td>
                 <td>粗/细两级角色 + 具体/混合/抽象三路统计</td>
                 <td class="num">8.1263</td>
                 <td class="num">7.6497</td>
                 <td class="num"><strong>+0.4766 bit</strong></td>
               </tr>
               <tr class="row-highlight">
-                <td><strong>V4-C</strong>（<code>I</code>）</td>
-                <td>邻域角色 + <strong>可变位置寻址取回</strong>（另测随机打乱 = 7.2599）</td>
+                <td><strong>V4-C</strong>（可变位置寻址）</td>
+                <td>邻域角色 + 可变位置寻址取回（随机打乱类别 = 7.2599）</td>
                 <td class="num">7.9923</td>
                 <td class="num">6.9383</td>
                 <td class="num"><strong>+1.0540 bit</strong></td>
               </tr>
               <tr>
-                <td><strong>V4-D</strong>（<code>I1</code>）</td>
+                <td><strong>V4-D</strong>（分层类别预测）</td>
                 <td>分层预测 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><mtext>类</mtext><mo>∣</mo><mi>h</mi><mo stretchy="false">)</mo><mo>×</mo><mi>P</mi><mo stretchy="false">(</mo><mtext>ID</mtext><mo>∣</mo><mtext>类</mtext><mo separator="true">,</mo><mi>h</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(\text{类}\mid h)\times P(\text{ID}\mid \text{类},h)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord text"><span class="mord cjk_fallback">类</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">h</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord text"><span class="mord">ID</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord cjk_fallback">类</span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">h</span><span class="mclose">)</span></span></span></span> + 16 慢变隐状态</td>
                 <td class="num">7.4953</td>
                 <td class="num">7.1598</td>
@@ -645,10 +1020,230 @@
             </tbody>
           </table>
         </div>
-        <p class="table-caption">测量未见五项组合的真实下一项损失（bits/ID）。四组消融范围略有不同（A 测中间版于 D，B、D 测于拟合内留出段，C 同时停用依赖角色的寻址），仅检验方向性，不作横向排名；C 的同频次随机打乱对照（7.2599，严格胜 19/128）介于关闭（5/128）与所学类别（25/128）之间，说明学到的成员对应关系确有贡献。</p>
+        <p class="table-caption">测量 128 组未见五项组合 <code>X</code> 缺席侧的真实下一项平均损失（bits/ID；因组合在训练段从未出现，原始绝对损失高于全流均值）。四组消融范围略有不同（A 测中间版于 <code>D</code>，B、D 测于拟合内留出段，C 同时停用依赖角色的寻址），仅检验方向性，不作横向排名；C 的同频次随机打乱对照（7.2599，严格胜 19/128）介于关闭（5/128）与所学类别（25/128）之间，说明学到的成员对应关系确有贡献。</p>
 
-        <h3>突破二：V4-A 发明关系回指，熟悉问法达到 100%</h3>
-        <p><strong>V4-A（<code>K_episode</code>）</strong> 在完全不知道存在问答的情况下，在 2,029 道开发问答和 2,038 道隐藏流答案位上全部命中（真值最低概率 <strong>99.907%</strong>）。翻它的迭代日志，能清楚看到能力在 <code>F_select</code> 处发生相变：</p>
+        <h3>2. 突破二：拆解 V4-A 的 938 行纯 C++ 内层架构与关系回指</h3>
+        <p>本轮最突出的程序是 <strong>V4-A（<code>K_episode</code>）</strong>。整套冻结实现仅 <strong>938 行 C++11（源码 34.6 KB）</strong>，单线程 CPU 从零拟合 270 万整数耗时 <strong>52.3 秒</strong>，完整评测峰值内存 <strong>927 MiB</strong>。它不仅在 2,029 道开发集问答和 2,038 道隐藏流答案位（均采用原问法模板）上全部排名第一（真值最低概率 <strong>99.907%</strong>），而且彻底破解了第 1 节埋下的难题——<strong>当正确答案 ID 在输入中 0% 出现时，无神经网络代码如何完成双事实变量绑定与跨 ID 翻译？</strong></p>
+
+        <figure class="viz-figure">
+          <div class="viz-head">
+            <span class="viz-kicker">Figure 4 · Inner-Loop Architecture (V4-A / predictor.h)</span>
+            <p class="viz-title">V4-A 938 行纯 C++ 预测器的五层非神经内层架构</p>
+          </div>
+          <div class="viz-svg-wrap">
+            <svg viewBox="0 0 720 308" role="img" aria-label="V4-A 938行C++程序的内层预测架构图">
+              <defs>
+                <marker id="f4-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#484a52"/>
+                </marker>
+                <marker id="f4-arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e724a"/>
+                </marker>
+              </defs>
+
+              <!-- Input box -->
+              <rect x="14" y="106" width="96" height="84" rx="8" fill="#f7f8fa" stroke="#c9cad1" stroke-width="1.3"/>
+              <text x="62" y="130" text-anchor="middle" fill="#25262b" font-size="11.5" font-weight="700">输入历史 h</text>
+              <text x="62" y="148" text-anchor="middle" fill="#62646d" font-size="10.5">最近 144 项</text>
+              <text x="62" y="163" text-anchor="middle" fill="#62646d" font-size="10.5">匿名整数流</text>
+              <text x="62" y="179" text-anchor="middle" fill="#62646d" font-size="9.5">冻结主表</text>
+
+              <!-- Arrows from Input to 3 parallel paths -->
+              <path d="M 110 132 L 136 132 L 136 52 L 154 52" fill="none" stroke="#484a52" stroke-width="1.3" marker-end="url(#f4-arr)"/>
+              <line x1="110" y1="148" x2="154" y2="148" stroke="#484a52" stroke-width="1.3" marker-end="url(#f4-arr)"/>
+              <path d="M 110 164 L 136 164 L 136 254 L 154 254" fill="none" stroke="#1e724a" stroke-width="1.5" marker-end="url(#f4-arr-g)"/>
+
+              <!-- Path 1: Dual Suffix Tries -->
+              <rect x="156" y="16" width="196" height="72" rx="8" fill="#f5f8fd" stroke="#9fb6df" stroke-width="1.2"/>
+              <text x="168" y="36" fill="#2c5191" font-size="11.5" font-weight="700">① 双路 12 阶后缀树</text>
+              <text x="168" y="53" fill="#3d3f46" font-size="10.5">· 精确序列树（原始 ID 回退）</text>
+              <text x="168" y="69" fill="#3d3f46" font-size="10.5">· 角色序列树（160 类球面聚类）</text>
+              <text x="168" y="82" fill="#62646d" font-size="9.5">输出基础候选概率分布 q₀(x)</text>
+
+              <!-- Path 2: Context & Regime Features -->
+              <rect x="156" y="102" width="196" height="96" rx="8" fill="#f3f9fa" stroke="#93c7ce" stroke-width="1.2"/>
+              <text x="168" y="122" fill="#1f6e78" font-size="11.5" font-weight="700">② 68 维上下文统计证据</text>
+              <text x="168" y="139" fill="#3d3f46" font-size="10.5">· 144 步指数衰减近期复现</text>
+              <text x="168" y="155" fill="#3d3f46" font-size="10.5">· 1–32 步分距离共现（Association）</text>
+              <text x="168" y="171" fill="#3d3f46" font-size="10.5">· 共同左邻替代桥接（Bridge）</text>
+              <text x="168" y="187" fill="#3d3f46" font-size="10.5">· 64 步角色直方图 → 16 段落状态</text>
+
+              <!-- Arrows to Decision Tree Forest -->
+              <path d="M 352 52 L 376 52 L 376 112 L 392 112" fill="none" stroke="#484a52" stroke-width="1.3" marker-end="url(#f4-arr)"/>
+              <line x1="352" y1="148" x2="392" y2="148" stroke="#484a52" stroke-width="1.3" marker-end="url(#f4-arr)"/>
+
+              <!-- Module 3: Non-Gradient Forest -->
+              <rect x="394" y="66" width="166" height="114" rx="8" fill="#fdf6e9" stroke="#e5c589" stroke-width="1.3"/>
+              <text x="406" y="88" fill="#b06c14" font-size="11.5" font-weight="700">③ 非梯度计数树森林</text>
+              <text x="406" y="106" fill="#3d3f46" font-size="10.5">7 棵深度 ≤14 的决策树</text>
+              <text x="406" y="122" fill="#3d3f46" font-size="10.5">在 F 末 30 万留出段上</text>
+              <text x="406" y="138" fill="#3d3f46" font-size="10.5">用 1 正例 + 6 负采样例</text>
+              <text x="406" y="154" fill="#3d3f46" font-size="10.5">纯频数似然分裂，零梯度</text>
+              <text x="406" y="170" fill="#7a4c0e" font-size="10" font-weight="600">→ 输出乘数校准因子 r(x)</text>
+
+              <!-- Path 3: Symbolic Relational Back-Reference -->
+              <rect x="156" y="214" width="404" height="78" rx="8" fill="#ebf6f0" stroke="#93cca9" stroke-width="1.5"/>
+              <text x="168" y="235" fill="#1e724a" font-size="11.5" font-weight="700">④ 符号关系回指层（E_link + 自动词典 dict + 冲突仲裁 F_select）</text>
+              <text x="168" y="253" fill="#25262b" font-size="10.5">匹配末 4 项后缀 + 第 5–11 项线索 → 用锚点向前寻址并跳转偏移 delta</text>
+              <text x="168" y="269" fill="#25262b" font-size="10.5">若直接复制失败，查无监督学出的跨 ID 映射 dict[x]；多规则冲突时按确定性择优</text>
+              <text x="168" y="284" fill="#1e724a" font-size="10" font-weight="600">高置信命中时按权重 w 直接混入输出分布（原问法问答 100% 准确率的关键来源）</text>
+
+              <!-- Merge to Final Distribution -->
+              <path d="M 560 124 L 584 124 L 584 152 L 598 152" fill="none" stroke="#484a52" stroke-width="1.3" marker-end="url(#f4-arr)"/>
+              <path d="M 560 253 L 584 253 L 584 182 L 598 182" fill="none" stroke="#1e724a" stroke-width="1.5" marker-end="url(#f4-arr-g)"/>
+
+              <rect x="600" y="122" width="106" height="90" rx="8" fill="#2c5191"/>
+              <text x="653" y="149" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="700">⑤ 概率分布</text>
+              <text x="653" y="168" text-anchor="middle" fill="#dbe6f8" font-size="10.5">归一化输出</text>
+              <text x="653" y="184" text-anchor="middle" fill="#dbe6f8" font-size="10.5">4,096 维</text>
+              <text x="653" y="200" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="600">P(x | h)</text>
+            </svg>
+          </div>
+          <figcaption>V4-A（<code>predictor.h</code>）的完整推理数据流：不涉及任何矩阵反向传播，依靠多路统计表、无梯度计数决策树森林与显式符号关系回指协同工作。</figcaption>
+        </figure>
+
+        <p>推理时，程序先对双路后缀树给出的基础分布乘以计数树森林的校准因子并归一化，若符号回指层命中高置信规则，再按规则权重 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi></mrow><annotation encoding="application/x-tex">w</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.02691em;">w</span></span></span></span> 将回指候选线性混入最终分布。其中最精妙的发明，正是第四层的<strong>符号关系回指（<code>E_link</code> + <code>dict</code> + <code>F_select</code>）</strong>——它在完全不知道存在问答任务的前提下，自发演化出了一套类似符号版 Induction Head 的检索与翻译程序：</p>
+        <ol>
+          <li><strong>规则自动挖掘（<code>E_link</code>）</strong>：程序在拟合段 <code>F</code> 中扫描每一个高频 4 项后缀（位于目标前 <code>-4..-1</code> 位，例如 <code>[?, \n, A, :]</code>）及其更早 <code>-5..-11</code> 位上的单点线索，穷举候选规则 <code>(锚点 anchor ∈ 1..9, 相对偏移 delta ∈ -6..+6)</code>。推理时取历史中倒数第 <code>anchor</code> 项（如 <code>-5</code> 位的 <code>_watch = 1105</code>），向前搜索 64 步内它上一次出现的位置，再按 <code>delta</code> 偏移取值——<code>-1</code> 精准命中颜色，<code>+3</code> 精准命中地点，<code>-5</code> 精准命中句首持有人 <code>1630 (Ben)</code>，天然绕过干扰事实。</li>
+          <li><strong>无监督跨 ID 翻译词典（<code>dict</code>）</strong>：面对第 1 节埋下的“0% 出现率”难题（<code>Ben = 1630</code> 永远不等于带空格的 <code>_Ben = 884</code>），程序在直接复制失败时，自动统计拟合段前 2/3 样本中“取回值 <code>x</code> → 真实下一项 <code>y</code>”是否构成稳定的一对一映射（至少出现 3 次且无冲突），并在后 1/3 样本上校验命中率超过 80%。由此它从纯整数里自动学出了 <code>dict[1630] = 884</code>、<code>dict[3312] = 1535</code> 等人名翻译表。</li>
+          <li><strong>多规则冲突仲裁（<code>F_select</code>）</strong>：部分不含线索的宽泛规则在训练中覆盖不全，会退而采用“主候选 <code>a</code> + 备选 <code>b</code>”的双分支折中策略（设主分支占比为 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mtext>main</mtext></msub><mo>∈</mo><mo stretchy="false">(</mo><mn>0.5</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">p_{\text{main}}\in(0.5, 1]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7335em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3175em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">main</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">0.5</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">]</span></span></span></span>，单目标规则为 <code>1.0</code>，双分支折中规则小于 <code>1.0</code>）。在 <code>E_link</code> 中，多条冲突规则仅比较命中率平方，导致宽泛的折中规则压过了指向唯一的线索规则；<code>F_select</code> 仅增加了一个乘法因子——将规则得分乘以 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mtext>main</mtext></msub></mrow><annotation encoding="application/x-tex">p_{\text{main}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3175em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">main</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>，使确定性高的单目标线索规则胜出。正是这一行仲裁改动，让开发集答案位损失瞬间发生 <strong>600 倍断崖式相变</strong>（<code>0.6649 → 0.00113</code>）。</li>
+        </ol>
+
+        <figure class="viz-figure">
+          <div class="viz-head">
+            <span class="viz-kicker">Figure 5 · Mechanism Trace &amp; Phase Transition</span>
+            <p class="viz-title">V4-A 如何解开双事实变量绑定（上）与 F_select 引发的 600 倍相变曲线（下）</p>
+          </div>
+          <div class="viz-svg-wrap">
+            <svg viewBox="0 0 720 412" role="img" aria-label="V4-A关系回指执行轨迹与开发集答案位损失对数相变曲线">
+              <defs>
+                <marker id="f5-arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#2c5191"/>
+                </marker>
+                <marker id="f5-arr-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#b06c14"/>
+                </marker>
+                <marker id="f5-arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e724a"/>
+                </marker>
+              </defs>
+
+              <!-- TOP PANEL: Execution Trace -->
+              <text x="16" y="20" fill="#25262b" font-size="12" font-weight="700">A. 双事实序列上的关系回指轨迹（完全仅凭整数操作）</text>
+
+              <!-- Arc 1: Anchor backward search from Q's 1105 to Fact1's 1105 -->
+              <path d="M 518 82 C 468 30, 210 30, 152 82" fill="none" stroke="#2c5191" stroke-width="1.8" marker-end="url(#f5-arr-b)"/>
+              <rect x="256" y="31" width="166" height="20" rx="4" fill="#edf2fa" stroke="#9fb6df"/>
+              <text x="339" y="45" text-anchor="middle" fill="#2c5191" font-size="10.5" font-weight="650">① 锚点 anchor=5 向前找 1105</text>
+
+              <!-- Arc 2: Offset delta=-5 from 1105 to 1630 -->
+              <path d="M 148 118 C 122 140, 86 140, 66 118" fill="none" stroke="#b06c14" stroke-width="1.8" marker-end="url(#f5-arr-o)"/>
+              <rect x="18" y="138" width="136" height="20" rx="4" fill="#fdf6e9" stroke="#e5c589"/>
+              <text x="86" y="152" text-anchor="middle" fill="#b06c14" font-size="10.2" font-weight="650">② 相对偏移 delta = -5</text>
+
+              <!-- Arc 3: dict translation from 1630 to 884 (routed cleanly below pill ②) -->
+              <path d="M 48 118 C 155 198, 535 198, 676 118" fill="none" stroke="#1e724a" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#f5-arr-g)"/>
+              <rect x="278" y="170" width="224" height="20" rx="4" fill="#ebf6f0" stroke="#93cca9"/>
+              <text x="390" y="184" text-anchor="middle" fill="#1e724a" font-size="10.5" font-weight="650">③ 自动学出的词典 dict[1630] = 884</text>
+
+              <!-- Token blocks -->
+              <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" text-anchor="middle">
+                <!-- Fact 1 -->
+                <rect x="24" y="84" width="60" height="32" rx="5" fill="#fdf6e9" stroke="#e5c589" stroke-width="1.5"/>
+                <text x="54" y="98" fill="#b06c14" font-weight="700">1630</text>
+                <text x="54" y="111" fill="#7a4c0e" font-size="9.5">Ben</text>
+
+                <rect x="88" y="84" width="26" height="32" rx="5" fill="#f7f8fa" stroke="#dcdde2"/>
+                <text x="101" y="104" fill="#62646d">…</text>
+
+                <rect x="118" y="84" width="60" height="32" rx="5" fill="#edf2fa" stroke="#9fb6df" stroke-width="1.5"/>
+                <text x="148" y="98" fill="#2c5191" font-weight="700">1105</text>
+                <text x="148" y="111" fill="#2c5191" font-size="9.5">_watch</text>
+
+                <rect x="182" y="84" width="56" height="32" rx="5" fill="#f7f8fa" stroke="#dcdde2"/>
+                <text x="210" y="98" fill="#62646d">… 3427</text>
+                <text x="210" y="111" fill="#a1a3ab" font-size="9">_bedroom.</text>
+
+                <!-- Fact 2 (Distractor) -->
+                <rect x="242" y="84" width="144" height="32" rx="5" fill="#f7f8fa" stroke="#dcdde2" stroke-dasharray="3 2"/>
+                <text x="314" y="98" fill="#a1a3ab">3312 … 309 …</text>
+                <text x="314" y="111" fill="#a1a3ab" font-size="9">干扰事实：Tom 拿球（被跳过）</text>
+
+                <!-- Question -->
+                <rect x="390" y="84" width="88" height="32" rx="5" fill="#f7f8fa" stroke="#dcdde2"/>
+                <text x="434" y="98" fill="#484a52">Q: Who is…</text>
+                <text x="434" y="111" fill="#62646d" font-size="9">线索激活规则</text>
+
+                <rect x="482" y="84" width="72" height="32" rx="5" fill="#edf2fa" stroke="#9fb6df" stroke-width="1.5"/>
+                <text x="518" y="98" fill="#2c5191" font-weight="700">1105</text>
+                <text x="518" y="111" fill="#2c5191" font-size="9">-5 (_watch)</text>
+
+                <rect x="558" y="84" width="72" height="32" rx="5" fill="#eff1f4" stroke="#c9cad1"/>
+                <text x="594" y="98" fill="#25262b">? \n A :</text>
+                <text x="594" y="111" fill="#62646d" font-size="9">末 4 项后缀</text>
+
+                <text x="639" y="104" fill="#62646d">→</text>
+
+                <rect x="648" y="84" width="58" height="32" rx="5" fill="#ebf6f0" stroke="#93cca9" stroke-width="1.6"/>
+                <text x="677" y="98" fill="#1e724a" font-weight="700">884</text>
+                <text x="677" y="111" fill="#1e724a" font-size="9.5">_Ben ✓</text>
+              </g>
+
+              <!-- Divider -->
+              <line x1="16" y1="204" x2="704" y2="204" stroke="#eaebee" stroke-width="1"/>
+
+              <!-- BOTTOM PANEL: Log-scale Phase Transition -->
+              <text x="16" y="226" fill="#25262b" font-size="12" font-weight="700">B. V4-A 迭代轨迹：开发集答案位损失（对数坐标，bits/ID ↓）</text>
+
+              <!-- Grid: 10->246, 1->277, 0.1->308, 0.01->339, 0.001->370 -->
+              <g stroke="#eaebee" stroke-width="1">
+                <line x1="66" y1="246.0" x2="686" y2="246.0"/>
+                <line x1="66" y1="277.0" x2="686" y2="277.0"/>
+                <line x1="66" y1="308.0" x2="686" y2="308.0"/>
+                <line x1="66" y1="339.0" x2="686" y2="339.0"/>
+                <line x1="66" y1="370.0" x2="686" y2="370.0"/>
+              </g>
+              <g font-size="10" fill="#62646d" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+                <text x="58" y="249.5">10</text>
+                <text x="58" y="280.5">1</text>
+                <text x="58" y="311.5">0.1</text>
+                <text x="58" y="342.5">0.01</text>
+                <text x="58" y="373.5">0.001</text>
+              </g>
+
+              <!-- Highlight band around F_select cliff -->
+              <rect x="470" y="246" width="95" height="132" fill="#ebf6f0" opacity="0.65"/>
+              <text x="517.5" y="261" text-anchor="middle" fill="#1e724a" font-size="10" font-weight="700">约 600× 相变</text>
+
+              <!-- Polyline -->
+              <polyline points="90,256.5 185,262.0 280,262.1 375,265.1 470,282.5 565,368.4 660,370.4"
+                        fill="none" stroke="#2c5191" stroke-width="2.4" stroke-linejoin="round"/>
+
+              <!-- Data points & value labels -->
+              <g font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">
+                <circle cx="90" cy="256.5" r="4" fill="#5e6673"/><text x="90" y="249.5" fill="#484a52">4.59</text>
+                <circle cx="185" cy="262.0" r="4" fill="#5e6673"/><text x="185" y="255" fill="#484a52">3.04</text>
+                <circle cx="280" cy="262.1" r="4" fill="#5e6673"/><text x="280" y="255" fill="#484a52">3.02</text>
+                <circle cx="375" cy="265.1" r="4" fill="#1f6e78"/><text x="375" y="258" fill="#1f6e78">2.42</text>
+                <circle cx="470" cy="282.5" r="4.5" fill="#2c5191"/><text x="460" y="275" text-anchor="end" fill="#2c5191" font-weight="650">0.665</text>
+                <circle cx="565" cy="368.4" r="5" fill="#1e724a"/><text x="573" y="361" text-anchor="start" fill="#1e724a" font-weight="700">0.00113</text>
+                <circle cx="660" cy="370.4" r="5" fill="#1e724a"/><text x="660" y="361" fill="#1e724a" font-weight="700">0.00097</text>
+              </g>
+
+              <!-- X axis labels -->
+              <g font-size="10.5" fill="#3d3f46" text-anchor="middle">
+                <text x="90" y="396">A</text>
+                <text x="185" y="396">B</text>
+                <text x="280" y="396">C</text>
+                <text x="375" y="396">D_recent</text>
+                <text x="470" y="396" fill="#2c5191" font-weight="600">E_link</text>
+                <text x="565" y="396" fill="#1e724a" font-weight="700">F_select</text>
+                <text x="660" y="396" fill="#1e724a" font-weight="700">K_episode</text>
+              </g>
+            </svg>
+          </div>
+          <figcaption>图 A 展示了 V4-A 如何仅凭整数匹配与无监督映射表破解双事实绑定与“0% 出现率”难题；图 B 展示了开发集 2,029 道问答答案位损失的对数相变过程（<code>F_select</code> 处由 <code>0.6649</code> 降至 <code>0.00113</code>）。</figcaption>
+        </figure>
 
         <div class="table-scroll">
           <table class="data-table compact">
@@ -657,31 +1252,150 @@
                 <th scope="col">V4-A 迭代版本</th>
                 <th scope="col">新增核心机制</th>
                 <th scope="col" class="num">开发集答案位 Loss ↓</th>
+                <th scope="col" class="num">严苛绑定 M ↓</th>
               </tr>
             </thead>
             <tbody>
-              <tr><td><code>A</code> → <code>B</code> → <code>C</code></td><td>四阶后缀 → 变阶后缀 → 邻域类别</td><td class="num">4.5868 → 3.0438 → 3.0177</td></tr>
-              <tr><td><code>D_recent</code></td><td>近期记忆加权</td><td class="num">2.4172</td></tr>
-              <tr><td><code>E_link</code></td><td>相对位置回指（锚点回溯 + 偏移 <code>delta</code> + 自动学习编号字典 <code>dict</code>）</td><td class="num">0.6649</td></tr>
-              <tr class="row-highlight"><td><strong><code>F_select</code></strong></td><td><strong>多条冲突回指规则的选择机制</strong></td><td class="num"><strong>0.00113</strong></td></tr>
-              <tr class="row-highlight"><td><strong><code>K_episode</code></strong></td><td>最终版（加 64 项类别直方图聚出的 16 种段落状态）</td><td class="num"><strong>0.00097</strong></td></tr>
+              <tr><td><code>A → B → C</code></td><td>四阶后缀 → 变阶后缀 → 160 类邻域角色</td><td class="num">4.5868 → 3.0438 → 3.0177</td><td class="num">2.825 → 2.355</td></tr>
+              <tr><td><code>D_recent</code></td><td>144 步指数衰减近期记忆</td><td class="num">2.4172</td><td class="num">2.196</td></tr>
+              <tr><td><code>E_link</code></td><td>相对位置回指（锚点 + 偏移 <code>delta</code> + 跨 ID 词典 <code>dict</code>）</td><td class="num">0.6649</td><td class="num">2.184</td></tr>
+              <tr class="row-highlight"><td><strong><code>F_select</code></strong></td><td><strong>多条冲突回指规则的确定性择优仲裁</strong></td><td class="num"><strong>0.00113</strong></td><td class="num">2.152</td></tr>
+              <tr class="row-highlight"><td><strong><code>K_episode</code></strong></td><td>最终冻结版（叠加计数树、共现、桥接与 16 种段落状态）</td><td class="num"><strong>0.00097</strong></td><td class="num"><strong>1.997</strong></td></tr>
             </tbody>
           </table>
         </div>
-        <p class="table-caption">源码见 <code>predictor.h</code>：扫描末四项与此前第 5–11 项线索，自动搜出“回溯锚点 → 偏移取值 → 必要时查表翻译（如 <code>Max</code> → <code> Max</code>）”的程序化规则，并用拟合段内留出 1/3 校验。</p>
+        <p class="table-caption">最终版 <code>K_episode</code> 在 V4 的三项新开发指标上均达到本组最优：未见组合 <code>X</code> 四侧全胜 10/128、严苛绑定 <code>M</code> 双侧全胜 21/70（单侧胜 88/140）、晚窗自采样 <code>R (49–96 步)</code> 为 0.03151。</p>
 
-        <p>下面是 V4 全部四组、三轮均值与小型 Transformer 在<strong>同一套 30 万隐藏流和 1,536 道独立问答</strong>上的完整对比：</p>
+        <h3>3. 三轮全景对比：两种范式的“正交分叉”</h3>
+        <p>把 V2、V3、V4 全部 12 组冻结程序与小型 Transformer（T1、T4）画在同一张“故事预测损失 vs. 独立问答准确率”二维坐标系中，两类范式的演进轨迹呈现出极其鲜明的<strong>正交分叉</strong>：</p>
+
+        <figure class="viz-figure">
+          <div class="viz-head">
+            <span class="viz-kicker">Figure 6 · Macro Trajectory (V2 → V3 → V4 vs. Transformer)</span>
+            <p class="viz-title">故事损失 vs. 独立问答准确率：启发式搜索垂直攀升，Transformer 水平左移</p>
+          </div>
+          <div class="viz-svg-wrap">
+            <svg viewBox="0 0 720 340" role="img" aria-label="故事损失与独立问答准确率的二维散点演进图">
+              <defs>
+                <marker id="f6-arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#2c5191"/>
+                </marker>
+                <marker id="f6-arr-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#b5473c"/>
+                </marker>
+              </defs>
+
+              <!-- Ideal corner highlight -->
+              <rect x="72" y="40" width="160" height="46" rx="6" fill="#ebf6f0" opacity="0.55"/>
+              <text x="82" y="59" fill="#1e724a" font-size="10.5" font-weight="650">理想象限（故事强 + 问答准）</text>
+
+              <!-- Grid lines -->
+              <!-- Y: 0% (290), 20% (227.5), 40% (165), 60% (102.5), 80% (40) -->
+              <g stroke="#eaebee" stroke-width="1">
+                <line x1="72" y1="40" x2="670" y2="40"/>
+                <line x1="72" y1="102.5" x2="670" y2="102.5"/>
+                <line x1="72" y1="165" x2="670" y2="165"/>
+                <line x1="72" y1="227.5" x2="670" y2="227.5"/>
+                <line x1="72" y1="290" x2="670" y2="290"/>
+                <!-- X: 3.1(72), 3.3(191.6), 3.5(311.2), 3.7(430.8), 3.9(550.4), 4.1(670) -->
+                <line x1="72" y1="40" x2="72" y2="290"/>
+                <line x1="191.6" y1="40" x2="191.6" y2="290"/>
+                <line x1="311.2" y1="40" x2="311.2" y2="290"/>
+                <line x1="430.8" y1="40" x2="430.8" y2="290"/>
+                <line x1="550.4" y1="40" x2="550.4" y2="290"/>
+                <line x1="670" y1="40" x2="670" y2="290"/>
+              </g>
+
+              <!-- Axis labels -->
+              <g font-size="10.5" fill="#62646d" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+                <text x="64" y="44" text-anchor="end">80%</text>
+                <text x="64" y="106.5" text-anchor="end">60%</text>
+                <text x="64" y="169" text-anchor="end">40%</text>
+                <text x="64" y="231.5" text-anchor="end">20%</text>
+                <text x="64" y="294" text-anchor="end">0%</text>
+                <text x="72" y="308" text-anchor="middle">3.10</text>
+                <text x="191.6" y="308" text-anchor="middle">3.30</text>
+                <text x="311.2" y="308" text-anchor="middle">3.50</text>
+                <text x="430.8" y="308" text-anchor="middle">3.70</text>
+                <text x="550.4" y="308" text-anchor="middle">3.90</text>
+                <text x="670" y="308" text-anchor="middle">4.10</text>
+              </g>
+              <text x="371" y="328" text-anchor="middle" fill="#25262b" font-size="11.5" font-weight="600">← 故事建模越强　　隐藏流故事损失 Story Loss (bits/ID)</text>
+              <text x="20" y="165" text-anchor="middle" fill="#25262b" font-size="11.5" font-weight="600" transform="rotate(-90 20 165)">独立问答总准确率 ↑</text>
+
+              <!-- Transformer trajectory T1(629.1,232.4) -> T4(119.3,198.4) -->
+              <line x1="622" y1="231.9" x2="132" y2="199.3" stroke="#b5473c" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#f6-arr-r)"/>
+              <text x="395" y="207" fill="#b5473c" font-size="10.5" font-weight="600">Transformer T1 → T4（大幅压低故事损失）</text>
+
+              <!-- Stage mean trajectory V2(316.1,163.5) -> V3(299.8,137.2) -> V4(316.3,116.7) -->
+              <line x1="316.1" y1="163.5" x2="303" y2="142.5" stroke="#2c5191" stroke-width="2.2" marker-end="url(#f6-arr-b)"/>
+              <line x1="299.8" y1="137.2" x2="313" y2="121.5" stroke="#2c5191" stroke-width="2.2" marker-end="url(#f6-arr-b)"/>
+
+              <!-- Individual V2 points (slate) -->
+              <g fill="#5e6673" opacity="0.65">
+                <circle cx="241.7" cy="162.2" r="4.5"/>
+                <circle cx="310.2" cy="149.0" r="4.5"/>
+                <circle cx="362.9" cy="178.7" r="4.5"/>
+                <circle cx="349.5" cy="163.9" r="4.5"/>
+              </g>
+              <text x="235" y="160" text-anchor="end" fill="#5e6673" font-size="10">V2-A (PPL 7.33)</text>
+
+              <!-- Individual V3 points (teal) -->
+              <g fill="#1f6e78" opacity="0.72">
+                <circle cx="314.0" cy="145.2" r="4.5"/>
+                <circle cx="269.8" cy="107.3" r="5"/>
+                <circle cx="347.1" cy="147.4" r="4.5"/>
+                <circle cx="268.4" cy="149.2" r="4.5"/>
+              </g>
+              <text x="262" y="105" text-anchor="end" fill="#1f6e78" font-size="10.5" font-weight="600">V3-B (58.5%)</text>
+
+              <!-- Individual V4 points (blue) -->
+              <g fill="#2c5191">
+                <circle cx="293.7" cy="68.4" r="6.5" stroke="#ffffff" stroke-width="1.5"/>
+                <circle cx="295.6" cy="108.3" r="4.5" opacity="0.85"/>
+                <circle cx="379.7" cy="135.4" r="4.5" opacity="0.85"/>
+                <circle cx="296.3" cy="154.5" r="4.5" opacity="0.85"/>
+              </g>
+              <text x="306" y="72" fill="#2c5191" font-size="11.5" font-weight="700">V4-A（70.9%，原问法 100%）</text>
+              <text x="305" y="102" fill="#2c5191" font-size="10">V4-B</text>
+              <text x="389" y="139" fill="#2c5191" font-size="10">V4-C</text>
+
+              <!-- Stage mean diamonds -->
+              <polygon points="316.1,158.5 321.1,163.5 316.1,168.5 311.1,163.5" fill="#5e6673" stroke="#ffffff" stroke-width="1"/>
+              <polygon points="299.8,132.2 304.8,137.2 299.8,142.2 294.8,137.2" fill="#1f6e78" stroke="#ffffff" stroke-width="1"/>
+              <polygon points="316.3,111.7 321.3,116.7 316.3,121.7 311.3,116.7" fill="#2c5191" stroke="#ffffff" stroke-width="1"/>
+              <text x="372" y="170" fill="#5e6673" font-size="10" font-weight="600">V2 均值</text>
+              <text x="328" y="123" fill="#2c5191" font-size="10" font-weight="650">V4 均值 (55.5%)</text>
+
+              <!-- Transformer T1 & T4 squares -->
+              <rect x="624.1" y="227.4" width="10" height="10" rx="2" fill="#b5473c" opacity="0.65"/>
+              <text x="629" y="252" text-anchor="middle" fill="#b5473c" font-size="10.5">T1 (18.4%)</text>
+              <rect x="113.3" y="192.4" width="12" height="12" rx="2" fill="#b5473c" stroke="#ffffff" stroke-width="1.2"/>
+              <text x="119" y="220" text-anchor="middle" fill="#b5473c" font-size="11" font-weight="700">T4 (3.18 / 29.3%)</text>
+
+              <!-- Legend box top right -->
+              <rect x="492" y="46" width="170" height="82" rx="6" fill="#ffffff" stroke="#eaebee"/>
+              <circle cx="508" cy="64" r="4.5" fill="#5e6673"/><text x="519" y="68" fill="#484a52" font-size="10.5">V2 四组（均值 40.5%）</text>
+              <circle cx="508" cy="83" r="4.5" fill="#1f6e78"/><text x="519" y="87" fill="#484a52" font-size="10.5">V3 四组（均值 48.9%）</text>
+              <circle cx="508" cy="102" r="4.5" fill="#2c5191"/><text x="519" y="106" fill="#484a52" font-size="10.5">V4 四组（均值 55.5%）</text>
+              <rect x="503.5" y="114.5" width="9" height="9" rx="1.5" fill="#b5473c"/><text x="519" y="123" fill="#484a52" font-size="10.5">小型 Transformer（T1/T4）</text>
+            </svg>
+          </div>
+          <figcaption>菱形标记各轮四组均值。三轮启发式搜索让问答准确率垂直跃升（40.49% → 48.88% → 55.47%，V4-A 达 70.90%），但故事损失几乎原地停滞（3.5082 → 3.4810 → 3.5086）；T4 恰恰相反，故事损失显著更低，却落在问答低位。</figcaption>
+        </figure>
+
+        <p>下面是 V4 全部四组、三轮阶段均值与小型 Transformer 在同一套 30 万隐藏流与 1,536 道独立问答上的完整结果：</p>
 
         <div class="table-scroll">
           <table class="data-table">
             <thead>
               <tr>
-                <th scope="col">版本</th>
+                <th scope="col">模型版本</th>
                 <th scope="col" class="num">隐藏 L ↓</th>
                 <th scope="col" class="num">PPL ↓</th>
                 <th scope="col" class="num">故事 L ↓</th>
                 <th scope="col" class="num">答案位 L ↓</th>
-                <th scope="col" class="num">问答 /1536</th>
+                <th scope="col" class="num">问答命中 /1536</th>
                 <th scope="col" class="num">总准确率 ↑</th>
                 <th scope="col" class="num">原问法 ↑</th>
                 <th scope="col" class="num">改写 ↑</th>
@@ -690,31 +1404,31 @@
             </thead>
             <tbody>
               <tr>
-                <td>V2 均值（A 最低 PPL 7.33）</td>
+                <td>V2 四组均值（A 最低 PPL 7.33）</td>
                 <td class="num">2.9788</td>
                 <td class="num">—</td>
                 <td class="num">3.5082</td>
                 <td class="num">—</td>
-                <td class="num">—</td>
+                <td class="num">622.0</td>
                 <td class="num">40.49%</td>
                 <td class="num">72.30%</td>
                 <td class="num">8.69%</td>
-                <td class="num">5.60%</td>
+                <td class="num">21.5 (5.6%)</td>
               </tr>
               <tr>
-                <td>V3 均值（B 问答 58.46%）</td>
-                <td class="num"><strong>2.9547</strong></td>
+                <td>V3 四组均值（B 问答 58.46%）</td>
+                <td class="num">2.9547</td>
                 <td class="num">—</td>
-                <td class="num"><strong>3.4810</strong></td>
+                <td class="num">3.4810</td>
                 <td class="num">—</td>
-                <td class="num">—</td>
+                <td class="num">750.8</td>
                 <td class="num">48.88%</td>
-                <td class="num"><strong>88.51%</strong></td>
+                <td class="num">88.51%</td>
                 <td class="num">9.24%</td>
-                <td class="num">4.95%</td>
+                <td class="num">19.0 (4.9%)</td>
               </tr>
               <tr class="row-highlight">
-                <td><strong>V4-A</strong>（<code>K_episode</code>）</td>
+                <td><strong>V4-A</strong>（关系回指 + 段落状态）</td>
                 <td class="num">2.9463</td>
                 <td class="num">7.71</td>
                 <td class="num">3.4707</td>
@@ -723,10 +1437,10 @@
                 <td class="num"><strong>70.90%</strong></td>
                 <td class="num"><strong>100.00%</strong></td>
                 <td class="num"><strong>41.80%</strong></td>
-                <td class="num"><strong>148</strong></td>
+                <td class="num"><strong>148 (38.5%)</strong></td>
               </tr>
               <tr>
-                <td><strong>V4-B</strong>（<code>Bridge</code>）</td>
+                <td><strong>V4-B</strong>（两级角色桥接）</td>
                 <td class="num">2.9411</td>
                 <td class="num">7.68</td>
                 <td class="num">3.4739</td>
@@ -735,10 +1449,10 @@
                 <td class="num">58.14%</td>
                 <td class="num">88.93%</td>
                 <td class="num">27.34%</td>
-                <td class="num">96</td>
+                <td class="num">96 (25.0%)</td>
               </tr>
               <tr>
-                <td>V4-C（<code>I</code>）</td>
+                <td>V4-C（可变位置寻址）</td>
                 <td class="num">3.0642</td>
                 <td class="num">8.36</td>
                 <td class="num">3.6146</td>
@@ -747,10 +1461,10 @@
                 <td class="num">49.48%</td>
                 <td class="num">73.96%</td>
                 <td class="num">25.00%</td>
-                <td class="num">64</td>
+                <td class="num">64 (16.7%)</td>
               </tr>
               <tr>
-                <td>V4-D（<code>I1</code>）</td>
+                <td>V4-D（分层类别预测）</td>
                 <td class="num">2.9595</td>
                 <td class="num">7.78</td>
                 <td class="num">3.4750</td>
@@ -759,7 +1473,7 @@
                 <td class="num">43.36%</td>
                 <td class="num">81.64%</td>
                 <td class="num">5.08%</td>
-                <td class="num">1</td>
+                <td class="num">1 (0.3%)</td>
               </tr>
               <tr class="row-sep">
                 <td><strong>V4 四组均值</strong></td>
@@ -767,11 +1481,11 @@
                 <td class="num">—</td>
                 <td class="num">3.5086</td>
                 <td class="num">—</td>
-                <td class="num">—</td>
+                <td class="num"><strong>852.0</strong></td>
                 <td class="num"><strong>55.47%</strong></td>
                 <td class="num">86.13%</td>
                 <td class="num"><strong>24.80%</strong></td>
-                <td class="num"><strong>20.12%</strong></td>
+                <td class="num"><strong>77.3 (20.1%)</strong></td>
               </tr>
               <tr class="row-sep">
                 <td>Transformer T1（1 轮）</td>
@@ -783,7 +1497,7 @@
                 <td class="num">18.42%</td>
                 <td class="num">25.26%</td>
                 <td class="num">11.59%</td>
-                <td class="num">7</td>
+                <td class="num">7 (1.8%)</td>
               </tr>
               <tr class="row-highlight">
                 <td><strong>Transformer T4（4 轮）</strong></td>
@@ -795,20 +1509,20 @@
                 <td class="num">29.30%</td>
                 <td class="num">54.04%</td>
                 <td class="num">4.56%</td>
-                <td class="num">0</td>
+                <td class="num">0 (0.0%)</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p class="table-caption">独立短答全表 4,096 贪心生成，要求去空白后精确等于标准答案加句号并在边界停止（原问法与改写各 768 题）；所有版本首项命中与完整短答匹配数一致。手工 10 题同样一路升至 V4-A 的 <strong>8/10</strong>（含脱离模板的 <code>Tom put a green apple on the table.</code> → <code>green.</code>），对照 T4 为 3/10。</p>
+        <p class="table-caption">所有版本在独立短答上的首项命中数与完整短答精确匹配数完全一致。手工 10 题同样稳步提升至 V4-A 的 <strong>8/10</strong>（包含脱离训练模板的新句式 <code>Tom put a green apple on the table.</code> → <code>green.</code>），对照 T4 为 3/10。</p>
       </section>
 
       <section class="article-section" id="limits">
-        <h2><span>五、泼冷水时间：把 V4 拆开看，三道硬墙纹丝不动</span><a class="heading-anchor" href="#limits" aria-label="链接到此章节">¶</a></h2>
-        <p>成绩漂亮，但绝不能写成报喜不报忧的爽文。把 V4 拆开后，三道硬墙立刻现形。</p>
+        <h2><span>五、冷静拆解 V4：亮眼分数背后的三道结构性瓶颈</span><a class="heading-anchor" href="#limits" aria-label="链接到此章节">¶</a></h2>
+        <p>总分固然可观，但细粒度误差分析同样揭示出三个尚未跨越的根本瓶颈。</p>
 
-        <h3>1. 100% 背后：3 种模板与“结构碰撞”</h3>
-        <p>训练集 18,277 道问答本质上只有 <strong>3 种模板 × 24 种物品 = 72 个不同问句</strong>。把 V4-A 在 768 道未见改写题上的表现按题型劈开，两极分化极其刺眼：</p>
+        <h3>1. 100% 背后：三种固定模板与右对齐“结构碰撞”</h3>
+        <p>训练集里的 18,277 道事实问答，本质上仅由 <strong>3 种问句模板 × 24 种物品 = 72 个不同问句</strong>构成。把 V4-A 在 768 道未见改写题上的表现按题型拆开，结果呈现出截然不同的两极分化：</p>
 
         <div class="table-scroll">
           <table class="data-table">
@@ -850,44 +1564,223 @@
             </tbody>
           </table>
         </div>
-        <p class="table-caption">在全部 256 道 <code>Who has</code> 改写题（含 128 道双事实题）里，V4-A 全部精准答成了目标物品所在的地点；地点改写有 152 次退回 <code>Max.</code>，手工算术题也答 <code>Max.</code>。</p>
+        <p class="table-caption">值得玩味的是，在全部 256 道 <code>Who has</code> 改写题（包括 128 道含干扰项的双事实题）中，V4-A 并非胡乱猜测，而是 <strong>100% 精准答成了目标物品所在的地点</strong>；地点改写的 191 次错误中，有 152 次退回高频人名 <code>Max.</code>。</p>
 
-        <p>原因看一眼六种问法的倒数位置对齐就明白了（基于源码与分词编码的机制推断，尚未做逐题规则插桩验证）：</p>
+        <p>为什么会如此整齐地全军覆没？将六种问法连同末尾的 <code>?</code>、<code>\n</code>、<code>A</code>、<code>:</code> 完整右对齐排列，第四节讲过的“单点位置线索触发回指”机制立刻给出了答案（基于源码与词块编码的机制推断，尚未逐题插桩验证）：</p>
 
-        <div class="table-scroll">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th scope="col">问法</th>
-                <th scope="col">倒数第 5 项</th>
-                <th scope="col">倒数第 8 项</th>
-                <th scope="col">倒数第 9 项</th>
-                <th scope="col">倒数第 10 项</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td><code>What color is the sock?</code></td><td><code>sock</code></td><td><strong><code>color</code></strong></td><td><code>What</code></td><td><code>:</code></td></tr>
-              <tr><td><code>What is the color of the sock?</code></td><td><code>sock</code></td><td><strong><code>color</code></strong></td><td><code>the</code></td><td><code>is</code></td></tr>
-              <tr class="row-highlight"><td><code>Where is the watch?</code></td><td><strong><code>watch</code></strong></td><td><code>Where</code></td><td><strong><code>:</code></strong></td><td><code>Q</code></td></tr>
-              <tr class="row-highlight"><td><code>Who has the watch?</code></td><td><strong><code>watch</code></strong></td><td><code>Who</code></td><td><strong><code>:</code></strong></td><td><code>Q</code></td></tr>
-              <tr><td><code>Who is holding the watch?</code></td><td><code>watch</code></td><td><code>is</code></td><td><code>Who</code></td><td><code>:</code></td></tr>
-              <tr><td><code>Which place is the card in?</code></td><td><code>in</code>（物品前移至第 6 项）</td><td><code>is</code></td><td><code>place</code></td><td><code>Which</code></td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="table-caption">两种颜色问法恰巧都在倒数第 8 项保留 <code>color</code>；<code>Who has</code> 与 <code>Where is</code> 恰好都在第 5 项放物品、第 9 项放 <code>:</code>，直接触发了地点回指规则。</p>
+        <figure class="viz-figure">
+          <div class="viz-head">
+            <span class="viz-kicker">Figure 7 · Right-Aligned Token Slot Collision</span>
+            <p class="viz-title">六种问法末尾 11 个词块右对齐矩阵：为何颜色改写满分、Who has 全答成地点？</p>
+          </div>
+          <div class="viz-svg-wrap">
+            <svg viewBox="0 0 720 264" role="img" aria-label="六种问法从倒数第11位到倒数第1位的右对齐词块碰撞矩阵">
+              <!-- Column headers: label col [12..106], slots -11..-1 each width 54px -> 112 + 11*54 = 706 -->
+              <g font-size="10.5" fill="#62646d" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle" font-weight="650">
+                <text x="139" y="22">-11</text>
+                <text x="193" y="22">-10</text>
+                <text x="247" y="22">-9</text>
+                <text x="301" y="22">-8</text>
+                <text x="355" y="22">-7</text>
+                <text x="409" y="22">-6</text>
+                <text x="463" y="22" fill="#2c5191">-5</text>
+                <text x="517" y="22">-4</text>
+                <text x="571" y="22">-3</text>
+                <text x="625" y="22">-2</text>
+                <text x="679" y="22">-1</text>
+              </g>
 
-        <p><strong>它学出的是精密的相对位置程序，还不是真正的语义等价泛化。</strong></p>
+              <!-- Green highlight box: rows 1-2 col -8 (color) and -5 (item) -->
+              <rect x="275" y="30" width="52" height="62" rx="5" fill="#ebf6f0" stroke="#1e724a" stroke-width="1.5"/>
+              <!-- Red collision box: rows 3-4 col -9 (:) and -5 (item) -->
+              <rect x="221" y="96" width="52" height="62" rx="5" fill="#fcf0ee" stroke="#b5473c" stroke-width="1.5"/>
+              <rect x="437" y="96" width="52" height="62" rx="5" fill="#fcf0ee" stroke="#b5473c" stroke-width="1.5"/>
+              <!-- Amber shift box: row 6 col -6 (card) and -5 (in) -->
+              <rect x="383" y="196" width="106" height="28" rx="5" fill="#fdf6e9" stroke="#b06c14" stroke-width="1.5"/>
 
-        <h3>2. 234,095 个故事位置的 X 光片：究竟输给 Transformer 什么？</h3>
-        <p>把隐藏流里 234,095 个有效故事预测位置（<code>A B C D → E</code>）按五项组合在训练集是否见过分组，两种范式的差距一目了然：</p>
+              <!-- Row labels & cells -->
+              <g font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" text-anchor="middle">
+                <!-- Row 1: Color original (y=32..60, text y=50) -->
+                <text x="104" y="50" text-anchor="end" fill="#1e724a" font-family="-apple-system, sans-serif" font-weight="650">颜色·原问法</text>
+                <text x="139" y="50" fill="#a1a3ab">Q</text>
+                <text x="193" y="50" fill="#484a52">:</text>
+                <text x="247" y="50" fill="#484a52">What</text>
+                <text x="301" y="50" fill="#1e724a" font-weight="700">color</text>
+                <text x="355" y="50" fill="#484a52">is</text>
+                <text x="409" y="50" fill="#484a52">the</text>
+                <text x="463" y="50" fill="#1e724a" font-weight="700">sock</text>
+                <text x="517" y="50" fill="#62646d">?</text><text x="571" y="50" fill="#62646d">\n</text><text x="625" y="50" fill="#62646d">A</text><text x="679" y="50" fill="#62646d">:</text>
+
+                <!-- Row 2: Color paraphrase (y=62..90, text y=80) -->
+                <text x="104" y="80" text-anchor="end" fill="#1e724a" font-family="-apple-system, sans-serif" font-weight="650">颜色·改写</text>
+                <text x="139" y="80" fill="#a1a3ab">What</text>
+                <text x="193" y="80" fill="#484a52">is</text>
+                <text x="247" y="80" fill="#484a52">the</text>
+                <text x="301" y="80" fill="#1e724a" font-weight="700">color</text>
+                <text x="355" y="80" fill="#484a52">of</text>
+                <text x="409" y="80" fill="#484a52">the</text>
+                <text x="463" y="80" fill="#1e724a" font-weight="700">sock</text>
+                <text x="517" y="80" fill="#62646d">?</text><text x="571" y="80" fill="#62646d">\n</text><text x="625" y="80" fill="#62646d">A</text><text x="679" y="80" fill="#62646d">:</text>
+
+                <!-- Row 3: Location original (y=98..126, text y=116) -->
+                <text x="104" y="116" text-anchor="end" fill="#b5473c" font-family="-apple-system, sans-serif" font-weight="650">地点·原问法</text>
+                <text x="139" y="116" fill="#a1a3ab">\n</text>
+                <text x="193" y="116" fill="#484a52">Q</text>
+                <text x="247" y="116" fill="#b5473c" font-weight="700">:</text>
+                <text x="301" y="116" fill="#484a52">Where</text>
+                <text x="355" y="116" fill="#484a52">is</text>
+                <text x="409" y="116" fill="#484a52">the</text>
+                <text x="463" y="116" fill="#b5473c" font-weight="700">watch</text>
+                <text x="517" y="116" fill="#62646d">?</text><text x="571" y="116" fill="#62646d">\n</text><text x="625" y="116" fill="#62646d">A</text><text x="679" y="116" fill="#62646d">:</text>
+
+                <!-- Row 4: Holder paraphrase (y=128..156, text y=146) -->
+                <text x="104" y="146" text-anchor="end" fill="#b5473c" font-family="-apple-system, sans-serif" font-weight="650">持有人·改写</text>
+                <text x="139" y="146" fill="#a1a3ab">\n</text>
+                <text x="193" y="146" fill="#484a52">Q</text>
+                <text x="247" y="146" fill="#b5473c" font-weight="700">:</text>
+                <text x="301" y="146" fill="#484a52">Who</text>
+                <text x="355" y="146" fill="#484a52">has</text>
+                <text x="409" y="146" fill="#484a52">the</text>
+                <text x="463" y="146" fill="#b5473c" font-weight="700">watch</text>
+                <text x="517" y="146" fill="#62646d">?</text><text x="571" y="146" fill="#62646d">\n</text><text x="625" y="146" fill="#62646d">A</text><text x="679" y="146" fill="#62646d">:</text>
+
+                <!-- Row 5: Holder original (y=164..192, text y=182) -->
+                <text x="104" y="182" text-anchor="end" fill="#25262b" font-family="-apple-system, sans-serif" font-weight="600">持有人·原问法</text>
+                <text x="139" y="182" fill="#a1a3ab">Q</text>
+                <text x="193" y="182" fill="#484a52">:</text>
+                <text x="247" y="182" fill="#484a52">Who</text>
+                <text x="301" y="182" fill="#484a52">is</text>
+                <text x="355" y="182" fill="#484a52">holding</text>
+                <text x="409" y="182" fill="#484a52">the</text>
+                <text x="463" y="182" fill="#2c5191" font-weight="700">watch</text>
+                <text x="517" y="182" fill="#62646d">?</text><text x="571" y="182" fill="#62646d">\n</text><text x="625" y="182" fill="#62646d">A</text><text x="679" y="182" fill="#62646d">:</text>
+
+                <!-- Row 6: Location paraphrase (y=196..224, text y=214) -->
+                <text x="104" y="214" text-anchor="end" fill="#b06c14" font-family="-apple-system, sans-serif" font-weight="650">地点·改写</text>
+                <text x="139" y="214" fill="#a1a3ab">:</text>
+                <text x="193" y="214" fill="#484a52">Which</text>
+                <text x="247" y="214" fill="#484a52">place</text>
+                <text x="301" y="214" fill="#484a52">is</text>
+                <text x="355" y="214" fill="#484a52">the</text>
+                <text x="409" y="214" fill="#b06c14" font-weight="700">card</text>
+                <text x="463" y="214" fill="#b06c14" font-weight="700">in</text>
+                <text x="517" y="214" fill="#62646d">?</text><text x="571" y="214" fill="#62646d">\n</text><text x="625" y="214" fill="#62646d">A</text><text x="679" y="214" fill="#62646d">:</text>
+              </g>
+
+              <!-- Row hairlines -->
+              <g stroke="#eaebee" stroke-width="1">
+                <line x1="112" y1="93" x2="706" y2="93"/>
+                <line x1="112" y1="160" x2="706" y2="160"/>
+                <line x1="112" y1="193" x2="706" y2="193"/>
+              </g>
+
+              <!-- Bottom legend -->
+              <rect x="16" y="236" width="12" height="12" rx="3" fill="#ebf6f0" stroke="#1e724a"/>
+              <text x="34" y="246" fill="#3d3f46" font-size="10.5">同槽位重合（-8 color → 改写 100%）</text>
+              <rect x="246" y="236" width="12" height="12" rx="3" fill="#fcf0ee" stroke="#b5473c"/>
+              <text x="264" y="246" fill="#3d3f46" font-size="10.5">跨题型碰撞（-9 : 与 -5 物品 → 误触发地点规则）</text>
+              <rect x="528" y="236" width="12" height="12" rx="3" fill="#fdf6e9" stroke="#b06c14"/>
+              <text x="546" y="246" fill="#3d3f46" font-size="10.5">物品左移至 -6（改写跌至 25.4%）</text>
+            </svg>
+          </div>
+          <figcaption>由于训练集中 <code>Where is</code> 是唯一在 <code>-9</code> 位出现冒号 <code>:</code> 的问法，规则搜索无需区分 <code>-8</code> 位的 <code>Where</code> 与 <code>Who</code>；当未见改写 <code>Who has</code> 同样把冒号落在 <code>-9</code> 位时，直接命中地点回指规则。</figcaption>
+        </figure>
+
+        <p><strong>结论非常清醒：V4-A 学会的是精密的相对位置检索程序，而非真正的语义等价泛化。</strong></p>
+
+        <h3>2. 234,095 个故事预测位置的 X 光扫描：究竟输给 Transformer 什么？</h3>
+        <p>隐藏流故事段共包含 234,095 个有效预测位置（以 <code>A B C D → E</code> 形式考察五项组合，排除每篇前 4 项与边界）。按该五项组合在训练段 <code>F</code> 中是否出现过分组统计，两种范式的本质边界一目了然：</p>
+
+        <figure class="viz-figure">
+          <div class="viz-head">
+            <span class="viz-kicker">Figure 8 · Seen vs. Unseen 5-Gram X-Ray</span>
+            <p class="viz-title">234,095 个隐藏故事位置：已见片段纯代码反超，未见组合被小 Transformer 拉开 0.58 bit</p>
+          </div>
+          <div class="viz-svg-wrap">
+            <svg viewBox="0 0 720 274" role="img" aria-label="234095个故事预测位置按已见与未见五项组合分组的预测损失柱状图">
+              <!-- Grid y: 0(220), 2(168.6), 4(117.1), 6(65.7) -->
+              <g stroke="#eaebee" stroke-width="1">
+                <line x1="60" y1="65.7" x2="696" y2="65.7"/>
+                <line x1="60" y1="117.1" x2="696" y2="117.1"/>
+                <line x1="60" y1="168.6" x2="696" y2="168.6"/>
+                <line x1="60" y1="220" x2="696" y2="220" stroke="#c9cad1"/>
+              </g>
+              <g font-size="10.5" fill="#62646d" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+                <text x="52" y="69">6.0</text>
+                <text x="52" y="121">4.0</text>
+                <text x="52" y="172">2.0</text>
+                <text x="52" y="224">0.0</text>
+              </g>
+              <text x="18" y="142" text-anchor="middle" fill="#25262b" font-size="11" font-weight="600" transform="rotate(-90 18 142)">损失 bits/ID（越低越好 ↓）</text>
+
+              <!-- Group 1: ABCDE Seen (center 165) bars width 28, gap 5 -> start 101 -->
+              <rect x="101" y="176.5" width="28" height="43.5" rx="3" fill="#5e6673"/>
+              <rect x="134" y="174.9" width="28" height="45.1" rx="3" fill="#2c5191"/>
+              <rect x="167" y="151.2" width="28" height="68.8" rx="3" fill="#e5a9a2"/>
+              <rect x="200" y="170.8" width="28" height="49.2" rx="3" fill="#b5473c"/>
+              <g font-size="9.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+                <text x="115" y="172" fill="#5e6673" font-weight="700">1.69</text>
+                <text x="148" y="170" fill="#2c5191">1.75</text>
+                <text x="181" y="147" fill="#b5473c">2.67</text>
+                <text x="214" y="166" fill="#b5473c">1.91</text>
+              </g>
+              <rect x="98" y="100" width="132" height="20" rx="4" fill="#edf2fa" stroke="#9fb6df"/>
+              <text x="164" y="114" text-anchor="middle" fill="#2c5191" font-size="10" font-weight="700">纯代码反超 0.22 bit</text>
+
+              <!-- Group 2: ABCD seen / E unseen (center 378) start 314 -->
+              <rect x="314" y="68.4" width="28" height="151.6" rx="3" fill="#5e6673"/>
+              <rect x="347" y="65.2" width="28" height="154.8" rx="3" fill="#2c5191"/>
+              <rect x="380" y="57.5" width="28" height="162.5" rx="3" fill="#e5a9a2"/>
+              <rect x="413" y="86.3" width="28" height="133.7" rx="3" fill="#b5473c"/>
+              <g font-size="9.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+                <text x="328" y="63" fill="#5e6673">5.90</text>
+                <text x="361" y="60" fill="#2c5191">6.02</text>
+                <text x="394" y="52" fill="#b5473c">6.32</text>
+                <text x="427" y="81" fill="#b5473c" font-weight="700">5.20</text>
+              </g>
+              <rect x="320" y="24" width="124" height="20" rx="4" fill="#fcf0ee" stroke="#e5a9a2"/>
+              <text x="382" y="38" text-anchor="middle" fill="#b5473c" font-size="10" font-weight="700">T4 领先 0.82 bit</text>
+
+              <!-- Group 3: ABCD unseen (center 591) start 527 -->
+              <rect x="527" y="119.6" width="28" height="100.4" rx="3" fill="#5e6673"/>
+              <rect x="560" y="117.2" width="28" height="102.8" rx="3" fill="#2c5191"/>
+              <rect x="593" y="107.3" width="28" height="112.7" rx="3" fill="#e5a9a2"/>
+              <rect x="626" y="129.2" width="28" height="90.8" rx="3" fill="#b5473c"/>
+              <g font-size="9.5" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">
+                <text x="541" y="115" fill="#5e6673">3.90</text>
+                <text x="574" y="112" fill="#2c5191">4.00</text>
+                <text x="607" y="102" fill="#b5473c">4.38</text>
+                <text x="640" y="124" fill="#b5473c" font-weight="700">3.53</text>
+              </g>
+              <rect x="533" y="74" width="124" height="20" rx="4" fill="#fcf0ee" stroke="#e5a9a2"/>
+              <text x="595" y="88" text-anchor="middle" fill="#b5473c" font-size="10" font-weight="700">T4 领先 0.47 bit</text>
+
+              <!-- X category labels -->
+              <g font-size="11" fill="#25262b" text-anchor="middle" font-weight="600">
+                <text x="164" y="238">完整五项 ABCDE 见过</text>
+                <text x="164" y="252" fill="#62646d" font-size="10" font-weight="400">92,027 位置（39.3%）</text>
+                <text x="377" y="238">前四项见过、第五项未见</text>
+                <text x="377" y="252" fill="#62646d" font-size="10" font-weight="400">46,098 位置（19.7%）</text>
+                <text x="590" y="238">前四项 ABCD 均未见过</text>
+                <text x="590" y="252" fill="#62646d" font-size="10" font-weight="400">95,970 位置（41.0%）</text>
+              </g>
+
+              <!-- Legend top left -->
+              <rect x="74" y="16" width="11" height="11" rx="2" fill="#5e6673"/><text x="90" y="26" fill="#484a52" font-size="10.5">V2-A</text>
+              <rect x="134" y="16" width="11" height="11" rx="2" fill="#2c5191"/><text x="150" y="26" fill="#484a52" font-size="10.5">V4-A</text>
+              <rect x="194" y="16" width="11" height="11" rx="2" fill="#e5a9a2"/><text x="210" y="26" fill="#484a52" font-size="10.5">T1</text>
+              <rect x="240" y="16" width="11" height="11" rx="2" fill="#b5473c"/><text x="256" y="26" fill="#484a52" font-size="10.5">T4</text>
+            </svg>
+          </div>
+          <figcaption>合并全部 142,068 个未见五项组合（占故事预测位置的 60.7%）后，T4 平均损失为 4.0723 bit，较 V4-A（4.6537 bit）领先 0.5814 bit——对应平均不确定度低约 1.50 倍。</figcaption>
+        </figure>
 
         <div class="table-scroll">
           <table class="data-table">
             <thead>
               <tr>
                 <th scope="col">隐藏故事预测位置类型</th>
-                <th scope="col" class="num">位置数</th>
+                <th scope="col" class="num">位置数（占比）</th>
                 <th scope="col" class="num">V2-A ↓</th>
                 <th scope="col" class="num">V4-A ↓</th>
                 <th scope="col" class="num">Transformer T1 ↓</th>
@@ -897,7 +1790,7 @@
             <tbody>
               <tr>
                 <td><strong>完整五项 <code>ABCDE</code> 见过</strong></td>
-                <td class="num">92,027</td>
+                <td class="num">92,027 (39.3%)</td>
                 <td class="num"><strong>1.6913</strong></td>
                 <td class="num">1.7544</td>
                 <td class="num">2.6746</td>
@@ -905,15 +1798,15 @@
               </tr>
               <tr>
                 <td>前四项见过、第五项未见</td>
-                <td class="num">46,098</td>
+                <td class="num">46,098 (19.7%)</td>
                 <td class="num">5.8963</td>
                 <td class="num">6.0203</td>
                 <td class="num">6.3184</td>
                 <td class="num"><strong>5.2003</strong></td>
               </tr>
               <tr>
-                <td>连前四项 <code>ABCD</code> 都没见过</td>
-                <td class="num">95,970</td>
+                <td>连前四项 <code>ABCD</code> 都未见过</td>
+                <td class="num">95,970 (41.0%)</td>
                 <td class="num">3.9027</td>
                 <td class="num">3.9972</td>
                 <td class="num">4.3833</td>
@@ -921,65 +1814,75 @@
               </tr>
               <tr class="row-highlight row-sep">
                 <td><strong>合并全部未见五项组合</strong></td>
-                <td class="num">142,068</td>
-                <td class="num">4.550</td>
-                <td class="num">4.654</td>
-                <td class="num">—</td>
-                <td class="num"><strong>4.072</strong></td>
+                <td class="num">142,068 (60.7%)</td>
+                <td class="num">4.5496</td>
+                <td class="num">4.6537</td>
+                <td class="num">5.0112</td>
+                <td class="num"><strong>4.0723</strong></td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p class="table-caption">事后按隐藏流故事段五项组合统计（bits/ID），排除每篇前四项与边界。按篇计，T4 在 1,181 篇隐藏故事中赢了 V4-A 1,060 篇（89.75%）；V4 的 128 组未见组合 <code>X</code> 里，四组也同时败在 90 组上。</p>
+        <p class="table-caption">按篇统计，T4 在 1,181 篇隐藏故事中赢了 V4-A 1,060 篇（89.75%）；需注意 V2-A 允许在连续流 <code>H</code> 上在线更新统计表，而 V4-A 与 T4 均冻结主表/权重。在 V4 开发集 128 组未见五项组合 <code>X</code> 的四侧全胜考核中，四组冻结程序也在同一批 90 组上同时未能全胜。</p>
 
-        <p><strong>熟悉片段上，我们的纯代码算法反而赢过小 Transformer；一遇未见组合，T4 靠连续高维向量、Attention 交互与端到端反向传播把误差回传到底层表征，直接拉开 0.5–0.6 bit 的鸿沟。</strong></p>
+        <p><strong>在训练中见过的熟悉片段上，纯代码统计反而比小型 Transformer 更精准；一旦进入占故事 60.7% 的未见组合，T4 依靠连续高维表征、注意力交互与端到端反向传播把误差直接归因到底层向量，迅速拉开了 0.5–0.6 bit 的差距。</strong></p>
 
-        <h3>3. 开放式故事：V4-A 依然在说梦话</h3>
-        <p>三轮故事预测损失几乎原地踏步（<code>3.5082 → 3.4810 → 3.5086</code>），V4-A 的真实续写依然迅速跑飞：</p>
+        <h3>3. 开放式故事：V4-A 依然迅速失去人物与情节一致性</h3>
+        <p>三轮故事预测损失几乎原地停滞（<code>3.5082 → 3.4810 → 3.5086</code>），V4-A 的自由续写依然在数词之后偏离人物、事件与语法逻辑：</p>
         <div class="sample-quote">
-          <span class="sample-label">V4-A（K_episode）· 旧提示 2 &amp; 独立故事第 3 题（温度 0.90，top-p 0.95）</span>
+          <span class="sample-label">V4-A（K_episode）· 自由续写样本（温度 0.90，top-p 0.95）</span>
           <p><span class="sample-prompt">One day, Ben found a small red box under a tree.</span> Max was curious. He could not find the match. He asked Max to get it. He crumbs. The toy could make things shrink… The mouse smiled and said, "I am going to a fashion show…"</p>
           <p><span class="sample-prompt">One day, a little boy named Tim was helping his mom with the laundry. They were putting clothes in the</span> store. The responsible and to the house, they heard a strange sound. She ran towards the sound, snipping over the olpoop.</p>
         </div>
-        <p>精准<strong>取回</strong>历史里的一个词，和在没有标准答案的情况下<strong>维持人物、状态与因果并推进新情节</strong>，是完全不同的两件事。</p>
+        <p>精准<strong>取回</strong>历史里的某个确定实体，与在没有标准答案的前提下<strong>维持人物、空间、因果并持续推进新情节</strong>，对底层表征和推理机制的要求截然不同。</p>
       </section>
 
       <section class="article-section" id="reflection">
-        <h2><span>六、停下来复盘，以及下一篇预告（V5）</span><a class="heading-anchor" href="#reflection" aria-label="链接到此章节">¶</a></h2>
-        <p>V4 结束后，我把主会话和侧会话的疑问拧到一起，抓出了三个核心症结：</p>
-        <p><strong>第一，故事生成的“评价链路”几乎是瞎的。</strong>前三轮只要加上清晰的区分/提取反馈，问答就一路上涨；但用于故事的自采样指标 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span></span></span></span> 事后一查漏洞百出——它只看单项和相邻对计数，连 <code>A B A C A</code> 与 <code>A C A B A</code> 的顺序颠倒都分不清；128 个 96 步起点里竟有 <strong>76 个（59.4%）的真实参考后续跨进了下一篇不相关的故事</strong>（完整留在同篇的仅 14/128）；就算把 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span></span></span></span> 从最终选型中直接删除，V4 四组冠军一个都不会变。</p>
-        <p><strong>第二，等等——Transformer 预训练也没请故事裁判，为什么只靠 Next Token Prediction 就能学？</strong>按链式法则：</p>
+        <h2><span>六、阶段复盘：为什么问答持续改善，故事生成却停滞不前？</span><a class="heading-anchor" href="#reflection" aria-label="链接到此章节">¶</a></h2>
+        <p>综合前三轮的定量结果与误差归因，可以提炼出三个决定下一步走向的结构性症结。</p>
+
+        <h3>1. 故事生成的“评价链路”缺乏有效分辨力</h3>
+        <p>回顾三轮迭代，凡是开发集给出了清晰、可证伪的反馈（V3 的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi></mrow><annotation encoding="application/x-tex">C</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">C</span></span></span></span>、V4 的 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi></mrow><annotation encoding="application/x-tex">X</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07847em;">X</span></span></span></span> 与 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi></mrow><annotation encoding="application/x-tex">M</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span></span></span></span>），Coding Agent 都能在数次迭代内发明对应的新机制，推动问答成绩稳步上涨。反观原本用来牵引故事生成的自采样指标 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span></span></span></span>，事后核查暴露出三处硬伤：</p>
+        <ul>
+          <li>它只统计单 ID 与相邻词对频次，连 <code>A B A C A</code> 与 <code>A C A B A</code> 的事件顺序颠倒都无法分辨；</li>
+          <li>在 V4 的 128 个 96 步自采样起点中，有 <strong>57 个（44.5%）的前文 96 项已跨越上一条记录</strong>，有 <strong>76 个（59.4%）的真实参考后续跨过记录边界 <code>|</code> 撞进了下一篇无关记录</strong>（其中 35 个在第 49 步开始计分前就已结束原记录），前文与后续全部 192 项完整留在同一篇记录内的仅有 <strong>14/128（10.9%）</strong>；</li>
+          <li>即使把 <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi></mrow><annotation encoding="application/x-tex">R</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span></span></span></span> 从最终选型规则中彻底删除，V4 四组的最终胜出版本一个也不会改变。</li>
+        </ul>
+
+        <h3>2. 为何 Transformer 预训练不依赖“故事裁判”，却依然能学会？</h3>
+        <p>一个不可回避的反问是：根据概率链式法则，</p>
         <div class="equation" tabindex="0" role="group" aria-label="公式，可横向滚动"><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>P</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>x</mi><mi>T</mi></msub><mo stretchy="false">)</mo><mo>=</mo><munderover><mo>∏</mo><mrow><mi>t</mi><mo>=</mo><mn>1</mn></mrow><mi>T</mi></munderover><mi>P</mi><mo stretchy="false">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>∣</mo><msub><mi>x</mi><mrow><mo>&lt;</mo><mi>t</mi></mrow></msub><mo stretchy="false">)</mo><mi mathvariant="normal">.</mi></mrow><annotation encoding="application/x-tex">P(x_1,\ldots,x_T)=\prod_{t=1}^{T}P(x_t\mid x_{&lt;t}).</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3283em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">T</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:3.0954em;vertical-align:-1.2671em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.8283em;"><span style="top:-1.8829em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∏</span></span></span><span style="top:-4.3em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.13889em;">T</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.2671em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∣</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mrel mtight">&lt;</span><span class="mord mathnormal mtight">t</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1774em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mord">.</span></span></span></span></span></div>
-        <p>理论上预测下一项确实足够，但两者的处境完全不同：</p>
+        <p>理论上，只要逐项预测足够准确，序列生成自然随之成立。Transformer 预训练同样只最小化 Next Token Prediction 交叉熵，并未引入专门的故事评判器，为什么它不需要额外评价链路？关键在于两类范式所处的优化处境完全不同：</p>
 
         <div class="table-scroll">
           <table class="data-table compact">
             <thead>
               <tr>
                 <th scope="col">维度</th>
-                <th scope="col">传统 Transformer</th>
+                <th scope="col">传统 Transformer 预训练</th>
                 <th scope="col">启发式算法搜索</th>
               </tr>
             </thead>
             <tbody>
-              <tr><td>架构骨架</td><td>人类预设好（Embedding + Attention + MLP）</td><td><strong>骨架本身是空的，要靠 Agent 从零发明</strong></td></tr>
-              <tr><td>优化粒度</td><td>百万级梯度步，逐 Token 反传归因到权重</td><td>每会话仅 ~12 次对照，在离散程序空间试错</td></tr>
-              <tr><td>评价链路角色</td><td>只需最小化交叉熵</td><td><strong>承担引导“该发明什么机制”的指向标</strong></td></tr>
+              <tr><td>架构骨架</td><td>人类已预先定型（Embedding + Attention + MLP）</td><td><strong>算法骨架为空，需由 Agent 从零发明</strong></td></tr>
+              <tr><td>优化粒度</td><td>百万级梯度步，逐 Token 反向传播归因至参数</td><td>每会话仅 ~12 次完整对照，在离散程序空间试错</td></tr>
+              <tr><td>评价链路角色</td><td>只需提供可微标量损失</td><td><strong>充当引导“应当发明何种机制”的指向标</strong></td></tr>
             </tbody>
           </table>
         </div>
-        <p class="table-caption">此外，光有打分仍不够——真正高效的闭环需要“评价 → 诊断（哪一步断的）→ 归因（哪个模块坏了）”。</p>
+        <p class="table-caption">对离散程序空间的外层搜索而言，仅有粗粒度总分仍然不够；真正高效的闭环需要“评价 → 诊断（哪一步逻辑断裂）→ 归因（哪个模块失效）”。</p>
 
-        <p><strong>第三，三个尚未解答的结构问题：</strong>（1）<strong>表征过早压扁</strong>——V4 算出了 8,192 维邻居分布却硬压成 1 个离散类别，无神经无梯度下能否保留多维、多属性、随上下文动态激活的表示（如 SVD / NMF、软聚类、多语境潜状态）？（2）<strong>“推理即训练”</strong>——非神经结构天然容易在推理接收真实观测时低成本持续学习，不必训完即冻结，前提是防住强化自身错误与遗忘。（3）<strong>双能力与 Scaling 试金石</strong>——故事变好时问答能否同步提升？把冻结源码放到 1,000 万、1 亿 Token 上，离开 Codex 修补后它到底能不能自己 Scale？</p>
+        <h3>3. 三个待检验的开放问题</h3>
+        <p>在进入下一轮实验之前，还有三个深层问题悬而未决：（1）<strong>表征过早坍缩</strong>——V4 已经算出每个 ID 的 8,192 维邻居分布，却在下一步强行压成 1 个离散整数类别；无神经无梯度条件下，能否借助 SVD / NMF 因子分解、软聚类或多属性组合表征保留更丰富的连续几何结构？（2）<strong>推理即持续学习</strong>——非神经统计结构天然易于在接收真实观测时低成本在线更新，而不必训练完即冻结，前提是防住自我强化错误与分布偏移；（3）<strong>双能力协同与 Scaling 试金石</strong>——当故事生成改善时，问答能否同步提升？把冻结的纯代码算法原样放到 1,000 万乃至 1 亿 Token 上，离开 Coding Agent 的持续修补后，它究竟能否随数据规模自然 Scale？</p>
 
         <div class="stage-summary" role="list" aria-label="V2 至 V4 演进总结">
-          <div class="stage-row" role="listitem"><span class="stage-tag">V2 · 只压 L</span><span class="stage-mech">变阶后缀 + 决策树</span><span class="stage-res">PPL 7.33，但基本在说梦话，问答均值 40.49%</span></div>
-          <div class="stage-row" role="listitem"><span class="stage-tag">V3 · 加 C 与短 R</span><span class="stage-mech">远近触发关联 + 跳读树</span><span class="stage-res">问答均值 48.88%（反超小 Transformer），但换问法清零</span></div>
-          <div class="stage-row" role="listitem"><span class="stage-tag">V4 · 加 X、M 与消融</span><span class="stage-mech">离散角色表征 + 关系回指</span><span class="stage-res">V4-A 原问法 100%、总分 70.90%、改写 41.80%，故事仍跑题</span></div>
+          <div class="stage-row" role="listitem"><span class="stage-tag">V2 · 仅最小化 L</span><span class="stage-mech">变阶后缀 + 计数校准树</span><span class="stage-res">隐藏 PPL 压至 7.33，但自由续写语无伦次，问答均值 40.49%</span></div>
+          <div class="stage-row" role="listitem"><span class="stage-tag">V3 · 引入 C 与短 R</span><span class="stage-mech">远近条件触发 + 跳读树</span><span class="stage-res">问答均值升至 48.88%（反超小 Transformer），但暴露双事实绑定与改写归零</span></div>
+          <div class="stage-row" role="listitem"><span class="stage-tag">V4 · 引入 X、M 与消融</span><span class="stage-mech">离散角色表征 + 关系回指</span><span class="stage-res">V4-A 原问法 100%、总分 70.90%、改写 41.80%，故事建模仍停滞</span></div>
         </div>
 
-        <p>344 万参数的小对照无法外推至前沿大模型，3 种模板的简单问答也远非通用智能；但第一阶段已经清楚证明：<strong>只给 300 万匿名整数、禁用神经网络与梯度下降，AI 自主搜出的纯代码程序已经能长出可复用的内部表示与精确关系回指，在简单问答和一定泛化上跑赢同数据小 Transformer。</strong></p>
-        <p>接下来，我们把全部火力转向最迷人也最棘手的战场——<strong>开放式故事生成</strong>。下一篇博客（<strong>V5 篇</strong>）里，我们先正面解决“怎么评判故事合不合理”的评价闭环（纯匿名整数指标与轻量级 LLM-as-a-Judge），再看看非神经程序到底能不能停止“说梦话”。未完待续，下篇见。</p>
+        <p>344 万参数的小型对照显然不能外推至前沿大语言模型，3 种模板的简单问答也远非通用语言智能。但这一阶段已经给出了一个清晰的实证结论：<strong>仅提供 300 万匿名整数、禁用神经网络与梯度下降，Coding Agent 自主发明的纯代码算法已经能够演化出跨编号复用的角色表征与精确的关系回指机制，在可控事实问答与部分跨组合泛化上取得扎实进展，并超过同数据规模的小型 Transformer 基线。</strong></p>
+        <p>接下来，研究重心将全面转向最具挑战性的问题——<strong>开放式故事生成</strong>。在下一篇博客（<strong>V5 篇</strong>）中，我们会正面剖析如何为故事连贯性建立可靠的评价闭环（对比纯匿名整数代理指标与 AI 读者盲评），检验非神经程序究竟能否写出逻辑自洽的完整故事。未完待续，下篇见。</p>
       </section>
 
       <section class="article-section" id="references">
@@ -990,11 +1893,11 @@
           <li>Joshua Goodman. <a href="https://arxiv.org/abs/cs/0108005">A Bit of Progress in Language Modeling</a>, Microsoft Research, 2001. 统计语言模型多种机制的组合上限与数据稀疏性分析。</li>
           <li>Jason Weston et al. <a href="https://arxiv.org/abs/1502.05698">Towards AI-Complete Question Answering: A Set of Prerequisite Toy Tasks</a> (bAbI), 2015. 本文可控事实问答任务的构造灵感来源。</li>
           <li>Ronen Eldan &amp; Yuanzhi Li. <a href="https://arxiv.org/abs/2305.07759">TinyStories: How Small Can Language Models Be and Still Speak Coherent English?</a>, 2023. 本文英文短故事语料来源。</li>
-          <li>Najoung Kim &amp; Sebastian Schuster. <a href="https://aclanthology.org/2023.acl-long.213/">Entity Tracking in Language Models</a>, ACL 2023. 对“单看总分容易高估实体状态追踪与变量绑定能力”的警示。</li>
+          <li>Najoung Kim &amp; Sebastian Schuster. <a href="https://aclanthology.org/2023.acl-long.213/">Entity Tracking in Language Models</a>, ACL 2023. 对单看总分容易高估实体状态追踪与变量绑定能力的警示。</li>
         </ol>
       </section>
 
-        <p class="article-note">本文整理自 V2–V4 三轮启发式序列预测实验与同数据小型 Transformer 对照记录；所有数字均来自冻结程序在统一隐藏流与独立测试集上的正式复核，原始生成文本保留拼写、语法错误与截断。封面为 AI 生成的原创编辑插画，不代表真实实验图像。</p>
+        <p class="article-note">本文整理自 V2–V4 三轮启发式序列预测实验与同数据小型 Transformer 对照记录；全部数据均来自冻结程序在统一隐藏流与独立测试集上的正式复核，原始生成文本保留拼写、语法错误与截断。封面为 AI 生成的原创编辑插画，不代表真实实验图像。</p>
         <nav class="article-foot" aria-label="继续阅读"><a href="../" rel="prev"><span class="visually-hidden">返回：</span><span aria-hidden="true">← </span>全部文章</a><a href="../?collection=heuristic-lm">启发式语言模型专栏<span aria-hidden="true"> →</span></a></nav>
       </div>
     </article>
