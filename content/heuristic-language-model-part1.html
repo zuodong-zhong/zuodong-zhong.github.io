@@ -20,7 +20,7 @@
   <style>
     .table-scroll {
       max-width: 100%;
-      margin: 24px 0 12px;
+      margin: 22px 0 10px;
       overflow-x: auto;
       overscroll-behavior-x: contain;
       scrollbar-width: thin;
@@ -32,20 +32,21 @@
       border-collapse: collapse;
       color: var(--article-text);
       font-family: var(--site-font);
-      font-size: 14px;
-      line-height: 1.55;
+      font-size: 13.5px;
+      line-height: 1.5;
       font-variant-numeric: tabular-nums;
       text-align: left;
     }
+    .data-table.compact { min-width: 440px; }
     .data-table th, .data-table td {
-      padding: 9px 10px;
+      padding: 8px 9px;
       border-bottom: 1px solid var(--article-rule-2);
       vertical-align: top;
     }
     .data-table thead th {
       border-bottom-color: var(--article-rule);
       color: var(--article-ink);
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       white-space: nowrap;
     }
@@ -55,15 +56,15 @@
     .data-table tr.row-highlight td { background: var(--article-tint); }
     .data-table tr.row-sep td { border-top: 1px solid var(--article-rule); }
     .table-caption {
-      margin: 0 0 24px;
+      margin: 0 0 22px;
       color: var(--article-muted);
       font-family: var(--site-font);
-      font-size: 13.5px;
+      font-size: 13px;
       line-height: 1.6;
     }
     .diagram-block {
-      margin: 24px 0;
-      padding: 16px 20px;
+      margin: 22px 0;
+      padding: 15px 18px;
       border: 1px solid var(--article-rule-2);
       border-radius: 8px;
       background: var(--article-paper-2);
@@ -78,8 +79,8 @@
     .stage-summary {
       display: grid;
       gap: 10px;
-      margin: 24px 0;
-      padding: 16px 20px;
+      margin: 22px 0;
+      padding: 15px 18px;
       border: 1px solid var(--article-rule-2);
       border-radius: 8px;
       background: var(--article-paper-2);
@@ -100,18 +101,15 @@
     .stage-tag { color: var(--article-ink); font-weight: 600; }
     .stage-mech { color: var(--article-accent); font-weight: 550; }
     .stage-res { color: var(--article-text); }
-    @media (max-width: 640px) {
-      .stage-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
-    }
     .sample-quote {
-      margin: 24px 0;
-      padding: 14px 18px 16px;
+      margin: 20px 0;
+      padding: 13px 16px 15px;
       border-left: 3px solid var(--article-rule);
       border-radius: 0 8px 8px 0;
       background: var(--article-paper-2);
       color: var(--article-text);
-      font-size: 15.5px;
-      line-height: 1.7;
+      font-size: 15px;
+      line-height: 1.68;
     }
     .sample-quote .sample-label {
       display: block;
@@ -125,11 +123,12 @@
     .sample-quote p { margin: 0; }
     .sample-quote p + p { margin-top: 8px; }
     .sample-quote .sample-prompt { color: var(--article-ink); font-weight: 600; }
-    @media (max-width: 600px) {
-      .data-table { font-size: 13px; }
-      .data-table th, .data-table td { padding: 8px 7px; }
-      .diagram-block { padding: 14px; font-size: 12px; }
-      .sample-quote { padding: 12px 14px 14px; font-size: 14.5px; }
+    @media (max-width: 640px) {
+      .data-table { font-size: 12.5px; }
+      .data-table th, .data-table td { padding: 7px 6px; }
+      .diagram-block { padding: 13px; font-size: 12px; }
+      .stage-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+      .sample-quote { padding: 12px 14px 13px; font-size: 14.5px; }
     }
   </style>
   <script src="../../site.js?v=e2db0b5bdfad" defer></script>
@@ -163,7 +162,7 @@
       <header class="article-head">
         <div class="article-backdrop" aria-hidden="true"><img src="cover.jpg" width="1344" height="756" fetchpriority="high" alt=""></div>
         <p class="article-crumb"><a href="../">博客</a><span aria-hidden="true">›</span><a href="../?collection=heuristic-lm">启发式语言模型</a><span aria-hidden="true">›</span><span>上篇</span></p>
-        <p class="article-eyebrow"><span><time datetime="2026-12-31">2026 年 12 月 31 日</time> 发布</span><span>11 分钟阅读</span></p>
+        <p class="article-eyebrow"><span><time datetime="2026-12-31">2026 年 12 月 31 日</time> 发布</span><span>13 分钟阅读</span></p>
         <h1>只给 300 万个匿名整数，AI 能自己“搜”出一个语言模型吗？（上）</h1>
         <p class="article-standfirst">用启发式学习做三轮非神经语言模型实验：从“基本在说梦话”到简单问答原问法 100% 准确率</p>
         <a class="article-author" href="../../"><img src="../../assets/images/头像.jpg?v=9dfdd1931b47" width="36" height="36" alt=""><span>钟祚栋</span><span class="article-author-role">研究记录</span></a>
@@ -172,87 +171,415 @@
 
       <section class="article-section" id="intro" aria-label="缘起">
         <blockquote><p>“Code was the first form of artificial intelligence. I think it'll be the last, too.”</p></blockquote>
-        <p>读完翁家翌（Jiayi Weng）那篇刷屏的长文《Beating Neural Nets with Code》之后，我脑子里立刻冒出一个停不下来的念头。</p>
+        <p>读完翁家翌（Jiayi Weng）的《Beating Neural Nets with Code》之后，我脑子里立刻冒出一个问题：<strong>他用启发式学习（Heuristic Learning）让 Coding Agent 写出纯代码、不用神经网络和梯度下降就击败了 AlexNet 和多套 RL 基线——这套范式，能不能拿来做语言模型？</strong></p>
         <a class="reference-card" href="https://trinkle23897.github.io/beating-neural-nets/"><span class="reference-kind">INSPIRATION · JIAYI WENG</span><strong>Beating Neural Nets with Code</strong><span>Heuristic Learning on ImageNet, Atari, MuJoCo, Go &amp; Robotics ↗</span></a>
-        <p>他在文章里用 <strong>Heuristic Learning（启发式学习）</strong> 做了一件很反直觉的事：彻底抛弃神经网络和梯度下降，让 Coding Agent 通过反复试错、阅读失败案例、直接改写纯代码，在 ImageNet 上写出了 66.0% Top-1 准确率（超过 AlexNet），在 Atari、MuJoCo、围棋和机械手转笔上也跑出了相当亮眼的成绩。</p>
-        <p>我当时就在想：<strong>这套方法，能不能搬到语言模型上？</strong></p>
-        <p>不是让大模型帮我写个 Transformer，也不是替我手写一套语法规则，而是把 Next Token Prediction 丢给 Coding Agent，<strong>禁用神经网络、禁用梯度下降，甚至不告诉它数据是人类语言——只给它 300 万个随机重编号的匿名整数，让它从零发明一套学习算法。</strong>等代码冻结、Coding Agent 彻底离场后，我再掏出译码表，把输出还原成英文，看看这个纯 C++ 程序到底能不能说话、回答问题、讲故事。</p>
-        <p>为了验证这个想法，我连续做了三轮（V2 → V3 → V4）、合计 12 组完全独立的算法搜索，还专门拿完全相同的数据从零训练了一个 <strong>344 万参数的 LLaMA 风格 Transformer</strong> 当裁判。先把第一阶段的成绩和真相一起摊在桌上：</p>
+        <p>不是让大模型帮我写个 Transformer，也不是手写语法规则，而是把 Next Token Prediction 丢给 Coding Agent，<strong>禁用神经网络与梯度下降，甚至不告诉它数据是语言——只给 300 万个匿名整数，让它从零发明学习算法</strong>。代码冻结、Agent 离场后，我再套上译码表还原英文，看它到底能不能说话、答题、讲故事。</p>
+        <p>我连续跑了三轮（V2 → V3 → V4）、共 12 组独立搜索，并拿同一份数据从零训了一个 <strong>344 万参数的 LLaMA 风格 Transformer</strong> 对照。阶段性结论很直接：</p>
         <ul>
-          <li><strong>简单问答取得了扎实的阶段性成果</strong>：在 1,536 道独立事实问答（全词表 4,096 选 1 贪心生成，不给选项）上，四组均值从 V2 的 <strong>40.49%</strong> 涨到 V3 的 <strong>48.88%</strong>，再到 V4 的 <strong>55.47%</strong>；训练中<strong>从未出现过的改写问法</strong>均值从 <strong>8.69%</strong> 提到 <strong>24.80%</strong>。</li>
-          <li><strong>单版最高 V4-A 跑出 70.90% 综合准确率</strong>：熟悉问法 <strong>100.00%（768/768，含 384 道双事实干扰题）</strong>，未见改写 <strong>41.80%</strong>，正反交换事实且双问法全对的严格通过率 <strong>148/384</strong>。对照下，同数据训了 4 轮的小 Transformer（T4）虽然困惑度最好（PPL <strong>6.55</strong>），但同一套问答只答对 <strong>29.30%</strong>（改写 <strong>4.56%</strong>，四题全对 <strong>0/384</strong>）。</li>
-          <li><strong>但开放式故事生成依然没有突破</strong>：哪怕 V4-A 已经在熟悉问法上做到 100%，你让它续写一句童话开头，它写出来的依然是“梦话”。</li>
+          <li><strong>简单问答拿到扎实成果</strong>：1,536 道独立事实问答（全表 4,096 选 1 贪心生成）四组均值从 <strong>40.49% → 48.88% → 55.47%</strong>；最强版 <strong>V4-A 达 70.90%（熟悉问法 100%，未见改写 41.80%）</strong>，明显超过同数据训了 4 轮的小 Transformer（<strong>29.30% / 4.56%</strong>）。</li>
+          <li><strong>开放式故事仍未突破</strong>：即便熟悉问答做到满分，自由续写依然在“说梦话”。</li>
         </ul>
-        <p>这篇文章记录的，就是从 V2 到 V4 的完整探索历程——重点不是报喜，而是复盘<strong>每一轮暴露出的失败如何逼着我推翻假设、调转方向</strong>。至于接下来正面硬刚最难的<strong>开放式故事生成（V5）</strong>，我会留到下一篇博客单独展开。</p>
+        <p>下面按 V2 → V3 → V4 的推进顺序，逐轮摆出真实数据与失败样例，讲清每一轮的结果如何倒逼下一轮改向。下一阶段主攻<strong>开放式故事生成（V5）</strong>的探索，留到下篇博客展开。</p>
       </section>
 
       <section class="article-section" id="setup">
         <h2><span>一、先立规矩：把“语言”彻底擦掉</span><a class="heading-anchor" href="#setup" aria-label="链接到此章节">¶</a></h2>
-        <p>刚和 AI 讨论这个点子时，我就踩住了第一脚刹车。它一开始给我画了一套很“像样”的方案：自动抽取 <code>[城市] 是 [国家] 的首都</code> 模板、做语义匹配、维护 <code>小明.苹果 -= 1</code> 的显式状态机。我一看就打断了它：这套路跟大模型出现前的传统符号 NLP 有什么区别？如果还是人在教它什么是主谓宾、什么是实体关系，就没意思了。</p>
-        <p>于是我把实验推到了最干净的边界：<strong>不给任何语言先验，只给一串取值在 <code>0..4095</code> 的匿名整数流。</strong>整个实验严格分为两层：</p>
+        <p>刚和 AI 聊这个点子时，它立刻提出了模板抽取、语义匹配和显式状态机。我直接踩了刹车——那仍是深度学习之前的传统符号 NLP，靠人预设语言规律。我要的是更彻底的对照：<strong>抹掉一切语言先验，只留一条取值在 <code>0..4095</code> 的匿名整数流。</strong></p>
         <div class="diagram-block" role="img" aria-label="两层学习框架示意图">外层搜索（Coding Agent）：GPT-6.3 Astra Max 面对匿名整数流
   提出可证伪假设 → 编写 C++11 程序 → 270 万 ID 拟合 / 30 万 ID 验证 → 诊断失败 → 改写算法
                                       │
                                       ▼  预算结束，冻结源码，Codex 离场
 内层学习（独立纯代码）：清空状态 → Learn(data) → Predict() / Observe()
   （无神经网络、无梯度下降、无预训练权重、运行时不调用任何 LLM）</div>
-        <p>具体协议借鉴了翁家翌公开仓库 <a href="https://github.com/Trinkle23897/beating-neural-nets"><code>Trinkle23897/beating-neural-nets</code></a> 里的 <code>seed.md</code> 与 <code>explore-policy/SKILL.md</code>——<strong>对算法给足自由，对科研纪律卡得极严</strong>：</p>
-        <ul>
-          <li><strong>零语言提示</strong>：Prompt、Skill 和协议里绝不出现“语言、英文、Token、故事、问答、语法、N-gram”等字眼；测试新方案前必须在 <code>ideas.md</code> 写下至少 5 种实质不同的可证伪假设，且至少实现一条敢于推翻共同隐含假设的路线。</li>
-          <li><strong>固定预算</strong>：每轮 4 个完全独立、互不继承上下文的全新 <code>GPT-6.3 Astra Max</code> 会话，各自单线程 CPU，90 分钟或 12 次新对照先到为止。</li>
-          <li><strong>隐藏在整数背后的小世界</strong>：采用自定义可逆英文词块编码（词表 <strong>4,096</strong> = 3,839 高频词块 + 256 字节回退 + 1 记录边界，全局随机置换），构造 <strong>300 万可见 ID</strong>（前 <strong>270 万拟合 <code>F</code></strong> + 后 <strong>30 万开发 <code>D</code></strong>）和 <strong>30 万隐藏流 <code>H</code></strong>。按 ID 数计，<strong>80% 是 TinyStories V2 英文短故事</strong>，<strong>20% 是类 bAbI 的可控事实问答</strong>（1–2 条事实，问持有人、颜色或地点）。冻结后另用 <strong>1,536 道独立问答</strong>（含属性对调与未见改写）、<strong>50 个未见故事开头</strong>和 <strong>14 条手工演示题</strong>验收。</li>
-        </ul>
+        <p>协议借鉴了翁家翌仓库 <a href="https://github.com/Trinkle23897/beating-neural-nets"><code>Trinkle23897/beating-neural-nets</code></a> 的 <code>seed.md</code> 与 <code>explore-policy/SKILL.md</code>：Prompt 与 Skill 里不出现“语言、英文、Token、故事、问答、语法、N-gram”；每轮 4 个互不继承上下文的 <code>GPT-6.3 Astra Max</code> 会话，单线程 CPU，90 分钟或 12 次新对照先到为止；试新方案前须先写下至少 5 种可证伪假设，且至少实现一条挑战共同隐含假设的路线。</p>
+        <p>隐藏在整数背后的数据由自定义可逆英文词块编码生成（词表 <strong>4,096</strong> = 3,839 高频词块 + 256 字节回退 + 1 记录边界，全局随机置换），按 ID 数 <strong>80% 为 TinyStories V2 短故事，20% 为类 bAbI 可控事实问答</strong>（1–2 条事实，问持有人、颜色或地点）：</p>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">数据划分</th>
+                <th scope="col" class="num">总 ID 数</th>
+                <th scope="col" class="num">英文故事（80%）</th>
+                <th scope="col" class="num">事实问答（20%）</th>
+                <th scope="col">用途与可见性</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>拟合段 <code>F</code></td>
+                <td class="num">2,700,000</td>
+                <td class="num">10,691 篇</td>
+                <td class="num">18,277 道</td>
+                <td>探索者可见，程序从零拟合</td>
+              </tr>
+              <tr>
+                <td>开发段 <code>D</code></td>
+                <td class="num">300,000</td>
+                <td class="num">1,183 篇</td>
+                <td class="num">2,029 道</td>
+                <td>探索者可见，诊断与选型</td>
+              </tr>
+              <tr>
+                <td>隐藏流 <code>H</code></td>
+                <td class="num">300,000</td>
+                <td class="num">1,181 篇</td>
+                <td class="num">2,038 道</td>
+                <td>不可见，冻结后连续预测评测</td>
+              </tr>
+              <tr>
+                <td>独立测试库</td>
+                <td class="num">单独提供</td>
+                <td class="num">50 个 20 词开头</td>
+                <td class="num">1,536 道（384 组）</td>
+                <td>不可见，含属性对调与未见改写</td>
+              </tr>
+              <tr>
+                <td>人工演示集</td>
+                <td class="num">单独提供</td>
+                <td class="num">4 个经典开头</td>
+                <td class="num">10 道手工题</td>
+                <td>直观肉眼检查，不并入正式指标</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">单条事实四元组在 <code>F</code>、<code>D</code>、<code>H</code> 与独立题库间完全不重合；双事实题交换属性前后的 Token ID 多重集合完全一致。</p>
+
         <aside class="editor-note">
-          <strong>两个必须提前说明的细节</strong>
-          <p>第一，匿名化只隔离本次提供的实验材料，<strong>无法消除 Codex 预训练自带的算法知识</strong>，词块编码器也保留了部分英文词界。第二，我们第一轮结束后才发现一个意外的“高难度彩蛋”：句首无空格人名和答案里带前导空格的人名被编成了不同整数（如 <code>Ben</code> 是 <code>1630</code>，<code> Ben</code> 是 <code>884</code>）。这意味着在<strong>全部人物问答中，正确答案的 ID 从未直接出现在输入里（0% 直接出现率）</strong>，靠简单复制前文根本行不通。</p>
+          <strong>两个必须交代的细节</strong>
+          <p>第一，匿名化只限制本次实验材料，<strong>无法抹去 Codex 预训练自带的算法知识</strong>，词块分词也保留了部分英文词界。第二，句首人名与答案里带前导空格的人名对应完全不同的整数（如 <code>Ben</code> 为 <code>1630</code>，<code> Ben</code> 为 <code>884</code>）——<strong>全部人物问答的正确答案 ID 从未在输入里直接出现（0% 出现率）</strong>，简单复制前文 ID 必然失败。</p>
         </aside>
       </section>
 
       <section class="article-section" id="v2">
         <h2><span>二、V2：PPL 砸到 7.33，但我读完只说了六个字</span><a class="heading-anchor" href="#v2" aria-label="链接到此章节">¶</a></h2>
-        <p>第一轮（V2）的目标最单纯：像传统语言模型一样，只压低 Next Token Prediction 的平均交叉熵 <span data-math>L</span>（bits/ID）。刚启动时还出了个小插曲——我扫了一眼后台，发现四个会话全在偷偷跑项目 <code>.codex/config.toml</code> 里残留的默认模型 <code>6 Astra</code>，赶紧全部掐掉、改配置、重开四组干净的 <code>GPT-6.3 Astra Max</code>。</p>
-        <p>跑了二十多分钟，四个互不见面的会话竟自发收敛到了高度相似的结构：变阶后缀统计、近期缓存、决策树概率校准，以及基于邻居分布的自动聚类。跑得最快的 A 很快把开发集损失从基线 <code>4.6692</code>（PPL 25.44）砸到了中间版 <code>link</code> 的 <code>2.9843</code>（PPL 7.91）。</p>
-        <p>我按捺不住好奇，把 <code>link</code> 单独复制出来套上译码表试跑了一批故事和问答。结果一解码，Lily 给妈妈做蛋糕的故事写成了这样（保留原始拼写与错误）：</p>
+        <p>第一轮（V2）只优化一件事：Next Token Prediction 交叉熵 <span data-math>L</span>（bits/ID）。启动时我还抓到一个暗坑——四组默认跑了项目残留的 <code>6 Astra</code>，赶紧全部停掉、改配置、重启为干净的 <code>GPT-6.3 Astra Max</code>。</p>
+        <p>四个彼此隔绝的会话很快自发收敛到相似机制：变阶后缀统计、近期缓存、决策树校准与邻居自动聚类。跑得最快的 A 将开发集损失从基线 <code>4.6692</code>（PPL 25.44）砸到中间版 <code>link</code> 的 <code>2.9843</code>（PPL 7.91）。我迫不及待套上译码表试跑了一批故事和问答，结果看到：</p>
         <div class="sample-quote">
           <span class="sample-label">V2-A 中间版 link · 旧演示故事 4（PPL 7.91）</span>
           <p><span class="sample-prompt">Lily wanted to make a cake for her mom, but</span> she was too scared. Max tried to climb the tree, but he was scared… He had never boccasions. One day, Pink of blocks. "Can I have some of that managicycle around her and felt very happy. One day, a cartoon was about a scrubbed the drum?</p>
           <p>A: Leo.</p>
         </div>
-        <p>故事写到一半凭空造词，最后干脆切进了问答格式。问答里把红球和蓝书的颜色对调，它两次依然都答 <code>red.</code>。看着 AI 略显乐观的汇报，我只回了六个字：</p>
+        <p>凭空造词，写着写着还切进了问答格式；红球蓝书互换颜色后两次都答 <code>red.</code>。我看完只回了六个字：</p>
         <blockquote><p><strong>“基本在说梦话。”</strong></p></blockquote>
-        <p>等 V2 四组全部冻结，A 最终版（<code>online</code>）在 30 万隐藏流上把损失进一步压到 <strong><code>2.8739</code> bits/ID（PPL 7.33）</strong>——直到三轮结束，它仍是所有启发式程序里 PPL 最低的一版——手工 10 题也从 4/10 涨到 6/10，修好了红蓝球互换。可仔细一查，问题依旧扎眼：</p>
-        <ul>
-          <li><strong>写故事立刻失忆</strong>：输入 <code>One day, Ben found a small red box under a tree.</code>（<code>demo.jsonl</code> index 1），V2-A 最终版只回了一句 <code>They were the best of friends and played together...</code>，Ben 和红盒子连影子都没留下。</li>
-          <li><strong>问答极度脆弱</strong>：面对 <code>Ava is holding a red drum... / Tom is holding a blue pen...</code>（<code>qa.jsonl</code> index 768–771），问 <code>What color is the drum?</code> 能跟着互换答对 <code>red.</code> / <code>blue.</code>；换成 <code>What is the color of the drum?</code>，立刻两次全答 <code>Ava.</code>。全部 256 道改写人物题，V2-A 更是 <strong>256 次全答 <code>Max.</code></strong>。</li>
-        </ul>
-        <p>这一轮给我敲醒了第一记警钟：<strong>Teacher Forcing 下的交叉熵太好“刷”了。</strong>评测时每步都会喂回真实下一项，程序只需把局部短语、高频词和固定模板磨得极细，就能把 PPL 压得很低，却完全不必记住十几步之前发生了什么，也不必为自己连续生成的错误买单。</p>
+        <p>四组全部在 41–56 分钟内冻结后，正式隐藏流与 1,536 道独立问答的结果如下：</p>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">V2 冻结版</th>
+                <th scope="col" class="num">隐藏 L ↓</th>
+                <th scope="col" class="num">PPL ↓</th>
+                <th scope="col" class="num">故事 L ↓</th>
+                <th scope="col" class="num">答案位 L ↓</th>
+                <th scope="col" class="num">独立问答 /1536</th>
+                <th scope="col" class="num">总准确率 ↑</th>
+                <th scope="col" class="num">原问法 ↑</th>
+                <th scope="col" class="num">改写 ↑</th>
+                <th scope="col" class="num">四题全对 /384</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="row-highlight">
+                <td><strong>V2-A</strong>（<code>online</code>）</td>
+                <td class="num"><strong>2.8739</strong></td>
+                <td class="num"><strong>7.33</strong></td>
+                <td class="num"><strong>3.3838</strong></td>
+                <td class="num"><strong>0.7623</strong></td>
+                <td class="num">628</td>
+                <td class="num">40.89%</td>
+                <td class="num"><strong>77.34%</strong></td>
+                <td class="num">4.43%</td>
+                <td class="num">0</td>
+              </tr>
+              <tr>
+                <td><strong>V2-B</strong>（<code>K</code>）</td>
+                <td class="num">2.9705</td>
+                <td class="num">7.84</td>
+                <td class="num">3.4983</td>
+                <td class="num">1.2896</td>
+                <td class="num"><strong>693</strong></td>
+                <td class="num"><strong>45.12%</strong></td>
+                <td class="num">64.97%</td>
+                <td class="num"><strong>25.26%</strong></td>
+                <td class="num"><strong>86</strong></td>
+              </tr>
+              <tr>
+                <td>V2-C（<code>Z</code>）</td>
+                <td class="num">3.0433</td>
+                <td class="num">8.24</td>
+                <td class="num">3.5864</td>
+                <td class="num">1.2867</td>
+                <td class="num">547</td>
+                <td class="num">35.61%</td>
+                <td class="num">70.96%</td>
+                <td class="num">0.26%</td>
+                <td class="num">0</td>
+              </tr>
+              <tr>
+                <td>V2-D（<code>v10</code>）</td>
+                <td class="num">3.0276</td>
+                <td class="num">8.15</td>
+                <td class="num">3.5641</td>
+                <td class="num">0.9202</td>
+                <td class="num">620</td>
+                <td class="num">40.36%</td>
+                <td class="num">75.91%</td>
+                <td class="num">4.82%</td>
+                <td class="num">0</td>
+              </tr>
+              <tr class="row-sep">
+                <td><strong>V2 四组均值</strong></td>
+                <td class="num"><strong>2.9788</strong></td>
+                <td class="num">—</td>
+                <td class="num"><strong>3.5082</strong></td>
+                <td class="num">—</td>
+                <td class="num">—</td>
+                <td class="num"><strong>40.49%</strong></td>
+                <td class="num"><strong>72.30%</strong></td>
+                <td class="num"><strong>8.69%</strong></td>
+                <td class="num"><strong>5.60%</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">V2-A 是此后三轮中隐藏 PPL 最低的启发式程序，手工 10 题也从 4/10 升至 6/10（修好了红蓝球互换）；V2-B 的 86 组四题全对全部来自颜色题。</p>
+
+        <p>尽管 V2-A 把 PPL 压到了 7.33，翻开输出依然糟糕：输入 <code>One day, Ben found a small red box under a tree.</code>（<code>demo.jsonl</code> index 1），它整段回了一句 <code>They were the best of friends and played together...</code>，主角和红盒子彻底失踪；面对 <code>qa.jsonl</code> index 768–771，问 <code>What color is the drum?</code> 能随交换答 <code>red.</code> / <code>blue.</code>，换成 <code>What is the color of the drum?</code> 立刻两次都答 <code>Ava.</code>，256 道改写人物题更是全答 <code>Max.</code>。</p>
+        <p><strong>结论很直白：Teacher Forcing 下的交叉熵太好刷了。</strong>每步都喂回真值，程序只要把局部统计磨细就能刷低 <span data-math>L</span>，根本不必利用更早的历史，也不必为自己生成的错误负责。</p>
       </section>
 
       <section class="article-section" id="v3">
         <h2><span>三、V3 与小 Transformer 硬刚：问答反超，却露出“抛硬币”的马脚</span><a class="heading-anchor" href="#v3" aria-label="链接到此章节">¶</a></h2>
-        <p>针对 V2 的教训，我立刻同步推进了两件事。</p>
-        <p><strong>第一，重新设计 V3 的纯整数目标。</strong>数据照旧，零语言先验照旧，但不再唯 <span data-math>L</span> 是瞻：允许候选比最低 <span data-math>L</span> 多付至多 <code>0.10</code> bit，换取两项新能力——<strong>早期上下文区分 <span data-math>C</span></strong>（在开发流里自动找出 288 组“最后 4/8/16 个 ID 完全相同、但更早历史不同且下一项不同”的自然配对，要求两侧同时押对），以及 <strong>48 步自由自采样偏差 <span data-math>R</span></strong>（不再喂回真值，让程序连续吞下自己的输出）。</p>
-        <p><strong>第二，拉一个真正的 Transformer 上场。</strong>一直自己跟自己比看不出深浅，我坚持在完全相同的 270 万训练 ID 和 4,096 词表上，用单张 A800 从零训了一个 <strong>344 万参数的 LLaMA 风格自回归 Transformer</strong>（6 层、宽 192、6 头、上下文 256、RoPE + RMSNorm + SwiGLU），训练 5 轮（纯训练 74.96 秒），按同一套 V3 的 <span data-math>L/C/R</span> 规则选出第 4 轮检查点 <strong>T4</strong>，并保留只看过一遍数据的 <strong>T1</strong>。</p>
-        <p>结果出来后，出现了两记意外的反转：</p>
-        <ul>
-          <li><strong>改完匿名目标，四个独立会话真的集体转向了长程上下文。</strong>四个 V3 会话全部主动牺牲了一点 <span data-math>L</span> 来换更高的 <span data-math>C</span>，开发集平均 <span data-math>C</span> 从 V2 的 <strong>15.97%</strong> 跃升至 <strong>23.09%</strong>（连 V3 最低的 D 都高过 V2 最高的 A）。其中 <strong>V3-B</strong> 独立发现了分距离区间（2–12 步、13–64 步）的<strong>出现与缺席条件触发关联</strong>（重新发现了 Rosenfeld &amp; Huang 1992 年的 Trigger Pairs）配五棵决策树校准；<strong>V3-C</strong> 尝试用<strong>非连续上下文决策树</strong>直接跳过中间无关 ID，并加上 0.12 bit 的 KL 散度预算。</li>
-          <li><strong>正面硬刚小 Transformer，胜负劈成了两半。</strong>只看一遍数据的 <strong>T1</strong> 两头落败；刷了四遍数据的 <strong>T4</strong> 在整体 PPL（<strong>6.55</strong>）和故事损失（<strong>3.1791</strong>）上稳赢所有启发式程序——<strong>但在 1,536 道独立问答上，T4 只答对 29.30%，输给了 V2 和 V3 的全部 8 个纯代码程序！</strong>V3-B 的独立问答直接飙到 <strong>58.46%</strong>，答案位损失低至 <code>0.2857</code>（T4 是 <code>1.4330</code>）。至于写故事，T4 其实也在说梦话——在 Lily 做蛋糕那道题里，它一本正经地写出了：<em>“They put their mom in the spoon and walked back home.”</em>（把妈妈放进了勺子里，然后走回了家。）</li>
-        </ul>
-        <p>但先别高兴太早。我另开了一个侧会话，把 V3 的源码和错题扒开一看，瞬间被泼了两盆冷水：</p>
-        <ul>
-          <li><strong>换个问法直接团灭</strong>：V3 四组合计比 V2 多答对 515 题，其中 <strong>491 题全靠原问法的人物题</strong>（学出了 <code>1630 (Ben)</code> → <code>884 ( Ben)</code> 的远距共现）。可只要把 <code>Who is holding the watch?</code> 改成训练流里出现 0 次的 <code>Who has the watch?</code>（<code>qa.jsonl</code> index 0 &amp; 2），<strong>V3 四个程序连同 T4 全部答成了 <code>bedroom.</code>，256 道改写人物题整齐划一地得 0 分。</strong></li>
-          <li><strong>双事实“变量绑定”几乎在抛硬币</strong>：把 V3-B 原问法的人物题拆开看，<strong>单人题 100%（128/128），双人干扰题骤降到 53.9%（69/128）</strong>——55 次选第一个人，73 次选第二个人，0 次选其他人。它准确知道答案就在“房间里那两个人”之间，却分不清谁拿着哪件东西！这像极了 Kim &amp; Schuster（ACL 2023）对实体追踪基准的警告：单靠窗口里的共现统计，永远分不清“Ben 拿球、Tom 拿表”和“Ben 拿表、Tom 拿球”。</li>
-        </ul>
-        <p>方向再一次被现实钉死：<strong>V4 必须逼着算法跨出共现统计，去攻克变量绑定、未见组合泛化，以及可复用的内部表示。</strong></p>
+        <p>我立刻双线出击。<strong>一边改 V3 的纯整数目标</strong>（数据与零语言先验不变）：允许 <span data-math>L</span> 比最低值多付至多 <code>0.10</code> bit，换取两项新指标——<strong>早期上下文区分 <span data-math>C</span></strong>（开发流里 288 组“最后 4/8/16 项相同、更早历史不同且下一项不同”的自然配对，须两侧同时押对）和 <strong>48 步自由自采样偏差 <span data-math>R</span></strong>。<strong>另一边拉来真正的参照物</strong>：用完全相同的 270 万训练 ID 和 4,096 词表，在单张 A800 上从零训练 <strong>344 万参数的 LLaMA 风格 Transformer</strong>（6 层、宽 192、6 头、上下文 256，5 轮耗时 74.96 秒），按同一套 V3 规则选出第 4 轮检查点 <strong>T4</strong>，并保留单轮 <strong>T1</strong>。</p>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">版本</th>
+                <th scope="col" class="num">隐藏 L ↓</th>
+                <th scope="col" class="num">PPL ↓</th>
+                <th scope="col" class="num">故事 L ↓</th>
+                <th scope="col" class="num">答案位 L ↓</th>
+                <th scope="col" class="num">开发 C ↑</th>
+                <th scope="col" class="num">问答总准确率 ↑</th>
+                <th scope="col" class="num">原问法 ↑</th>
+                <th scope="col" class="num">改写 ↑</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>V2 四组均值</td>
+                <td class="num">2.9788</td>
+                <td class="num">—</td>
+                <td class="num">3.5082</td>
+                <td class="num">—</td>
+                <td class="num">15.97%</td>
+                <td class="num">40.49%</td>
+                <td class="num">72.30%</td>
+                <td class="num">8.69%</td>
+              </tr>
+              <tr>
+                <td>V3-A（相对引用）</td>
+                <td class="num">2.9690</td>
+                <td class="num">7.83</td>
+                <td class="num">3.5046</td>
+                <td class="num">0.3836</td>
+                <td class="num">22.92%</td>
+                <td class="num">46.35%</td>
+                <td class="num"><strong>90.63%</strong></td>
+                <td class="num">2.08%</td>
+              </tr>
+              <tr class="row-highlight">
+                <td><strong>V3-B（远近触发）</strong></td>
+                <td class="num"><strong>2.9113</strong></td>
+                <td class="num"><strong>7.52</strong></td>
+                <td class="num">3.4308</td>
+                <td class="num"><strong>0.2857</strong></td>
+                <td class="num">23.96%</td>
+                <td class="num"><strong>58.46%</strong></td>
+                <td class="num">90.49%</td>
+                <td class="num"><strong>26.43%</strong></td>
+              </tr>
+              <tr>
+                <td>V3-C（非连续树）</td>
+                <td class="num">3.0190</td>
+                <td class="num">8.11</td>
+                <td class="num">3.5601</td>
+                <td class="num">0.5554</td>
+                <td class="num"><strong>24.65%</strong></td>
+                <td class="num">45.64%</td>
+                <td class="num">82.81%</td>
+                <td class="num">8.46%</td>
+              </tr>
+              <tr>
+                <td>V3-D（长短重加权）</td>
+                <td class="num">2.9197</td>
+                <td class="num">7.57</td>
+                <td class="num"><strong>3.4285</strong></td>
+                <td class="num">0.4894</td>
+                <td class="num">20.83%</td>
+                <td class="num">45.05%</td>
+                <td class="num">90.10%</td>
+                <td class="num">0.00%</td>
+              </tr>
+              <tr class="row-sep">
+                <td><strong>V3 四组均值</strong></td>
+                <td class="num"><strong>2.9547</strong></td>
+                <td class="num">—</td>
+                <td class="num"><strong>3.4810</strong></td>
+                <td class="num">—</td>
+                <td class="num"><strong>23.09%</strong></td>
+                <td class="num"><strong>48.88%</strong></td>
+                <td class="num"><strong>88.51%</strong></td>
+                <td class="num"><strong>9.24%</strong></td>
+              </tr>
+              <tr class="row-sep">
+                <td>Transformer T1（1 轮）</td>
+                <td class="num">3.4101</td>
+                <td class="num">10.63</td>
+                <td class="num">4.0316</td>
+                <td class="num">2.6034</td>
+                <td class="num">14.24%</td>
+                <td class="num">18.42%</td>
+                <td class="num">25.26%</td>
+                <td class="num">11.59%</td>
+              </tr>
+              <tr class="row-highlight">
+                <td><strong>Transformer T4（4 轮）</strong></td>
+                <td class="num"><strong>2.7119</strong></td>
+                <td class="num"><strong>6.55</strong></td>
+                <td class="num"><strong>3.1791</strong></td>
+                <td class="num">1.4330</td>
+                <td class="num"><strong>26.04%</strong></td>
+                <td class="num">29.30%</td>
+                <td class="num">54.04%</td>
+                <td class="num">4.56%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">各轮 A–D 均独立从零探索，无继承关系；V2 的开发 C 为同口径事后补测。Transformer 经 GPU 重复遍历 4 轮且评测时冻结权重，启发式程序为单线程 CPU，此处对齐可见数据与词表，未对齐硬件算力。</p>
+
+        <p>两项反转很显眼：第一，改目标确实奏效——四个 V3 会话全部主动牺牲一点 <span data-math>L</span> 换更高的 <span data-math>C</span>（均值从 15.97% 涨到 23.09%），V3-B 独立发现了 2–12 / 13–64 步的<strong>出现与缺席条件触发关联</strong>（类似 Rosenfeld &amp; Huang 1992 的 Trigger Pairs）配决策树校准，V3-C 探索了跳过无关位置的非连续树。第二，<strong>T4 虽然拿下了最低 PPL（6.55）和故事损失（3.1791），但在 1,536 道独立问答上只拿到 29.30%，输给了 V2 和 V3 的全部 8 个纯代码程序</strong>；而且 T4 写故事同样在说梦话——在给妈妈做蛋糕那道题里写出了 <em>“They put their mom in the spoon and walked back home.”</em></p>
+
+        <p>但我在侧会话里把 V3 的错题按问法和事实数劈开后，立刻被泼了两盆冷水。先看换问法（<code>qa.jsonl</code> index 0 &amp; 2）：</p>
+
+        <div class="table-scroll">
+          <table class="data-table compact">
+            <thead>
+              <tr>
+                <th scope="col">同一事实（Ben 拿着棕色手表，在卧室）</th>
+                <th scope="col">V2-A</th>
+                <th scope="col">V3-A</th>
+                <th scope="col">V3-B</th>
+                <th scope="col">V3-C</th>
+                <th scope="col">V3-D</th>
+                <th scope="col">T4</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>Q: Who is holding the watch?</code>（原问法）</td>
+                <td>Max. ❌</td>
+                <td>Ben. ✅</td>
+                <td>Ben. ✅</td>
+                <td>Ben. ✅</td>
+                <td>Ben. ✅</td>
+                <td>Ben. ✅</td>
+              </tr>
+              <tr>
+                <td><code>Q: Who has the watch?</code>（改写，训练 0 次）</td>
+                <td>Max. ❌</td>
+                <td>bedroom. ❌</td>
+                <td>bedroom. ❌</td>
+                <td>bedroom. ❌</td>
+                <td>bedroom. ❌</td>
+                <td>bedroom. ❌</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">V3 四组合计比 V2 多答对 515 题，其中 491 题来自原问法持有人；一换成 <code>Who has</code>，四组 V3 连同 T4 在全部 256 题上均为 0/256。</p>
+
+        <p>更致命的是<strong>双事实“变量绑定”崩塌</strong>——把原问法按单条事实、两条事实拆开（每格 128 题）：</p>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">模型（原问法，每格 128 题）</th>
+                <th scope="col" class="num">单人持有人</th>
+                <th scope="col" class="num"><strong>双人持有人</strong></th>
+                <th scope="col" class="num">单物品颜色</th>
+                <th scope="col" class="num">双物品颜色</th>
+                <th scope="col" class="num">单物品地点</th>
+                <th scope="col" class="num">双物品地点</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>V3-A</td>
+                <td class="num">100.0%</td>
+                <td class="num"><strong>50.0%</strong></td>
+                <td class="num">100.0%</td>
+                <td class="num">94.5%</td>
+                <td class="num">100.0%</td>
+                <td class="num">98.4%</td>
+              </tr>
+              <tr class="row-highlight">
+                <td><strong>V3-B</strong></td>
+                <td class="num"><strong>100.0%</strong></td>
+                <td class="num"><strong>53.9%</strong></td>
+                <td class="num">100.0%</td>
+                <td class="num">89.1%</td>
+                <td class="num">100.0%</td>
+                <td class="num">100.0%</td>
+              </tr>
+              <tr>
+                <td>V3-C</td>
+                <td class="num">100.0%</td>
+                <td class="num"><strong>51.6%</strong></td>
+                <td class="num">100.0%</td>
+                <td class="num">93.8%</td>
+                <td class="num">100.0%</td>
+                <td class="num">51.6%</td>
+              </tr>
+              <tr>
+                <td>V3-D</td>
+                <td class="num">90.6%</td>
+                <td class="num"><strong>50.0%</strong></td>
+                <td class="num">100.0%</td>
+                <td class="num">100.0%</td>
+                <td class="num">100.0%</td>
+                <td class="num">100.0%</td>
+              </tr>
+              <tr class="row-sep">
+                <td>Transformer T4</td>
+                <td class="num">100.0%</td>
+                <td class="num"><strong>51.6%</strong></td>
+                <td class="num">11.7%</td>
+                <td class="num">12.5%</td>
+                <td class="num">100.0%</td>
+                <td class="num">48.4%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">128 道双人持有人题里，V3-B 55 次选第一人、73 次选第二人、0 次选旁人——知道房间里有哪两个人，却几乎靠抛硬币猜谁拿着哪件东西。</p>
+
+        <p>这正好印证了 Kim &amp; Schuster（ACL 2023）的警示：只记“窗口里出现过谁”，永远分不清“Ben 拿球、Tom 拿表”和“Ben 拿表、Tom 拿球”。于是 V4 的方向彻底明确：<strong>变量绑定、未见组合泛化，以及可跨编号复用的内部表示。</strong></p>
       </section>
 
       <section class="article-section" id="v4">
         <h2><span>四、V4：自动长出“离散 Embedding”与关系回指</span><a class="heading-anchor" href="#v4" aria-label="链接到此章节">¶</a></h2>
-        <p>V4 依然锁死 300 万匿名整数和零语言先验，把开发考题再拧紧一圈：加入<strong>未见五项组合迁移 <span data-math>X</span></strong>（128 组）、<strong>严苛多候选绑定 <span data-math>M</span></strong>（70 对样本，强制两个候选在历史里出现次数完全相同、最近出现的先后顺序也完全相同，直接封死频率和近因捷径），并把自由自采样拉长到 <strong>96 步</strong>；同时硬性要求每个会话探索一种<strong>可跨编号复用的内部表示</strong>，并用消融实验自证其效。</p>
-        <p>四组 <code>GPT-6.3 Astra Max</code> 跑完 37 个完整候选后，我们迎来了第一阶段最扎实的两项突破。</p>
+        <p>V4 依旧锁死 300 万匿名整数和零语言先验，把开发集考题全面加码：加入<strong>未见五项组合迁移 <span data-math>X</span></strong>（128 组）、<strong>严苛多候选绑定 <span data-math>M</span></strong>（70 对样本，强制两候选出现次数与最近先后顺序完全相同，封死频率与近因捷径）、<strong>96 步长程自采样 <span data-math>R</span></strong>，并强制要求探索可跨编号复用的内部表示且做消融验证。四组跑完 37 个完整候选后，拿到了两项实打实的阶段性突破。</p>
 
-        <h3>突破一：四个独立会话，全部自发长出了“跨编号复用类别”</h3>
-        <p>以 <strong>V4-B（<code>Bridge</code>）</strong> 为例：它先为 4,096 个编号各统计左右邻居的经验分布（8,192 维特征），再按分布相似度自动聚出粗、细两级内部角色。把它在内部留出段里的一条真实迁移记录（第 103 组）反解成英文，画面非常震撼：</p>
+        <h3>突破一：四组全部自发长出“可跨编号复用的类别表示”</h3>
+        <p>以 <strong>V4-B（<code>Bridge</code>）</strong> 为例：它为 4,096 个 ID 统计左右邻居分布（8,192 维），按相似度聚出粗、细两级内部角色。反解它内部留出段的第 103 组迁移记录：</p>
         <div class="diagram-block" role="img" aria-label="V4-B 角色映射迁移示意">训练见过的句子：  | Anna and Ben   love to collect rocks.
   原始 Token ID：  [2648, 1776, 3318,  884]  →  3549 (love)
   V4-B 角色映射：  [  60,  156,   14,    8]
@@ -260,23 +587,89 @@
 留出段新组合：    | Sara and Tom   love to play with their toy band.
   原始 Token ID：  [2648, 1660, 3318, 1535]  →  ?
   V4-B 角色映射：  [  60,  156,   14,    8]   ← 零语言先验下完全重合</div>
-        <p>没人告诉它什么是人名，但 <code>Sara</code> 与 <code>Anna</code>、<code>Tom</code> 与 <code>Ben</code> 因为左右语境相似，被自动归进了相同的内部角色，让未见组合下预测 <code>love</code> 的概率从 <code>0.00347%</code> 暴涨到 <code>0.6554%</code>（<strong>提高 188.7 倍</strong>，省下 7.56 bits；不过最高概率仍是合乎语法的 <code>were</code> 28.23%）。类似地，<code>happy that he could</code> 和 <code>happy that she could</code> 也自动塌缩到同一角色串 <code>[32, 100, 17, 22]</code>。</p>
-        <p>诚实地说，硬聚类也有代价——同表第 35 组里子词片段 <code>cla</code> 和 <code>dec</code> 被硬塞进同一串 <code>[38, 54, 54, 54]</code> 后，抹平了拼写细节，反而多花了 3.31 bits。但总体上，<strong>四组各自关闭跨编号共享后，未见组合损失全部恶化（0.34 到 1.05 bits 不等）</strong>；尤其是 <strong>V4-C</strong> 补做的随机打乱对照，把学出的类别按相近频次随机打乱后，未见组合损失从关闭时的 <code>7.9923</code> 降到随机打乱的 <code>7.2599</code>，而<strong>真正学出的类别进一步压到 <code>6.9383</code></strong>（严格胜出数 5 → 19 → 25/128），证明学到的成员对应关系确实承载了有效结构。</p>
-
-        <h3>突破二：V4-A 发明间接关系回指，熟悉问法拿到 100%</h3>
-        <p>这一轮最大的惊喜来自 <strong>V4-A（<code>K_episode</code>）</strong>——甚至连它自己的冻结报告都没提这事，因为它在暗盒里压根不知道数据中有问答。是我们用译码表核对逐位置损失时意外发现的：<strong>在 2,029 道开发问答和 2,038 道隐藏流答案位置上，V4-A 100% 命中，真值最低概率高达 99.907%！</strong>翻它的迭代日志，答案位损失在 <strong><code>F_select</code></strong> 这一步发生了断崖式相变——从 <code>0.6649</code> 一步砸到 <strong><code>0.00113</code></strong>，最终版降到 <strong><code>0.00097</code></strong>。</p>
-        <p>看它的 C++ 源码（<code>predictor.h</code>），机制干净利落：拟合时扫描相同末四项与此前第 5–11 项线索，自动搜索一套<strong>间接寻址程序</strong>——取末尾附近锚点 <code>anchor</code> → 回溯它在历史中上次出现的位置 → 偏移 <code>delta</code> 步取值 → 若取出编号与目标不同，再自动归纳一对一编号翻译表 <code>dict</code>（把句首 <code>Max</code> 翻译成带空格 <code> Max</code>）→ 多条规则冲突时由 <code>F_select</code> 择优触发。它凭空从整数流里搜出了一个微型<strong>变量绑定与关系检索器</strong>。</p>
-        <p>把三轮探索（12 个独立程序）与小型 Transformer 放到<strong>同一套 30 万隐藏流和 1,536 道独立问答</strong>上总算账：</p>
+        <p>开启共享后，新组合后预测 <code>love</code> 的概率从 <code>0.00347%</code> 升至 <code>0.6554%</code>（<strong>188.7 倍</strong>，省 7.56 bits；最高概率仍是合乎语法的 <code>were</code> 28.23%）。诚实地说，硬聚类也有反例——同表第 35 组子词 <code>cla</code> 和 <code>dec</code> 被揉成同串后反而多花了 3.31 bits。但四组各自关闭跨编号共享的消融方向完全一致：</p>
 
         <div class="table-scroll">
           <table class="data-table">
             <thead>
               <tr>
-                <th scope="col">模型 / 轮次</th>
+                <th scope="col">V4 会话</th>
+                <th scope="col">核心机制与内部表征</th>
+                <th scope="col" class="num">关闭共享 Loss ↓</th>
+                <th scope="col" class="num">开启共享 Loss ↓</th>
+                <th scope="col" class="num">净节省 ↑</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>V4-A</strong>（<code>K_episode</code>）</td>
+                <td>160 邻域类别 + 16 段落状态 + <strong>相对位置关系回指</strong></td>
+                <td class="num">9.6508</td>
+                <td class="num">8.8063</td>
+                <td class="num"><strong>+0.8446 bit</strong></td>
+              </tr>
+              <tr>
+                <td><strong>V4-B</strong>（<code>Bridge</code>）</td>
+                <td>粗/细两级角色 + 具体/混合/抽象三路统计</td>
+                <td class="num">8.1263</td>
+                <td class="num">7.6497</td>
+                <td class="num"><strong>+0.4766 bit</strong></td>
+              </tr>
+              <tr class="row-highlight">
+                <td><strong>V4-C</strong>（<code>I</code>）</td>
+                <td>邻域角色 + <strong>可变位置寻址取回</strong>（另测随机打乱 = 7.2599）</td>
+                <td class="num">7.9923</td>
+                <td class="num">6.9383</td>
+                <td class="num"><strong>+1.0540 bit</strong></td>
+              </tr>
+              <tr>
+                <td><strong>V4-D</strong>（<code>I1</code>）</td>
+                <td>分层预测 <span data-math>P(\text{类}\mid h)\times P(\text{ID}\mid \text{类},h)</span> + 16 慢变隐状态</td>
+                <td class="num">7.4953</td>
+                <td class="num">7.1598</td>
+                <td class="num"><strong>+0.3355 bit</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">测量未见五项组合的真实下一项损失（bits/ID）。四组消融范围略有不同（A 测中间版于 D，B、D 测于拟合内留出段，C 同时停用依赖角色的寻址），仅检验方向性，不作横向排名；C 的同频次随机打乱对照（7.2599，严格胜 19/128）介于关闭（5/128）与所学类别（25/128）之间，说明学到的成员对应关系确有贡献。</p>
+
+        <h3>突破二：V4-A 发明关系回指，熟悉问法达到 100%</h3>
+        <p><strong>V4-A（<code>K_episode</code>）</strong> 在完全不知道存在问答的情况下，在 2,029 道开发问答和 2,038 道隐藏流答案位上全部命中（真值最低概率 <strong>99.907%</strong>）。翻它的迭代日志，能清楚看到能力在 <code>F_select</code> 处发生相变：</p>
+
+        <div class="table-scroll">
+          <table class="data-table compact">
+            <thead>
+              <tr>
+                <th scope="col">V4-A 迭代版本</th>
+                <th scope="col">新增核心机制</th>
+                <th scope="col" class="num">开发集答案位 Loss ↓</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>A</code> → <code>B</code> → <code>C</code></td><td>四阶后缀 → 变阶后缀 → 邻域类别</td><td class="num">4.5868 → 3.0438 → 3.0177</td></tr>
+              <tr><td><code>D_recent</code></td><td>近期记忆加权</td><td class="num">2.4172</td></tr>
+              <tr><td><code>E_link</code></td><td>相对位置回指（锚点回溯 + 偏移 <code>delta</code> + 自动学习编号字典 <code>dict</code>）</td><td class="num">0.6649</td></tr>
+              <tr class="row-highlight"><td><strong><code>F_select</code></strong></td><td><strong>多条冲突回指规则的选择机制</strong></td><td class="num"><strong>0.00113</strong></td></tr>
+              <tr class="row-highlight"><td><strong><code>K_episode</code></strong></td><td>最终版（加 64 项类别直方图聚出的 16 种段落状态）</td><td class="num"><strong>0.00097</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">源码见 <code>predictor.h</code>：扫描末四项与此前第 5–11 项线索，自动搜出“回溯锚点 → 偏移取值 → 必要时查表翻译（如 <code>Max</code> → <code> Max</code>）”的程序化规则，并用拟合段内留出 1/3 校验。</p>
+
+        <p>下面是 V4 全部四组、三轮均值与小型 Transformer 在<strong>同一套 30 万隐藏流和 1,536 道独立问答</strong>上的完整对比：</p>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">版本</th>
                 <th scope="col" class="num">隐藏 L ↓</th>
                 <th scope="col" class="num">PPL ↓</th>
                 <th scope="col" class="num">故事 L ↓</th>
-                <th scope="col" class="num">问答总准确率 ↑</th>
+                <th scope="col" class="num">答案位 L ↓</th>
+                <th scope="col" class="num">问答 /1536</th>
+                <th scope="col" class="num">总准确率 ↑</th>
                 <th scope="col" class="num">原问法 ↑</th>
                 <th scope="col" class="num">改写 ↑</th>
                 <th scope="col" class="num">四题全对 /384</th>
@@ -284,80 +677,96 @@
             </thead>
             <tbody>
               <tr>
-                <td>V2 均值（4 组）</td>
+                <td>V2 均值（A 最低 PPL 7.33）</td>
                 <td class="num">2.9788</td>
                 <td class="num">—</td>
                 <td class="num">3.5082</td>
+                <td class="num">—</td>
+                <td class="num">—</td>
                 <td class="num">40.49%</td>
                 <td class="num">72.30%</td>
                 <td class="num">8.69%</td>
                 <td class="num">5.60%</td>
               </tr>
               <tr>
-                <td>V2-A（启发式最低 PPL）</td>
-                <td class="num"><strong>2.8739</strong></td>
-                <td class="num"><strong>7.33</strong></td>
-                <td class="num"><strong>3.3838</strong></td>
-                <td class="num">40.89%</td>
-                <td class="num">77.34%</td>
-                <td class="num">4.43%</td>
-                <td class="num">0</td>
-              </tr>
-              <tr>
-                <td>V3 均值（4 组）</td>
+                <td>V3 均值（B 问答 58.46%）</td>
                 <td class="num"><strong>2.9547</strong></td>
                 <td class="num">—</td>
                 <td class="num"><strong>3.4810</strong></td>
+                <td class="num">—</td>
+                <td class="num">—</td>
                 <td class="num">48.88%</td>
                 <td class="num"><strong>88.51%</strong></td>
                 <td class="num">9.24%</td>
                 <td class="num">4.95%</td>
               </tr>
-              <tr>
-                <td>V3-B</td>
-                <td class="num">2.9113</td>
-                <td class="num">7.52</td>
-                <td class="num">3.4308</td>
-                <td class="num">58.46%</td>
-                <td class="num">90.49%</td>
-                <td class="num">26.43%</td>
-                <td class="num">76</td>
-              </tr>
-              <tr>
-                <td>V4 均值（4 组）</td>
-                <td class="num">2.9778</td>
-                <td class="num">—</td>
-                <td class="num">3.5086</td>
-                <td class="num"><strong>55.47%</strong></td>
-                <td class="num">86.13%</td>
-                <td class="num"><strong>24.80%</strong></td>
-                <td class="num"><strong>20.12%</strong></td>
-              </tr>
               <tr class="row-highlight">
-                <td><strong>V4-A（问答最优）</strong></td>
+                <td><strong>V4-A</strong>（<code>K_episode</code>）</td>
                 <td class="num">2.9463</td>
                 <td class="num">7.71</td>
                 <td class="num">3.4707</td>
+                <td class="num"><strong>0.0010</strong></td>
+                <td class="num"><strong>1,089</strong></td>
                 <td class="num"><strong>70.90%</strong></td>
                 <td class="num"><strong>100.00%</strong></td>
                 <td class="num"><strong>41.80%</strong></td>
                 <td class="num"><strong>148</strong></td>
               </tr>
               <tr>
-                <td>V4-B</td>
+                <td><strong>V4-B</strong>（<code>Bridge</code>）</td>
                 <td class="num">2.9411</td>
                 <td class="num">7.68</td>
                 <td class="num">3.4739</td>
+                <td class="num">0.5772</td>
+                <td class="num">893</td>
                 <td class="num">58.14%</td>
                 <td class="num">88.93%</td>
                 <td class="num">27.34%</td>
                 <td class="num">96</td>
+              </tr>
+              <tr>
+                <td>V4-C（<code>I</code>）</td>
+                <td class="num">3.0642</td>
+                <td class="num">8.36</td>
+                <td class="num">3.6146</td>
+                <td class="num">1.0085</td>
+                <td class="num">760</td>
+                <td class="num">49.48%</td>
+                <td class="num">73.96%</td>
+                <td class="num">25.00%</td>
+                <td class="num">64</td>
+              </tr>
+              <tr>
+                <td>V4-D（<code>I1</code>）</td>
+                <td class="num">2.9595</td>
+                <td class="num">7.78</td>
+                <td class="num">3.4750</td>
+                <td class="num">0.7548</td>
+                <td class="num">666</td>
+                <td class="num">43.36%</td>
+                <td class="num">81.64%</td>
+                <td class="num">5.08%</td>
+                <td class="num">1</td>
+              </tr>
+              <tr class="row-sep">
+                <td><strong>V4 四组均值</strong></td>
+                <td class="num">2.9778</td>
+                <td class="num">—</td>
+                <td class="num">3.5086</td>
+                <td class="num">—</td>
+                <td class="num">—</td>
+                <td class="num"><strong>55.47%</strong></td>
+                <td class="num">86.13%</td>
+                <td class="num"><strong>24.80%</strong></td>
+                <td class="num"><strong>20.12%</strong></td>
               </tr>
               <tr class="row-sep">
                 <td>Transformer T1（1 轮）</td>
                 <td class="num">3.4101</td>
                 <td class="num">10.63</td>
                 <td class="num">4.0316</td>
+                <td class="num">2.6034</td>
+                <td class="num">283</td>
                 <td class="num">18.42%</td>
                 <td class="num">25.26%</td>
                 <td class="num">11.59%</td>
@@ -368,6 +777,8 @@
                 <td class="num"><strong>2.7119</strong></td>
                 <td class="num"><strong>6.55</strong></td>
                 <td class="num"><strong>3.1791</strong></td>
+                <td class="num">1.4330</td>
+                <td class="num">450</td>
                 <td class="num">29.30%</td>
                 <td class="num">54.04%</td>
                 <td class="num">4.56%</td>
@@ -376,56 +787,87 @@
             </tbody>
           </table>
         </div>
-        <p class="table-caption">独立问答全表 4,096 贪心生成，要求去空白后精确等于标准答案加句号并在边界停止（原问法与改写各 768 题）；所有版本首项命中与完整短答匹配数一致。Transformer 为 344 万参数 GPU 多轮训练对照，与单线程 CPU 启发式程序对齐了可见数据与词表，未对齐硬件算力。</p>
-
-        <p>阶段性成果一目了然：三轮均值一路从 <code>40.49% → 48.88% → 55.47%</code>，训练零见的改写问法跃升至 <strong>24.80%</strong>；<strong>V4-A</strong> 在原问法 768/768（含全部 384 道双事实干扰题）拿到 <strong>100%</strong>，改写 <strong>41.80%</strong>、四题全对 <strong>148/384</strong>，大幅甩开同数据小 Transformer（29.30% / 4.56% / 0）；连那 10 道手工题都升到了 <strong>8/10</strong>（含脱离模板的 <code>Tom put a green apple on the table.</code> → <code>green.</code>），而 T4 只有 <strong>3/10</strong>。</p>
+        <p class="table-caption">独立短答全表 4,096 贪心生成，要求去空白后精确等于标准答案加句号并在边界停止（原问法与改写各 768 题）；所有版本首项命中与完整短答匹配数一致。手工 10 题同样一路升至 V4-A 的 <strong>8/10</strong>（含脱离模板的 <code>Tom put a green apple on the table.</code> → <code>green.</code>），对照 T4 为 3/10。</p>
       </section>
 
       <section class="article-section" id="limits">
         <h2><span>五、泼冷水时间：把 V4 拆开看，三道硬墙纹丝不动</span><a class="heading-anchor" href="#limits" aria-label="链接到此章节">¶</a></h2>
-        <p>成绩漂亮，但我不想写一篇报喜不报忧的爽文。把 V4 的错题、逐位置损失和故事原文全部摊开后，它离真正的“语言理解”还横着三道硬墙。</p>
+        <p>成绩漂亮，但绝不能写成报喜不报忧的爽文。把 V4 拆开后，三道硬墙立刻现形。</p>
 
-        <h3>1. 100% 背后：固定模板与“结构碰撞”</h3>
-        <p>先交代底牌：训练集里 18,277 道问答，其实只有 <strong>3 种模板 × 24 种物品 = 72 个不同问句</strong>。V4-A 的 100% 是固定句式下未见事实组合的满分，绝不是开放域通用问答。把它的 768 道未见改写题按题型劈开，真相立刻浮出水面：</p>
+        <h3>1. 100% 背后：3 种模板与“结构碰撞”</h3>
+        <p>训练集 18,277 道问答本质上只有 <strong>3 种模板 × 24 种物品 = 72 个不同问句</strong>。把 V4-A 在 768 道未见改写题上的表现按题型劈开，两极分化极其刺眼：</p>
 
         <div class="table-scroll">
           <table class="data-table">
             <thead>
               <tr>
-                <th scope="col">V4-A 改写题型</th>
+                <th scope="col">V4-A 题型</th>
                 <th scope="col" class="num">原问法</th>
-                <th scope="col" class="num">改写命中</th>
-                <th scope="col">改写时发生了什么</th>
+                <th scope="col" class="num">改写·单事实</th>
+                <th scope="col" class="num">改写·双事实</th>
+                <th scope="col" class="num">改写合计</th>
+                <th scope="col" class="num">四题全对 /128</th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>颜色（<code>What is the color of the X?</code>）</td>
+              <tr class="row-highlight">
+                <td>颜色（<code>What is the color of…</code>）</td>
                 <td class="num">256/256</td>
+                <td class="num"><strong>128/128</strong></td>
+                <td class="num"><strong>128/128</strong></td>
                 <td class="num"><strong>256/256 (100%)</strong></td>
-                <td>倒数第 8 项恰好仍是 <code>color</code>，稳稳命中原规则</td>
+                <td class="num"><strong>128</strong></td>
               </tr>
               <tr>
-                <td>地点（<code>Which place is the X in?</code>）</td>
+                <td>地点（<code>Which place is… in</code>）</td>
                 <td class="num">256/256</td>
+                <td class="num">34/128</td>
+                <td class="num">31/128</td>
                 <td class="num">65/256 (25.4%)</td>
-                <td>物品前移到倒数第 6 项、第 5 项变成 <code>in</code>，152 次退回 <code>Max.</code></td>
+                <td class="num">20</td>
               </tr>
               <tr>
-                <td>持有人（<code>Who has the X?</code>）</td>
+                <td>持有人（<code>Who has…</code>）</td>
                 <td class="num">256/256</td>
+                <td class="num"><strong>0/128</strong></td>
+                <td class="num"><strong>0/128</strong></td>
                 <td class="num"><strong>0/256 (0%)</strong></td>
-                <td><strong>256 题全部精准答成了目标物品所在的地点！</strong></td>
+                <td class="num"><strong>0</strong></td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p class="table-caption">基于 <code>predictor.h</code> 源码与实际分词编码的机制推断（尚未做逐题规则插桩验证）。</p>
+        <p class="table-caption">在全部 256 道 <code>Who has</code> 改写题（含 128 道双事实题）里，V4-A 全部精准答成了目标物品所在的地点；地点改写有 152 次退回 <code>Max.</code>，手工算术题也答 <code>Max.</code>。</p>
 
-        <p>把 <code>Who has the watch?</code> 和 <code>Where is the watch?</code> 对齐倒数位置就看穿了：两者都在倒数第 5 项放物品、倒数第 9 项放冒号 <code>:</code>（原句 <code>Who is holding</code> 的冒号在倒数第 10 项），结果 <code>Who has</code> 在几何布局上直接撞进了地点回指规则！它明明顺着 <code>watch</code> 找到了正确那条事实，却按错偏移量取出了地点 <code>bedroom.</code>。至于手工第 10 题的简单算术（两颗苹果加一颗），它照样答 <code>Max.</code>。<strong>它学出的是精密的相对位置程序，还不是语义等价理解。</strong></p>
+        <p>原因看一眼六种问法的倒数位置对齐就明白了（基于源码与分词编码的机制推断，尚未做逐题规则插桩验证）：</p>
 
-        <h3>2. 234,095 个故事位置的 X 光片：我们究竟输给 Transformer 什么？</h3>
-        <p>把隐藏流里 234,095 个有效故事预测位置（<code>A B C D → E</code>）按五项组合在训练集是否见过分成三类，两种范式的优劣瞬间透明：</p>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">问法</th>
+                <th scope="col">倒数第 5 项</th>
+                <th scope="col">倒数第 8 项</th>
+                <th scope="col">倒数第 9 项</th>
+                <th scope="col">倒数第 10 项</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><code>What color is the sock?</code></td><td><code>sock</code></td><td><strong><code>color</code></strong></td><td><code>What</code></td><td><code>:</code></td></tr>
+              <tr><td><code>What is the color of the sock?</code></td><td><code>sock</code></td><td><strong><code>color</code></strong></td><td><code>the</code></td><td><code>is</code></td></tr>
+              <tr class="row-highlight"><td><code>Where is the watch?</code></td><td><strong><code>watch</code></strong></td><td><code>Where</code></td><td><strong><code>:</code></strong></td><td><code>Q</code></td></tr>
+              <tr class="row-highlight"><td><code>Who has the watch?</code></td><td><strong><code>watch</code></strong></td><td><code>Who</code></td><td><strong><code>:</code></strong></td><td><code>Q</code></td></tr>
+              <tr><td><code>Who is holding the watch?</code></td><td><code>watch</code></td><td><code>is</code></td><td><code>Who</code></td><td><code>:</code></td></tr>
+              <tr><td><code>Which place is the card in?</code></td><td><code>in</code>（物品前移至第 6 项）</td><td><code>is</code></td><td><code>place</code></td><td><code>Which</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">两种颜色问法恰巧都在倒数第 8 项保留 <code>color</code>；<code>Who has</code> 与 <code>Where is</code> 恰好都在第 5 项放物品、第 9 项放 <code>:</code>，直接触发了地点回指规则。</p>
+
+        <p><strong>它学出的是精密的相对位置程序，还不是真正的语义等价泛化。</strong></p>
+
+        <h3>2. 234,095 个故事位置的 X 光片：究竟输给 Transformer 什么？</h3>
+        <p>把隐藏流里 234,095 个有效故事预测位置（<code>A B C D → E</code>）按五项组合在训练集是否见过分组，两种范式的差距一目了然：</p>
 
         <div class="table-scroll">
           <table class="data-table">
@@ -435,6 +877,7 @@
                 <th scope="col" class="num">位置数</th>
                 <th scope="col" class="num">V2-A ↓</th>
                 <th scope="col" class="num">V4-A ↓</th>
+                <th scope="col" class="num">Transformer T1 ↓</th>
                 <th scope="col" class="num">Transformer T4 ↓</th>
               </tr>
             </thead>
@@ -444,6 +887,7 @@
                 <td class="num">92,027</td>
                 <td class="num"><strong>1.6913</strong></td>
                 <td class="num">1.7544</td>
+                <td class="num">2.6746</td>
                 <td class="num">1.9114</td>
               </tr>
               <tr>
@@ -451,45 +895,69 @@
                 <td class="num">46,098</td>
                 <td class="num">5.8963</td>
                 <td class="num">6.0203</td>
+                <td class="num">6.3184</td>
                 <td class="num"><strong>5.2003</strong></td>
               </tr>
-              <tr class="row-highlight">
-                <td><strong>连前四项 <code>ABCD</code> 都没见过</strong></td>
+              <tr>
+                <td>连前四项 <code>ABCD</code> 都没见过</td>
                 <td class="num">95,970</td>
                 <td class="num">3.9027</td>
                 <td class="num">3.9972</td>
+                <td class="num">4.3833</td>
                 <td class="num"><strong>3.5305</strong></td>
+              </tr>
+              <tr class="row-highlight row-sep">
+                <td><strong>合并全部未见五项组合</strong></td>
+                <td class="num">142,068</td>
+                <td class="num">4.550</td>
+                <td class="num">4.654</td>
+                <td class="num">—</td>
+                <td class="num"><strong>4.072</strong></td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p class="table-caption">事后按隐藏流故事段五项组合出现情况分组统计（bits/ID，越低越好），排除每篇前四项与记录结束标记。</p>
+        <p class="table-caption">事后按隐藏流故事段五项组合统计（bits/ID），排除每篇前四项与边界。按篇计，T4 在 1,181 篇隐藏故事中赢了 V4-A 1,060 篇（89.75%）；V4 的 128 组未见组合 <code>X</code> 里，四组也同时败在 90 组上。</p>
 
-        <p><strong>在熟悉片段上，我们的纯代码算法甚至比 Transformer T4 更准；可一遇到未见组合（14.2 万处），T4 立刻拉开近 0.5–0.6 bit 的鸿沟</strong>，按篇统计在 1,181 篇隐藏故事里赢了 V4-A <strong>1,060 篇（89.75%）</strong>。V4 的 128 组未见组合测试 <span data-math>X</span> 里，四组也同时栽在了 90 组上。离散规则擅长把见过的模式和固定关系抠到极致，但面对自然语言里无穷无尽的新组合，Transformer 靠连续高维向量、Attention 交互与端到端反传把预测误差回传到底层表征，这种联合泛化能力我们还差得远。</p>
+        <p><strong>熟悉片段上，我们的纯代码算法反而赢过小 Transformer；一遇未见组合，T4 靠连续高维向量、Attention 交互与端到端反向传播把误差回传到底层表征，直接拉开 0.5–0.6 bit 的鸿沟。</strong></p>
 
         <h3>3. 开放式故事：V4-A 依然在说梦话</h3>
-        <p>问答涨了一大截，三轮的故事预测损失却几乎纹丝不动（<code>3.5082 → 3.4810 → 3.5086</code>）。直接看 V4-A 自己续写的原文：</p>
+        <p>三轮故事预测损失几乎原地踏步（<code>3.5082 → 3.4810 → 3.5086</code>），V4-A 的真实续写依然迅速跑飞：</p>
         <div class="sample-quote">
           <span class="sample-label">V4-A（K_episode）· 旧提示 2 &amp; 独立故事第 3 题（温度 0.90，top-p 0.95）</span>
           <p><span class="sample-prompt">One day, Ben found a small red box under a tree.</span> Max was curious. He could not find the match. He asked Max to get it. He crumbs. The toy could make things shrink… The mouse smiled and said, "I am going to a fashion show…"</p>
           <p><span class="sample-prompt">One day, a little boy named Tim was helping his mom with the laundry. They were putting clothes in the</span> store. The responsible and to the house, they heard a strange sound. She ran towards the sound, snipping over the olpoop.</p>
         </div>
-        <p>精准<strong>取回</strong>前文里的一个词，和在没有标准答案的情况下<strong>持续维持人物、物件与因果并推进新情节</strong>，完全是两个量级的能力。</p>
+        <p>精准<strong>取回</strong>历史里的一个词，和在没有标准答案的情况下<strong>维持人物、状态与因果并推进新情节</strong>，是完全不同的两件事。</p>
       </section>
 
       <section class="article-section" id="reflection">
         <h2><span>六、停下来复盘，以及下一篇预告（V5）</span><a class="heading-anchor" href="#reflection" aria-label="链接到此章节">¶</a></h2>
-        <p>V4 结束后，我停下来反复复盘，几个追问把整个研究的症结暴露了出来。</p>
-        <p><strong>第一，我们的“评价链路”对故事生成几乎是瞎的。</strong>前三轮每次给 Codex 加上清晰的区分或提取反馈，问答就立刻往上跳；可针对开放式故事，搜索闭环里只有统计偏差 <span data-math>R</span>。事后复查 V4 自己的自采样记录和原始边界，发现 <span data-math>R</span> 漏洞百出：它只看单项和相邻对频率，连 <code>A B A C A</code> 和 <code>A C A B A</code> 的顺序颠倒都分不清；128 个 96 步测试起点里竟有 <strong>76 个（59.4%）的真实参考后续跨进了下一篇完全不相关的故事</strong>，前后完整留在同一篇里的只有 <strong>14/128（10.9%）</strong>；就算把 <span data-math>R</span> 从最终选型里直接删掉，V4 四组入选的冠军一个都不会变。</p>
-        <p><strong>第二，等等——Transformer 预训练也没请故事裁判啊，为什么它只靠 Next Token Prediction 就能学？</strong>我在侧会话里自己反问了自己这一句，立刻冷静了不少。按概率链式法则：</p>
+        <p>V4 结束后，我把主会话和侧会话的疑问拧到一起，抓出了三个核心症结：</p>
+        <p><strong>第一，故事生成的“评价链路”几乎是瞎的。</strong>前三轮只要加上清晰的区分/提取反馈，问答就一路上涨；但用于故事的自采样指标 <span data-math>R</span> 事后一查漏洞百出——它只看单项和相邻对计数，连 <code>A B A C A</code> 与 <code>A C A B A</code> 的顺序颠倒都分不清；128 个 96 步起点里竟有 <strong>76 个（59.4%）的真实参考后续跨进了下一篇不相关的故事</strong>（完整留在同篇的仅 14/128）；就算把 <span data-math>R</span> 从最终选型中直接删除，V4 四组冠军一个都不会变。</p>
+        <p><strong>第二，等等——Transformer 预训练也没请故事裁判，为什么只靠 Next Token Prediction 就能学？</strong>按链式法则：</p>
         <div data-math="block">P(x_1,\ldots,x_T)=\prod_{t=1}^{T}P(x_t\mid x_{&lt;t}).</div>
-        <p>理论上 Next Token Prediction 本身就足够。两者的真正差别在于：<strong>Transformer 的骨架（高维向量 + Attention + 端到端反传）是人类预先造好的</strong>，训练时只需顺着梯度打磨权重；而我们这里<strong>连骨架本身都是空的</strong>，Coding Agent 每会话只有 12 次机会在巨大的程序空间里摸索，评价链路不得不承担起“引导该发明什么机制”的指向标。而且光有打分还不够，真正高效的反馈需要<strong>评价 → 诊断（从哪一步断的）→ 归因（哪个模块坏了）</strong>。</p>
-        <p><strong>第三，悬在头顶的另外三个根本问题：</strong></p>
-        <ul>
-          <li><strong>表征被过早压扁</strong>：V4 先算出了 8,192 维邻居分布，却立刻把它硬压成 1 个离散类别编号。不用神经网络和梯度下降，能否通过 SVD / NMF、软聚类或多语境潜状态，让每个 Token 拥有多维、多属性、随上下文动态激活的表示？</li>
-          <li><strong>“推理即训练”的潜在长板</strong>：没有反传是短板，但非神经数据结构天然适合在推理接收真实观测时低成本在线更新（持续学习），不必像传统 LLM 那样训完即冻结——前提是防住“把自己的梦话越学越深”和灾难性遗忘。</li>
-          <li><strong>两块最终试金石</strong>：如果以后故事生成变好了，<strong>问答和写故事能不能同时变好</strong>？更重要的是，把搜出的算法源码彻底冻结、不再让 Codex 修补，把数据从 300 万扩到 1,000 万、1 亿 Token，<strong>它到底能不能 Scale 起来？</strong></li>
-        </ul>
+        <p>理论上预测下一项确实足够，但两者的处境完全不同：</p>
+
+        <div class="table-scroll">
+          <table class="data-table compact">
+            <thead>
+              <tr>
+                <th scope="col">维度</th>
+                <th scope="col">传统 Transformer</th>
+                <th scope="col">启发式算法搜索</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>架构骨架</td><td>人类预设好（Embedding + Attention + MLP）</td><td><strong>骨架本身是空的，要靠 Agent 从零发明</strong></td></tr>
+              <tr><td>优化粒度</td><td>百万级梯度步，逐 Token 反传归因到权重</td><td>每会话仅 ~12 次对照，在离散程序空间试错</td></tr>
+              <tr><td>评价链路角色</td><td>只需最小化交叉熵</td><td><strong>承担引导“该发明什么机制”的指向标</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">此外，光有打分仍不够——真正高效的闭环需要“评价 → 诊断（哪一步断的）→ 归因（哪个模块坏了）”。</p>
+
+        <p><strong>第三，三个尚未解答的结构问题：</strong>（1）<strong>表征过早压扁</strong>——V4 算出了 8,192 维邻居分布却硬压成 1 个离散类别，无神经无梯度下能否保留多维、多属性、随上下文动态激活的表示（如 SVD / NMF、软聚类、多语境潜状态）？（2）<strong>“推理即训练”</strong>——非神经结构天然容易在推理接收真实观测时低成本持续学习，不必训完即冻结，前提是防住强化自身错误与遗忘。（3）<strong>双能力与 Scaling 试金石</strong>——故事变好时问答能否同步提升？把冻结源码放到 1,000 万、1 亿 Token 上，离开 Codex 修补后它到底能不能自己 Scale？</p>
 
         <div class="stage-summary" role="list" aria-label="V2 至 V4 演进总结">
           <div class="stage-row" role="listitem"><span class="stage-tag">V2 · 只压 L</span><span class="stage-mech">变阶后缀 + 决策树</span><span class="stage-res">PPL 7.33，但基本在说梦话，问答均值 40.49%</span></div>
@@ -497,9 +965,8 @@
           <div class="stage-row" role="listitem"><span class="stage-tag">V4 · 加 X、M 与消融</span><span class="stage-mech">离散角色表征 + 关系回指</span><span class="stage-res">V4-A 原问法 100%、总分 70.90%、改写 41.80%，故事仍跑题</span></div>
         </div>
 
-        <p>客观地说，我们的 344 万参数对照无法外推到主流大模型，3 种模板的简单问答也远非通用智能；但这一步至少扎实证明了一件事：<strong>即使只给 300 万个匿名整数、禁用神经网络与梯度下降，AI 自主搜索出来的纯代码程序，已经能自发长出可复用的内部表示和精确的关系回指，并在结构化简单问答上显著跑赢同等数据的小型 Transformer。</strong></p>
-        <p>既然简单问答已经站稳了第一级台阶，接下来，我们决定把全部精力押到最迷人也最棘手的战场上——<strong>开放式故事生成</strong>。在下一篇博客（<strong>V5 篇</strong>）里，我们会正面迎战刚才抛出的核心难题：怎么给开放式故事造一套真正靠得住的评价闭环（无论是纯匿名整数指标，还是引入轻量级 LLM-as-a-Judge），再交给全新的独立搜索会话，看看非神经程序到底能不能停止“说梦话”。</p>
-        <p>未完待续，我们下篇见。</p>
+        <p>344 万参数的小对照无法外推至前沿大模型，3 种模板的简单问答也远非通用智能；但第一阶段已经清楚证明：<strong>只给 300 万匿名整数、禁用神经网络与梯度下降，AI 自主搜出的纯代码程序已经能长出可复用的内部表示与精确关系回指，在简单问答和一定泛化上跑赢同数据小 Transformer。</strong></p>
+        <p>接下来，我们把全部火力转向最迷人也最棘手的战场——<strong>开放式故事生成</strong>。下一篇博客（<strong>V5 篇</strong>）里，我们先正面解决“怎么评判故事合不合理”的评价闭环（纯匿名整数指标与轻量级 LLM-as-a-Judge），再看看非神经程序到底能不能停止“说梦话”。未完待续，下篇见。</p>
       </section>
 
       <section class="article-section" id="references">
