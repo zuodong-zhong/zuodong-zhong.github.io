@@ -12,10 +12,11 @@ My personal academic website, featuring my research, publications, and academic 
 
 博客列表参考 [柴文浩的博客](https://wenhaochai.com/blogs.html)：标题与一句介绍，下面一行文字筛选「全部 / 量子计算 / Diffusion + RL」，然后每篇一行：日期 · 系列 · 阅读时间、标题、一句话摘要和「阅读」「知乎原文」链接，行间一条细线。不放封面、标签按钮、搜索框和侧栏；封面只在主页的 Blogs 区块和文章页中使用。文章页里的 `?collection=` 与 `?tag=` 链接仍会筛选列表。列表本身不需要安装依赖或构建，可直接部署到 GitHub Pages。
 
-目前有六篇可在本站完整阅读的学习笔记，分为量子计算与扩散模型两个系列。量子计算系列根据作者提供的手写笔记与整理稿编辑，日期为本站整理发布日期；扩散模型系列的日期为知乎原文显示的最后编辑日期，不是首次发布日期。
+目前有七篇可在本站完整阅读的文章，分为启发式语言模型、量子计算与扩散模型三个系列。量子计算系列根据作者提供的手写笔记与整理稿编辑，日期为本站整理发布日期；扩散模型系列的日期为知乎原文显示的最后编辑日期，不是首次发布日期。
 
 | 文章 | 正文源文件 | 生成页面 | 系列 |
 | --- | --- | --- | --- |
+| 只给 300 万个匿名整数，AI 能自己“搜”出一个语言模型吗？（上） | `content/heuristic-language-model-part1.html` | `blog/heuristic-language-model-part1/index.html` | 启发式语言模型 · 上篇 |
 | 量子计算入门 | `content/quantum-computing-basics.html` | `blog/quantum-computing-basics/index.html` | 量子计算 · 学习 01 |
 | 量子神经网络 | `content/quantum-neural-networks.html` | `blog/quantum-neural-networks/index.html` | 量子计算 · 学习 02 |
 | Grover 搜索 | `content/grover-search.html` | `blog/grover-search/index.html` | 量子计算 · 学习 03 |

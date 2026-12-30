@@ -21,7 +21,7 @@
   }
 
   // Tags keep the spelling the old topic buttons used.
-  const labels = { qnn: 'QNN', grover: 'Grover', ddpm: 'DDPM', ddim: 'DDIM' };
+  const labels = { llm: 'LLM', 'heuristic-learning': 'Heuristic Learning', qnn: 'QNN', grover: 'Grover', ddpm: 'DDPM', ddim: 'DDIM' };
   const tagLabel = (tag) => labels[tag] || tag.replace(/-/g, ' ');
 
   function render({ collection, tag }) {

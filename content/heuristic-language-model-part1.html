@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en" class="article-document">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title lang="zh-CN">只给 300 万个匿名整数，AI 能自己“搜”出一个语言模型吗？（上） | 钟祚栋</title>
+  <meta name="description" content="启发式语言模型（上）：受《Beating Neural Nets with Code》启发，我用纯代码算法搜索做了三轮非神经语言模型实验，从“基本在说梦话”做到简单问答原问法 100% 准确率，并与同数据小型 Transformer 正面对照。">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="cloudflare-web-analytics-token" content="fadc7d9e94934e929d942f3db425607f">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="只给 300 万个匿名整数，AI 能自己“搜”出一个语言模型吗？（上）">
+  <meta property="og:description" content="受《Beating Neural Nets with Code》启发，三轮非神经启发式语言模型实验复盘（V2–V4）。">
+  <meta property="og:image" content="https://zuodong-zhong.github.io/blog/heuristic-language-model-part1/cover.jpg">
+  <link rel="canonical" href="https://zuodong-zhong.github.io/blog/heuristic-language-model-part1/">
+  <link rel="icon" type="image/jpeg" href="../../assets/images/头像.jpg?v=9dfdd1931b47">
+  <link rel="stylesheet" href="../../assets/vendor/katex/katex.min.css?v=0.16.22">
+  <link rel="stylesheet" href="../../site-theme.css?v=0325a12068d1">
+  <link rel="stylesheet" href="../article.css?v=c9a6266c0c90">
+  <link rel="stylesheet" href="../../site-header.css?v=2b32d54ed997">
+  <style>
+    .table-scroll {
+      max-width: 100%;
+      margin: 24px 0 12px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: thin;
+      scrollbar-color: var(--article-rule) transparent;
+    }
+    .data-table {
+      width: 100%;
+      min-width: 520px;
+      border-collapse: collapse;
+      color: var(--article-text);
+      font-family: var(--site-font);
+      font-size: 14px;
+      line-height: 1.55;
+      font-variant-numeric: tabular-nums;
+      text-align: left;
+    }
+    .data-table th, .data-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--article-rule-2);
+      vertical-align: top;
+    }
+    .data-table thead th {
+      border-bottom-color: var(--article-rule);
+      color: var(--article-ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .data-table th:first-child, .data-table td:first-child { padding-left: 0; }
+    .data-table th:last-child, .data-table td:last-child { padding-right: 0; }
+    .data-table .num { text-align: right; white-space: nowrap; }
+    .data-table tr.row-highlight td { background: var(--article-tint); }
+    .data-table tr.row-sep td { border-top: 1px solid var(--article-rule); }
+    .table-caption {
+      margin: 0 0 24px;
+      color: var(--article-muted);
+      font-family: var(--site-font);
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+    .diagram-block {
+      margin: 24px 0;
+      padding: 16px 20px;
+      border: 1px solid var(--article-rule-2);
+      border-radius: 8px;
+      background: var(--article-paper-2);
+      color: var(--article-ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.7;
+      overflow-x: auto;
+      white-space: pre;
+      overscroll-behavior-x: contain;
+    }
+    .stage-summary {
+      display: grid;
+      gap: 10px;
+      margin: 24px 0;
+      padding: 16px 20px;
+      border: 1px solid var(--article-rule-2);
+      border-radius: 8px;
+      background: var(--article-paper-2);
+      font-family: var(--site-font);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .stage-row {
+      display: grid;
+      grid-template-columns: 150px 160px minmax(0, 1fr);
+      gap: 6px 14px;
+      align-items: baseline;
+    }
+    .stage-row + .stage-row {
+      padding-top: 10px;
+      border-top: 1px solid var(--article-rule-2);
+    }
+    .stage-tag { color: var(--article-ink); font-weight: 600; }
+    .stage-mech { color: var(--article-accent); font-weight: 550; }
+    .stage-res { color: var(--article-text); }
+    @media (max-width: 640px) {
+      .stage-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    }
+    .sample-quote {
+      margin: 24px 0;
+      padding: 14px 18px 16px;
+      border-left: 3px solid var(--article-rule);
+      border-radius: 0 8px 8px 0;
+      background: var(--article-paper-2);
+      color: var(--article-text);
+      font-size: 15.5px;
+      line-height: 1.7;
+    }
+    .sample-quote .sample-label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--article-muted);
+      font-family: var(--site-font);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: .03em;
+    }
+    .sample-quote p { margin: 0; }
+    .sample-quote p + p { margin-top: 8px; }
+    .sample-quote .sample-prompt { color: var(--article-ink); font-weight: 600; }
+    @media (max-width: 600px) {
+      .data-table { font-size: 13px; }
+      .data-table th, .data-table td { padding: 8px 7px; }
+      .diagram-block { padding: 14px; font-size: 12px; }
+      .sample-quote { padding: 12px 14px 14px; font-size: 14.5px; }
+    }
+  </style>
+  <script src="../../site.js?v=e2db0b5bdfad" defer></script>
+  <script src="../article.js?v=f3eacf3187c5" defer></script>
+  <script src="../../analytics.js?v=1" defer></script>
+</head>
+<body class="blog-page article-page" id="top">
+  <a class="skip-link" href="#intro" lang="zh-CN">跳转到正文</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="site-name" href="../../" data-zh="钟祚栋">Zuodong Zhong</a>
+      <nav class="site-nav article-chapters" data-site-nav data-contents aria-label="文章目录">
+        <a href="#intro">缘起</a>
+        <a href="#setup">先立规矩</a>
+        <a href="#v2">V2：说梦话</a>
+        <a href="#v3">V3 与 Transformer</a>
+        <a href="#v4">V4：阶段成果</a>
+        <a href="#limits">三道硬墙</a>
+        <a href="#reflection">复盘与下篇</a>
+        <a href="#references">参考阅读</a>
+      </nav>
+      <div class="site-tools">
+        <a class="site-blog is-active" href="../"><span data-zh="博客">Blog</span></a>
+        <button class="site-language" type="button" data-language-toggle aria-label="切换到中文" hidden><span data-language="en">EN</span><span data-language="zh" lang="zh-CN">中</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="article-shell" lang="zh-CN">
+    <article class="article">
+      <header class="article-head">
+        <div class="article-backdrop" aria-hidden="true"><img src="cover.jpg" width="1344" height="756" fetchpriority="high" alt=""></div>
+        <p class="article-crumb"><a href="../">博客</a><span aria-hidden="true">›</span><a href="../?collection=heuristic-lm">启发式语言模型</a><span aria-hidden="true">›</span><span>上篇</span></p>
+        <p class="article-eyebrow"><span><time datetime="2026-12-31">2026 年 12 月 31 日</time> 发布</span><span>11 分钟阅读</span></p>
+        <h1>只给 300 万个匿名整数，AI 能自己“搜”出一个语言模型吗？（上）</h1>
+        <p class="article-standfirst">用启发式学习做三轮非神经语言模型实验：从“基本在说梦话”到简单问答原问法 100% 准确率</p>
+        <a class="article-author" href="../../"><img src="../../assets/images/头像.jpg?v=9dfdd1931b47" width="36" height="36" alt=""><span>钟祚栋</span><span class="article-author-role">研究记录</span></a>
+      </header>
+      <div class="article-content">
+
+      <section class="article-section" id="intro" aria-label="缘起">
+        <blockquote><p>“Code was the first form of artificial intelligence. I think it'll be the last, too.”</p></blockquote>
+        <p>读完翁家翌（Jiayi Weng）那篇刷屏的长文《Beating Neural Nets with Code》之后，我脑子里立刻冒出一个停不下来的念头。</p>
+        <a class="reference-card" href="https://trinkle23897.github.io/beating-neural-nets/"><span class="reference-kind">INSPIRATION · JIAYI WENG</span><strong>Beating Neural Nets with Code</strong><span>Heuristic Learning on ImageNet, Atari, MuJoCo, Go &amp; Robotics ↗</span></a>
+        <p>他在文章里用 <strong>Heuristic Learning（启发式学习）</strong> 做了一件很反直觉的事：彻底抛弃神经网络和梯度下降，让 Coding Agent 通过反复试错、阅读失败案例、直接改写纯代码，在 ImageNet 上写出了 66.0% Top-1 准确率（超过 AlexNet），在 Atari、MuJoCo、围棋和机械手转笔上也跑出了相当亮眼的成绩。</p>
+        <p>我当时就在想：<strong>这套方法，能不能搬到语言模型上？</strong></p>
+        <p>不是让大模型帮我写个 Transformer，也不是替我手写一套语法规则，而是把 Next Token Prediction 丢给 Coding Agent，<strong>禁用神经网络、禁用梯度下降，甚至不告诉它数据是人类语言——只给它 300 万个随机重编号的匿名整数，让它从零发明一套学习算法。</strong>等代码冻结、Coding Agent 彻底离场后，我再掏出译码表，把输出还原成英文，看看这个纯 C++ 程序到底能不能说话、回答问题、讲故事。</p>
+        <p>为了验证这个想法，我连续做了三轮（V2 → V3 → V4）、合计 12 组完全独立的算法搜索，还专门拿完全相同的数据从零训练了一个 <strong>344 万参数的 LLaMA 风格 Transformer</strong> 当裁判。先把第一阶段的成绩和真相一起摊在桌上：</p>
+        <ul>
+          <li><strong>简单问答取得了扎实的阶段性成果</strong>：在 1,536 道独立事实问答（全词表 4,096 选 1 贪心生成，不给选项）上，四组均值从 V2 的 <strong>40.49%</strong> 涨到 V3 的 <strong>48.88%</strong>，再到 V4 的 <strong>55.47%</strong>；训练中<strong>从未出现过的改写问法</strong>均值从 <strong>8.69%</strong> 提到 <strong>24.80%</strong>。</li>
+          <li><strong>单版最高 V4-A 跑出 70.90% 综合准确率</strong>：熟悉问法 <strong>100.00%（768/768，含 384 道双事实干扰题）</strong>，未见改写 <strong>41.80%</strong>，正反交换事实且双问法全对的严格通过率 <strong>148/384</strong>。对照下，同数据训了 4 轮的小 Transformer（T4）虽然困惑度最好（PPL <strong>6.55</strong>），但同一套问答只答对 <strong>29.30%</strong>（改写 <strong>4.56%</strong>，四题全对 <strong>0/384</strong>）。</li>
+          <li><strong>但开放式故事生成依然没有突破</strong>：哪怕 V4-A 已经在熟悉问法上做到 100%，你让它续写一句童话开头，它写出来的依然是“梦话”。</li>
+        </ul>
+        <p>这篇文章记录的，就是从 V2 到 V4 的完整探索历程——重点不是报喜，而是复盘<strong>每一轮暴露出的失败如何逼着我推翻假设、调转方向</strong>。至于接下来正面硬刚最难的<strong>开放式故事生成（V5）</strong>，我会留到下一篇博客单独展开。</p>
+      </section>
+
+      <section class="article-section" id="setup">
+        <h2><span>一、先立规矩：把“语言”彻底擦掉</span><a class="heading-anchor" href="#setup" aria-label="链接到此章节">¶</a></h2>
+        <p>刚和 AI 讨论这个点子时，我就踩住了第一脚刹车。它一开始给我画了一套很“像样”的方案：自动抽取 <code>[城市] 是 [国家] 的首都</code> 模板、做语义匹配、维护 <code>小明.苹果 -= 1</code> 的显式状态机。我一看就打断了它：这套路跟大模型出现前的传统符号 NLP 有什么区别？如果还是人在教它什么是主谓宾、什么是实体关系，就没意思了。</p>
+        <p>于是我把实验推到了最干净的边界：<strong>不给任何语言先验，只给一串取值在 <code>0..4095</code> 的匿名整数流。</strong>整个实验严格分为两层：</p>
+        <div class="diagram-block" role="img" aria-label="两层学习框架示意图">外层搜索（Coding Agent）：GPT-6.3 Astra Max 面对匿名整数流
+  提出可证伪假设 → 编写 C++11 程序 → 270 万 ID 拟合 / 30 万 ID 验证 → 诊断失败 → 改写算法
+                                      │
+                                      ▼  预算结束，冻结源码，Codex 离场
+内层学习（独立纯代码）：清空状态 → Learn(data) → Predict() / Observe()
+  （无神经网络、无梯度下降、无预训练权重、运行时不调用任何 LLM）</div>
+        <p>具体协议借鉴了翁家翌公开仓库 <a href="https://github.com/Trinkle23897/beating-neural-nets"><code>Trinkle23897/beating-neural-nets</code></a> 里的 <code>seed.md</code> 与 <code>explore-policy/SKILL.md</code>——<strong>对算法给足自由，对科研纪律卡得极严</strong>：</p>
+        <ul>
+          <li><strong>零语言提示</strong>：Prompt、Skill 和协议里绝不出现“语言、英文、Token、故事、问答、语法、N-gram”等字眼；测试新方案前必须在 <code>ideas.md</code> 写下至少 5 种实质不同的可证伪假设，且至少实现一条敢于推翻共同隐含假设的路线。</li>
+          <li><strong>固定预算</strong>：每轮 4 个完全独立、互不继承上下文的全新 <code>GPT-6.3 Astra Max</code> 会话，各自单线程 CPU，90 分钟或 12 次新对照先到为止。</li>
+          <li><strong>隐藏在整数背后的小世界</strong>：采用自定义可逆英文词块编码（词表 <strong>4,096</strong> = 3,839 高频词块 + 256 字节回退 + 1 记录边界，全局随机置换），构造 <strong>300 万可见 ID</strong>（前 <strong>270 万拟合 <code>F</code></strong> + 后 <strong>30 万开发 <code>D</code></strong>）和 <strong>30 万隐藏流 <code>H</code></strong>。按 ID 数计，<strong>80% 是 TinyStories V2 英文短故事</strong>，<strong>20% 是类 bAbI 的可控事实问答</strong>（1–2 条事实，问持有人、颜色或地点）。冻结后另用 <strong>1,536 道独立问答</strong>（含属性对调与未见改写）、<strong>50 个未见故事开头</strong>和 <strong>14 条手工演示题</strong>验收。</li>
+        </ul>
+        <aside class="editor-note">
+          <strong>两个必须提前说明的细节</strong>
+          <p>第一，匿名化只隔离本次提供的实验材料，<strong>无法消除 Codex 预训练自带的算法知识</strong>，词块编码器也保留了部分英文词界。第二，我们第一轮结束后才发现一个意外的“高难度彩蛋”：句首无空格人名和答案里带前导空格的人名被编成了不同整数（如 <code>Ben</code> 是 <code>1630</code>，<code> Ben</code> 是 <code>884</code>）。这意味着在<strong>全部人物问答中，正确答案的 ID 从未直接出现在输入里（0% 直接出现率）</strong>，靠简单复制前文根本行不通。</p>
+        </aside>
+      </section>
+
+      <section class="article-section" id="v2">
+        <h2><span>二、V2：PPL 砸到 7.33，但我读完只说了六个字</span><a class="heading-anchor" href="#v2" aria-label="链接到此章节">¶</a></h2>
+        <p>第一轮（V2）的目标最单纯：像传统语言模型一样，只压低 Next Token Prediction 的平均交叉熵 <span data-math>L</span>（bits/ID）。刚启动时还出了个小插曲——我扫了一眼后台，发现四个会话全在偷偷跑项目 <code>.codex/config.toml</code> 里残留的默认模型 <code>6 Astra</code>，赶紧全部掐掉、改配置、重开四组干净的 <code>GPT-6.3 Astra Max</code>。</p>
+        <p>跑了二十多分钟，四个互不见面的会话竟自发收敛到了高度相似的结构：变阶后缀统计、近期缓存、决策树概率校准，以及基于邻居分布的自动聚类。跑得最快的 A 很快把开发集损失从基线 <code>4.6692</code>（PPL 25.44）砸到了中间版 <code>link</code> 的 <code>2.9843</code>（PPL 7.91）。</p>
+        <p>我按捺不住好奇，把 <code>link</code> 单独复制出来套上译码表试跑了一批故事和问答。结果一解码，Lily 给妈妈做蛋糕的故事写成了这样（保留原始拼写与错误）：</p>
+        <div class="sample-quote">
+          <span class="sample-label">V2-A 中间版 link · 旧演示故事 4（PPL 7.91）</span>
+          <p><span class="sample-prompt">Lily wanted to make a cake for her mom, but</span> she was too scared. Max tried to climb the tree, but he was scared… He had never boccasions. One day, Pink of blocks. "Can I have some of that managicycle around her and felt very happy. One day, a cartoon was about a scrubbed the drum?</p>
+          <p>A: Leo.</p>
+        </div>
+        <p>故事写到一半凭空造词，最后干脆切进了问答格式。问答里把红球和蓝书的颜色对调，它两次依然都答 <code>red.</code>。看着 AI 略显乐观的汇报，我只回了六个字：</p>
+        <blockquote><p><strong>“基本在说梦话。”</strong></p></blockquote>
+        <p>等 V2 四组全部冻结，A 最终版（<code>online</code>）在 30 万隐藏流上把损失进一步压到 <strong><code>2.8739</code> bits/ID（PPL 7.33）</strong>——直到三轮结束，它仍是所有启发式程序里 PPL 最低的一版——手工 10 题也从 4/10 涨到 6/10，修好了红蓝球互换。可仔细一查，问题依旧扎眼：</p>
+        <ul>
+          <li><strong>写故事立刻失忆</strong>：输入 <code>One day, Ben found a small red box under a tree.</code>（<code>demo.jsonl</code> index 1），V2-A 最终版只回了一句 <code>They were the best of friends and played together...</code>，Ben 和红盒子连影子都没留下。</li>
+          <li><strong>问答极度脆弱</strong>：面对 <code>Ava is holding a red drum... / Tom is holding a blue pen...</code>（<code>qa.jsonl</code> index 768–771），问 <code>What color is the drum?</code> 能跟着互换答对 <code>red.</code> / <code>blue.</code>；换成 <code>What is the color of the drum?</code>，立刻两次全答 <code>Ava.</code>。全部 256 道改写人物题，V2-A 更是 <strong>256 次全答 <code>Max.</code></strong>。</li>
+        </ul>
+        <p>这一轮给我敲醒了第一记警钟：<strong>Teacher Forcing 下的交叉熵太好“刷”了。</strong>评测时每步都会喂回真实下一项，程序只需把局部短语、高频词和固定模板磨得极细，就能把 PPL 压得很低，却完全不必记住十几步之前发生了什么，也不必为自己连续生成的错误买单。</p>
+      </section>
+
+      <section class="article-section" id="v3">
+        <h2><span>三、V3 与小 Transformer 硬刚：问答反超，却露出“抛硬币”的马脚</span><a class="heading-anchor" href="#v3" aria-label="链接到此章节">¶</a></h2>
+        <p>针对 V2 的教训，我立刻同步推进了两件事。</p>
+        <p><strong>第一，重新设计 V3 的纯整数目标。</strong>数据照旧，零语言先验照旧，但不再唯 <span data-math>L</span> 是瞻：允许候选比最低 <span data-math>L</span> 多付至多 <code>0.10</code> bit，换取两项新能力——<strong>早期上下文区分 <span data-math>C</span></strong>（在开发流里自动找出 288 组“最后 4/8/16 个 ID 完全相同、但更早历史不同且下一项不同”的自然配对，要求两侧同时押对），以及 <strong>48 步自由自采样偏差 <span data-math>R</span></strong>（不再喂回真值，让程序连续吞下自己的输出）。</p>
+        <p><strong>第二，拉一个真正的 Transformer 上场。</strong>一直自己跟自己比看不出深浅，我坚持在完全相同的 270 万训练 ID 和 4,096 词表上，用单张 A800 从零训了一个 <strong>344 万参数的 LLaMA 风格自回归 Transformer</strong>（6 层、宽 192、6 头、上下文 256、RoPE + RMSNorm + SwiGLU），训练 5 轮（纯训练 74.96 秒），按同一套 V3 的 <span data-math>L/C/R</span> 规则选出第 4 轮检查点 <strong>T4</strong>，并保留只看过一遍数据的 <strong>T1</strong>。</p>
+        <p>结果出来后，出现了两记意外的反转：</p>
+        <ul>
+          <li><strong>改完匿名目标，四个独立会话真的集体转向了长程上下文。</strong>四个 V3 会话全部主动牺牲了一点 <span data-math>L</span> 来换更高的 <span data-math>C</span>，开发集平均 <span data-math>C</span> 从 V2 的 <strong>15.97%</strong> 跃升至 <strong>23.09%</strong>（连 V3 最低的 D 都高过 V2 最高的 A）。其中 <strong>V3-B</strong> 独立发现了分距离区间（2–12 步、13–64 步）的<strong>出现与缺席条件触发关联</strong>（重新发现了 Rosenfeld &amp; Huang 1992 年的 Trigger Pairs）配五棵决策树校准；<strong>V3-C</strong> 尝试用<strong>非连续上下文决策树</strong>直接跳过中间无关 ID，并加上 0.12 bit 的 KL 散度预算。</li>
+          <li><strong>正面硬刚小 Transformer，胜负劈成了两半。</strong>只看一遍数据的 <strong>T1</strong> 两头落败；刷了四遍数据的 <strong>T4</strong> 在整体 PPL（<strong>6.55</strong>）和故事损失（<strong>3.1791</strong>）上稳赢所有启发式程序——<strong>但在 1,536 道独立问答上，T4 只答对 29.30%，输给了 V2 和 V3 的全部 8 个纯代码程序！</strong>V3-B 的独立问答直接飙到 <strong>58.46%</strong>，答案位损失低至 <code>0.2857</code>（T4 是 <code>1.4330</code>）。至于写故事，T4 其实也在说梦话——在 Lily 做蛋糕那道题里，它一本正经地写出了：<em>“They put their mom in the spoon and walked back home.”</em>（把妈妈放进了勺子里，然后走回了家。）</li>
+        </ul>
+        <p>但先别高兴太早。我另开了一个侧会话，把 V3 的源码和错题扒开一看，瞬间被泼了两盆冷水：</p>
+        <ul>
+          <li><strong>换个问法直接团灭</strong>：V3 四组合计比 V2 多答对 515 题，其中 <strong>491 题全靠原问法的人物题</strong>（学出了 <code>1630 (Ben)</code> → <code>884 ( Ben)</code> 的远距共现）。可只要把 <code>Who is holding the watch?</code> 改成训练流里出现 0 次的 <code>Who has the watch?</code>（<code>qa.jsonl</code> index 0 &amp; 2），<strong>V3 四个程序连同 T4 全部答成了 <code>bedroom.</code>，256 道改写人物题整齐划一地得 0 分。</strong></li>
+          <li><strong>双事实“变量绑定”几乎在抛硬币</strong>：把 V3-B 原问法的人物题拆开看，<strong>单人题 100%（128/128），双人干扰题骤降到 53.9%（69/128）</strong>——55 次选第一个人，73 次选第二个人，0 次选其他人。它准确知道答案就在“房间里那两个人”之间，却分不清谁拿着哪件东西！这像极了 Kim &amp; Schuster（ACL 2023）对实体追踪基准的警告：单靠窗口里的共现统计，永远分不清“Ben 拿球、Tom 拿表”和“Ben 拿表、Tom 拿球”。</li>
+        </ul>
+        <p>方向再一次被现实钉死：<strong>V4 必须逼着算法跨出共现统计，去攻克变量绑定、未见组合泛化，以及可复用的内部表示。</strong></p>
+      </section>
+
+      <section class="article-section" id="v4">
+        <h2><span>四、V4：自动长出“离散 Embedding”与关系回指</span><a class="heading-anchor" href="#v4" aria-label="链接到此章节">¶</a></h2>
+        <p>V4 依然锁死 300 万匿名整数和零语言先验，把开发考题再拧紧一圈：加入<strong>未见五项组合迁移 <span data-math>X</span></strong>（128 组）、<strong>严苛多候选绑定 <span data-math>M</span></strong>（70 对样本，强制两个候选在历史里出现次数完全相同、最近出现的先后顺序也完全相同，直接封死频率和近因捷径），并把自由自采样拉长到 <strong>96 步</strong>；同时硬性要求每个会话探索一种<strong>可跨编号复用的内部表示</strong>，并用消融实验自证其效。</p>
+        <p>四组 <code>GPT-6.3 Astra Max</code> 跑完 37 个完整候选后，我们迎来了第一阶段最扎实的两项突破。</p>
+
+        <h3>突破一：四个独立会话，全部自发长出了“跨编号复用类别”</h3>
+        <p>以 <strong>V4-B（<code>Bridge</code>）</strong> 为例：它先为 4,096 个编号各统计左右邻居的经验分布（8,192 维特征），再按分布相似度自动聚出粗、细两级内部角色。把它在内部留出段里的一条真实迁移记录（第 103 组）反解成英文，画面非常震撼：</p>
+        <div class="diagram-block" role="img" aria-label="V4-B 角色映射迁移示意">训练见过的句子：  | Anna and Ben   love to collect rocks.
+  原始 Token ID：  [2648, 1776, 3318,  884]  →  3549 (love)
+  V4-B 角色映射：  [  60,  156,   14,    8]
+
+留出段新组合：    | Sara and Tom   love to play with their toy band.
+  原始 Token ID：  [2648, 1660, 3318, 1535]  →  ?
+  V4-B 角色映射：  [  60,  156,   14,    8]   ← 零语言先验下完全重合</div>
+        <p>没人告诉它什么是人名，但 <code>Sara</code> 与 <code>Anna</code>、<code>Tom</code> 与 <code>Ben</code> 因为左右语境相似，被自动归进了相同的内部角色，让未见组合下预测 <code>love</code> 的概率从 <code>0.00347%</code> 暴涨到 <code>0.6554%</code>（<strong>提高 188.7 倍</strong>，省下 7.56 bits；不过最高概率仍是合乎语法的 <code>were</code> 28.23%）。类似地，<code>happy that he could</code> 和 <code>happy that she could</code> 也自动塌缩到同一角色串 <code>[32, 100, 17, 22]</code>。</p>
+        <p>诚实地说，硬聚类也有代价——同表第 35 组里子词片段 <code>cla</code> 和 <code>dec</code> 被硬塞进同一串 <code>[38, 54, 54, 54]</code> 后，抹平了拼写细节，反而多花了 3.31 bits。但总体上，<strong>四组各自关闭跨编号共享后，未见组合损失全部恶化（0.34 到 1.05 bits 不等）</strong>；尤其是 <strong>V4-C</strong> 补做的随机打乱对照，把学出的类别按相近频次随机打乱后，未见组合损失从关闭时的 <code>7.9923</code> 降到随机打乱的 <code>7.2599</code>，而<strong>真正学出的类别进一步压到 <code>6.9383</code></strong>（严格胜出数 5 → 19 → 25/128），证明学到的成员对应关系确实承载了有效结构。</p>
+
+        <h3>突破二：V4-A 发明间接关系回指，熟悉问法拿到 100%</h3>
+        <p>这一轮最大的惊喜来自 <strong>V4-A（<code>K_episode</code>）</strong>——甚至连它自己的冻结报告都没提这事，因为它在暗盒里压根不知道数据中有问答。是我们用译码表核对逐位置损失时意外发现的：<strong>在 2,029 道开发问答和 2,038 道隐藏流答案位置上，V4-A 100% 命中，真值最低概率高达 99.907%！</strong>翻它的迭代日志，答案位损失在 <strong><code>F_select</code></strong> 这一步发生了断崖式相变——从 <code>0.6649</code> 一步砸到 <strong><code>0.00113</code></strong>，最终版降到 <strong><code>0.00097</code></strong>。</p>
+        <p>看它的 C++ 源码（<code>predictor.h</code>），机制干净利落：拟合时扫描相同末四项与此前第 5–11 项线索，自动搜索一套<strong>间接寻址程序</strong>——取末尾附近锚点 <code>anchor</code> → 回溯它在历史中上次出现的位置 → 偏移 <code>delta</code> 步取值 → 若取出编号与目标不同，再自动归纳一对一编号翻译表 <code>dict</code>（把句首 <code>Max</code> 翻译成带空格 <code> Max</code>）→ 多条规则冲突时由 <code>F_select</code> 择优触发。它凭空从整数流里搜出了一个微型<strong>变量绑定与关系检索器</strong>。</p>
+        <p>把三轮探索（12 个独立程序）与小型 Transformer 放到<strong>同一套 30 万隐藏流和 1,536 道独立问答</strong>上总算账：</p>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">模型 / 轮次</th>
+                <th scope="col" class="num">隐藏 L ↓</th>
+                <th scope="col" class="num">PPL ↓</th>
+                <th scope="col" class="num">故事 L ↓</th>
+                <th scope="col" class="num">问答总准确率 ↑</th>
+                <th scope="col" class="num">原问法 ↑</th>
+                <th scope="col" class="num">改写 ↑</th>
+                <th scope="col" class="num">四题全对 /384</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>V2 均值（4 组）</td>
+                <td class="num">2.9788</td>
+                <td class="num">—</td>
+                <td class="num">3.5082</td>
+                <td class="num">40.49%</td>
+                <td class="num">72.30%</td>
+                <td class="num">8.69%</td>
+                <td class="num">5.60%</td>
+              </tr>
+              <tr>
+                <td>V2-A（启发式最低 PPL）</td>
+                <td class="num"><strong>2.8739</strong></td>
+                <td class="num"><strong>7.33</strong></td>
+                <td class="num"><strong>3.3838</strong></td>
+                <td class="num">40.89%</td>
+                <td class="num">77.34%</td>
+                <td class="num">4.43%</td>
+                <td class="num">0</td>
+              </tr>
+              <tr>
+                <td>V3 均值（4 组）</td>
+                <td class="num"><strong>2.9547</strong></td>
+                <td class="num">—</td>
+                <td class="num"><strong>3.4810</strong></td>
+                <td class="num">48.88%</td>
+                <td class="num"><strong>88.51%</strong></td>
+                <td class="num">9.24%</td>
+                <td class="num">4.95%</td>
+              </tr>
+              <tr>
+                <td>V3-B</td>
+                <td class="num">2.9113</td>
+                <td class="num">7.52</td>
+                <td class="num">3.4308</td>
+                <td class="num">58.46%</td>
+                <td class="num">90.49%</td>
+                <td class="num">26.43%</td>
+                <td class="num">76</td>
+              </tr>
+              <tr>
+                <td>V4 均值（4 组）</td>
+                <td class="num">2.9778</td>
+                <td class="num">—</td>
+                <td class="num">3.5086</td>
+                <td class="num"><strong>55.47%</strong></td>
+                <td class="num">86.13%</td>
+                <td class="num"><strong>24.80%</strong></td>
+                <td class="num"><strong>20.12%</strong></td>
+              </tr>
+              <tr class="row-highlight">
+                <td><strong>V4-A（问答最优）</strong></td>
+                <td class="num">2.9463</td>
+                <td class="num">7.71</td>
+                <td class="num">3.4707</td>
+                <td class="num"><strong>70.90%</strong></td>
+                <td class="num"><strong>100.00%</strong></td>
+                <td class="num"><strong>41.80%</strong></td>
+                <td class="num"><strong>148</strong></td>
+              </tr>
+              <tr>
+                <td>V4-B</td>
+                <td class="num">2.9411</td>
+                <td class="num">7.68</td>
+                <td class="num">3.4739</td>
+                <td class="num">58.14%</td>
+                <td class="num">88.93%</td>
+                <td class="num">27.34%</td>
+                <td class="num">96</td>
+              </tr>
+              <tr class="row-sep">
+                <td>Transformer T1（1 轮）</td>
+                <td class="num">3.4101</td>
+                <td class="num">10.63</td>
+                <td class="num">4.0316</td>
+                <td class="num">18.42%</td>
+                <td class="num">25.26%</td>
+                <td class="num">11.59%</td>
+                <td class="num">7</td>
+              </tr>
+              <tr class="row-highlight">
+                <td><strong>Transformer T4（4 轮）</strong></td>
+                <td class="num"><strong>2.7119</strong></td>
+                <td class="num"><strong>6.55</strong></td>
+                <td class="num"><strong>3.1791</strong></td>
+                <td class="num">29.30%</td>
+                <td class="num">54.04%</td>
+                <td class="num">4.56%</td>
+                <td class="num">0</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">独立问答全表 4,096 贪心生成，要求去空白后精确等于标准答案加句号并在边界停止（原问法与改写各 768 题）；所有版本首项命中与完整短答匹配数一致。Transformer 为 344 万参数 GPU 多轮训练对照，与单线程 CPU 启发式程序对齐了可见数据与词表，未对齐硬件算力。</p>
+
+        <p>阶段性成果一目了然：三轮均值一路从 <code>40.49% → 48.88% → 55.47%</code>，训练零见的改写问法跃升至 <strong>24.80%</strong>；<strong>V4-A</strong> 在原问法 768/768（含全部 384 道双事实干扰题）拿到 <strong>100%</strong>，改写 <strong>41.80%</strong>、四题全对 <strong>148/384</strong>，大幅甩开同数据小 Transformer（29.30% / 4.56% / 0）；连那 10 道手工题都升到了 <strong>8/10</strong>（含脱离模板的 <code>Tom put a green apple on the table.</code> → <code>green.</code>），而 T4 只有 <strong>3/10</strong>。</p>
+      </section>
+
+      <section class="article-section" id="limits">
+        <h2><span>五、泼冷水时间：把 V4 拆开看，三道硬墙纹丝不动</span><a class="heading-anchor" href="#limits" aria-label="链接到此章节">¶</a></h2>
+        <p>成绩漂亮，但我不想写一篇报喜不报忧的爽文。把 V4 的错题、逐位置损失和故事原文全部摊开后，它离真正的“语言理解”还横着三道硬墙。</p>
+
+        <h3>1. 100% 背后：固定模板与“结构碰撞”</h3>
+        <p>先交代底牌：训练集里 18,277 道问答，其实只有 <strong>3 种模板 × 24 种物品 = 72 个不同问句</strong>。V4-A 的 100% 是固定句式下未见事实组合的满分，绝不是开放域通用问答。把它的 768 道未见改写题按题型劈开，真相立刻浮出水面：</p>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">V4-A 改写题型</th>
+                <th scope="col" class="num">原问法</th>
+                <th scope="col" class="num">改写命中</th>
+                <th scope="col">改写时发生了什么</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>颜色（<code>What is the color of the X?</code>）</td>
+                <td class="num">256/256</td>
+                <td class="num"><strong>256/256 (100%)</strong></td>
+                <td>倒数第 8 项恰好仍是 <code>color</code>，稳稳命中原规则</td>
+              </tr>
+              <tr>
+                <td>地点（<code>Which place is the X in?</code>）</td>
+                <td class="num">256/256</td>
+                <td class="num">65/256 (25.4%)</td>
+                <td>物品前移到倒数第 6 项、第 5 项变成 <code>in</code>，152 次退回 <code>Max.</code></td>
+              </tr>
+              <tr>
+                <td>持有人（<code>Who has the X?</code>）</td>
+                <td class="num">256/256</td>
+                <td class="num"><strong>0/256 (0%)</strong></td>
+                <td><strong>256 题全部精准答成了目标物品所在的地点！</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">基于 <code>predictor.h</code> 源码与实际分词编码的机制推断（尚未做逐题规则插桩验证）。</p>
+
+        <p>把 <code>Who has the watch?</code> 和 <code>Where is the watch?</code> 对齐倒数位置就看穿了：两者都在倒数第 5 项放物品、倒数第 9 项放冒号 <code>:</code>（原句 <code>Who is holding</code> 的冒号在倒数第 10 项），结果 <code>Who has</code> 在几何布局上直接撞进了地点回指规则！它明明顺着 <code>watch</code> 找到了正确那条事实，却按错偏移量取出了地点 <code>bedroom.</code>。至于手工第 10 题的简单算术（两颗苹果加一颗），它照样答 <code>Max.</code>。<strong>它学出的是精密的相对位置程序，还不是语义等价理解。</strong></p>
+
+        <h3>2. 234,095 个故事位置的 X 光片：我们究竟输给 Transformer 什么？</h3>
+        <p>把隐藏流里 234,095 个有效故事预测位置（<code>A B C D → E</code>）按五项组合在训练集是否见过分成三类，两种范式的优劣瞬间透明：</p>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">隐藏故事预测位置类型</th>
+                <th scope="col" class="num">位置数</th>
+                <th scope="col" class="num">V2-A ↓</th>
+                <th scope="col" class="num">V4-A ↓</th>
+                <th scope="col" class="num">Transformer T4 ↓</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>完整五项 <code>ABCDE</code> 见过</strong></td>
+                <td class="num">92,027</td>
+                <td class="num"><strong>1.6913</strong></td>
+                <td class="num">1.7544</td>
+                <td class="num">1.9114</td>
+              </tr>
+              <tr>
+                <td>前四项见过、第五项未见</td>
+                <td class="num">46,098</td>
+                <td class="num">5.8963</td>
+                <td class="num">6.0203</td>
+                <td class="num"><strong>5.2003</strong></td>
+              </tr>
+              <tr class="row-highlight">
+                <td><strong>连前四项 <code>ABCD</code> 都没见过</strong></td>
+                <td class="num">95,970</td>
+                <td class="num">3.9027</td>
+                <td class="num">3.9972</td>
+                <td class="num"><strong>3.5305</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-caption">事后按隐藏流故事段五项组合出现情况分组统计（bits/ID，越低越好），排除每篇前四项与记录结束标记。</p>
+
+        <p><strong>在熟悉片段上，我们的纯代码算法甚至比 Transformer T4 更准；可一遇到未见组合（14.2 万处），T4 立刻拉开近 0.5–0.6 bit 的鸿沟</strong>，按篇统计在 1,181 篇隐藏故事里赢了 V4-A <strong>1,060 篇（89.75%）</strong>。V4 的 128 组未见组合测试 <span data-math>X</span> 里，四组也同时栽在了 90 组上。离散规则擅长把见过的模式和固定关系抠到极致，但面对自然语言里无穷无尽的新组合，Transformer 靠连续高维向量、Attention 交互与端到端反传把预测误差回传到底层表征，这种联合泛化能力我们还差得远。</p>
+
+        <h3>3. 开放式故事：V4-A 依然在说梦话</h3>
+        <p>问答涨了一大截，三轮的故事预测损失却几乎纹丝不动（<code>3.5082 → 3.4810 → 3.5086</code>）。直接看 V4-A 自己续写的原文：</p>
+        <div class="sample-quote">
+          <span class="sample-label">V4-A（K_episode）· 旧提示 2 &amp; 独立故事第 3 题（温度 0.90，top-p 0.95）</span>
+          <p><span class="sample-prompt">One day, Ben found a small red box under a tree.</span> Max was curious. He could not find the match. He asked Max to get it. He crumbs. The toy could make things shrink… The mouse smiled and said, "I am going to a fashion show…"</p>
+          <p><span class="sample-prompt">One day, a little boy named Tim was helping his mom with the laundry. They were putting clothes in the</span> store. The responsible and to the house, they heard a strange sound. She ran towards the sound, snipping over the olpoop.</p>
+        </div>
+        <p>精准<strong>取回</strong>前文里的一个词，和在没有标准答案的情况下<strong>持续维持人物、物件与因果并推进新情节</strong>，完全是两个量级的能力。</p>
+      </section>
+
+      <section class="article-section" id="reflection">
+        <h2><span>六、停下来复盘，以及下一篇预告（V5）</span><a class="heading-anchor" href="#reflection" aria-label="链接到此章节">¶</a></h2>
+        <p>V4 结束后，我停下来反复复盘，几个追问把整个研究的症结暴露了出来。</p>
+        <p><strong>第一，我们的“评价链路”对故事生成几乎是瞎的。</strong>前三轮每次给 Codex 加上清晰的区分或提取反馈，问答就立刻往上跳；可针对开放式故事，搜索闭环里只有统计偏差 <span data-math>R</span>。事后复查 V4 自己的自采样记录和原始边界，发现 <span data-math>R</span> 漏洞百出：它只看单项和相邻对频率，连 <code>A B A C A</code> 和 <code>A C A B A</code> 的顺序颠倒都分不清；128 个 96 步测试起点里竟有 <strong>76 个（59.4%）的真实参考后续跨进了下一篇完全不相关的故事</strong>，前后完整留在同一篇里的只有 <strong>14/128（10.9%）</strong>；就算把 <span data-math>R</span> 从最终选型里直接删掉，V4 四组入选的冠军一个都不会变。</p>
+        <p><strong>第二，等等——Transformer 预训练也没请故事裁判啊，为什么它只靠 Next Token Prediction 就能学？</strong>我在侧会话里自己反问了自己这一句，立刻冷静了不少。按概率链式法则：</p>
+        <div data-math="block">P(x_1,\ldots,x_T)=\prod_{t=1}^{T}P(x_t\mid x_{&lt;t}).</div>
+        <p>理论上 Next Token Prediction 本身就足够。两者的真正差别在于：<strong>Transformer 的骨架（高维向量 + Attention + 端到端反传）是人类预先造好的</strong>，训练时只需顺着梯度打磨权重；而我们这里<strong>连骨架本身都是空的</strong>，Coding Agent 每会话只有 12 次机会在巨大的程序空间里摸索，评价链路不得不承担起“引导该发明什么机制”的指向标。而且光有打分还不够，真正高效的反馈需要<strong>评价 → 诊断（从哪一步断的）→ 归因（哪个模块坏了）</strong>。</p>
+        <p><strong>第三，悬在头顶的另外三个根本问题：</strong></p>
+        <ul>
+          <li><strong>表征被过早压扁</strong>：V4 先算出了 8,192 维邻居分布，却立刻把它硬压成 1 个离散类别编号。不用神经网络和梯度下降，能否通过 SVD / NMF、软聚类或多语境潜状态，让每个 Token 拥有多维、多属性、随上下文动态激活的表示？</li>
+          <li><strong>“推理即训练”的潜在长板</strong>：没有反传是短板，但非神经数据结构天然适合在推理接收真实观测时低成本在线更新（持续学习），不必像传统 LLM 那样训完即冻结——前提是防住“把自己的梦话越学越深”和灾难性遗忘。</li>
+          <li><strong>两块最终试金石</strong>：如果以后故事生成变好了，<strong>问答和写故事能不能同时变好</strong>？更重要的是，把搜出的算法源码彻底冻结、不再让 Codex 修补，把数据从 300 万扩到 1,000 万、1 亿 Token，<strong>它到底能不能 Scale 起来？</strong></li>
+        </ul>
+
+        <div class="stage-summary" role="list" aria-label="V2 至 V4 演进总结">
+          <div class="stage-row" role="listitem"><span class="stage-tag">V2 · 只压 L</span><span class="stage-mech">变阶后缀 + 决策树</span><span class="stage-res">PPL 7.33，但基本在说梦话，问答均值 40.49%</span></div>
+          <div class="stage-row" role="listitem"><span class="stage-tag">V3 · 加 C 与短 R</span><span class="stage-mech">远近触发关联 + 跳读树</span><span class="stage-res">问答均值 48.88%（反超小 Transformer），但换问法清零</span></div>
+          <div class="stage-row" role="listitem"><span class="stage-tag">V4 · 加 X、M 与消融</span><span class="stage-mech">离散角色表征 + 关系回指</span><span class="stage-res">V4-A 原问法 100%、总分 70.90%、改写 41.80%，故事仍跑题</span></div>
+        </div>
+
+        <p>客观地说，我们的 344 万参数对照无法外推到主流大模型，3 种模板的简单问答也远非通用智能；但这一步至少扎实证明了一件事：<strong>即使只给 300 万个匿名整数、禁用神经网络与梯度下降，AI 自主搜索出来的纯代码程序，已经能自发长出可复用的内部表示和精确的关系回指，并在结构化简单问答上显著跑赢同等数据的小型 Transformer。</strong></p>
+        <p>既然简单问答已经站稳了第一级台阶，接下来，我们决定把全部精力押到最迷人也最棘手的战场上——<strong>开放式故事生成</strong>。在下一篇博客（<strong>V5 篇</strong>）里，我们会正面迎战刚才抛出的核心难题：怎么给开放式故事造一套真正靠得住的评价闭环（无论是纯匿名整数指标，还是引入轻量级 LLM-as-a-Judge），再交给全新的独立搜索会话，看看非神经程序到底能不能停止“说梦话”。</p>
+        <p>未完待续，我们下篇见。</p>
+      </section>
+
+      <section class="article-section" id="references">
+        <h2>参考与延伸阅读<a class="heading-anchor" href="#references" aria-label="链接到此章节">¶</a></h2>
+        <ol class="article-references">
+          <li>Jiayi Weng. <a href="https://trinkle23897.github.io/beating-neural-nets/">Beating Neural Nets with Code</a>, 2026. 启发式学习（Heuristic Learning）实验原文及 <a href="https://github.com/Trinkle23897/beating-neural-nets">GitHub 仓库</a>。</li>
+          <li>Ronald Rosenfeld &amp; Xuedong Huang. <a href="https://www.cs.cmu.edu/~roni/papers/RosenfeldHuang92.pdf">Improvements in Stochastic Language Modeling</a>, 1992. 远距离触发词对（Trigger Pairs）的经典研究。</li>
+          <li>Joshua Goodman. <a href="https://arxiv.org/abs/cs/0108005">A Bit of Progress in Language Modeling</a>, Microsoft Research, 2001. 统计语言模型多种机制的组合上限与数据稀疏性分析。</li>
+          <li>Jason Weston et al. <a href="https://arxiv.org/abs/1502.05698">Towards AI-Complete Question Answering: A Set of Prerequisite Toy Tasks</a> (bAbI), 2015. 本文可控事实问答任务的构造灵感来源。</li>
+          <li>Ronen Eldan &amp; Yuanzhi Li. <a href="https://arxiv.org/abs/2305.07759">TinyStories: How Small Can Language Models Be and Still Speak Coherent English?</a>, 2023. 本文英文短故事语料来源。</li>
+          <li>Najoung Kim &amp; Sebastian Schuster. <a href="https://aclanthology.org/2023.acl-long.213/">Entity Tracking in Language Models</a>, ACL 2023. 对“单看总分容易高估实体状态追踪与变量绑定能力”的警示。</li>
+        </ol>
+      </section>
+
+        <p class="article-note">本文整理自 V2–V4 三轮启发式序列预测实验与同数据小型 Transformer 对照记录；所有数字均来自冻结程序在统一隐藏流与独立测试集上的正式复核，原始生成文本保留拼写、语法错误与截断。封面为 AI 生成的原创编辑插画，不代表真实实验图像。</p>
+        <nav class="article-foot" aria-label="继续阅读"><a href="../" rel="prev"><span class="visually-hidden">返回：</span><span aria-hidden="true">← </span>全部文章</a><a href="../?collection=heuristic-lm">启发式语言模型专栏<span aria-hidden="true"> →</span></a></nav>
+      </div>
+    </article>
+  </main>
+  <footer class="blog-footer" lang="zh-CN"><p>© 2026 钟祚栋</p><p>阅读布局参考 <a href="https://wenhaochai.com/blogs.html">Wenhao Chai’s blog</a></p></footer>
+  <a class="reading-return" href="#top" aria-label="回到顶部" lang="zh-CN"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12 6-6 6 6M12 6v14"/></svg><span data-reading-percent aria-hidden="true"></span></a>
+</body>
+</html>

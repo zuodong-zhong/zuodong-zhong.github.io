@@ -1,0 +1,13 @@
+Tool: built-in image-generator (Nano Banana)
+Intent: original editorial art cover, not a scientific illustration or experimental result.
+Outputs: cover.jpg (1344x756 native 16:9), thumb.jpg (360px sips JPEG 86 quality)
+
+Final prompt:
+Generate an original wide horizontal editorial art cover (aspect ratio 16:9, wide landscape) for a thoughtful Chinese research blog essay about discovering non-neural language model algorithms from anonymous integer sequences (Heuristic Learning). It is part of a restrained abstract scientific-essay cover series matching quiet museum-grade silkscreen print aesthetics.
+
+Visual concept: express discrete anonymous integer tokens self-organizing into structured relational code and reusable categories, without neural networks.
+- The left 38–42% is calm, quiet warm cream cotton paper with only sparse, delicate dusty-terracotta and charcoal-gray discrete square flecks/dots drifting gently rightward (leaving plenty of light breathing room on the left for web card typography).
+- Moving into the right 55%, these scattered discrete marks pass through two or three subtle translucent overlapping vertical paper-like planes and unite via crisp fine ink arcs into an architectural, sculptural yet flat-drawn woven ribbon/lattice structure in deep terracotta, burnt sienna, and muted charcoal-ink on the far right.
+- Flat modernist abstraction, fine cotton-paper grain, dry silkscreen ink edges, delicate tactile overprinting, sophisticated literary/scientific magazine editorial art.
+- Palette: warm cream/off-white (#faf6f1), soft clay wash (#e8dbd1), muted terracotta (#a85d48), deep burnt sienna (#7d3d2c), subtle warm charcoal ink (#3b3532). Low-saturation, natural, calm, with refined dark contrast concentrated on the right.
+- Strictly avoid: ANY text, letters, words, numbers, digits, code characters, formulas, logos, watermarks, borders, frames, robots, neon glows, cyberpunk, generic glowing AI particle spheres, glossy 3D renders, or excessive blur.

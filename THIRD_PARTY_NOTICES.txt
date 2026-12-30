@@ -79,7 +79,9 @@ records in blog/ddpm/cover-prompt.txt and blog/ddim/cover-prompt.txt.
 Each directory contains cover.png (generated original) and cover.jpg
 (web-ready image). The existing Score cover has corresponding records in
 blog/score-based-generative-models/cover-prompt.txt, with diffusion-cover.png
-and diffusion-cover.jpg in the same directory.
+and diffusion-cover.jpg in the same directory. The Heuristic LM (Part 1) cover
+in blog/heuristic-language-model-part1/ (cover.jpg, thumb.jpg, cover-prompt.txt)
+is likewise an original AI-generated editorial illustration, not experimental data.
 
 Quantum-computing article series
 The sources content/quantum-computing-basics.html,

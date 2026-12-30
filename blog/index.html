@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title data-zh="博客 | 钟祚栋">Blog | Zuodong Zhong</title>
-  <meta name="description" content="Notes on quantum computing, diffusion models, research, and learning by Zuodong Zhong. 钟祚栋的博客：记录量子计算、扩散模型、科研与学习中的思考。">
+  <meta name="description" content="Research logs and study notes on language modeling, quantum computing, and diffusion models by Zuodong Zhong. 钟祚栋的博客：记录语言模型、量子计算、扩散模型与科研探索中的思考。">
   <meta name="theme-color" content="#ffffff">
   <meta name="cloudflare-web-analytics-token" content="fadc7d9e94934e929d942f3db425607f">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Blog | Zuodong Zhong · 钟祚栋">
-  <meta property="og:description" content="Notes on quantum computing and diffusion models by Zuodong Zhong.">
+  <meta property="og:description" content="Research logs and notes on language modeling, quantum computing, and diffusion models by Zuodong Zhong.">
   <link rel="canonical" href="https://zuodong-zhong.github.io/blog/">
   <link rel="icon" type="image/jpeg" href="../assets/images/头像.jpg?v=9dfdd1931b47">
   <link rel="stylesheet" href="../site-theme.css?v=0325a12068d1">
@@ -44,9 +44,11 @@
   <main class="blog-main">
     <header class="blog-intro">
       <h1 data-zh="博客">Blog</h1>
-      <p class="blog-lede" data-zh="量子计算与扩散模型的学习笔记。我喜欢费曼学习法：把学到的东西讲清楚，是检验自己是否真正理解的方式。">Notes on quantum computing and diffusion models. I like the Feynman technique: explaining what I learn is how I find out whether I really understand it.</p>
+      <p class="blog-lede" data-zh="科研探索与学习笔记，涵盖语言模型、量子计算与扩散模型。我喜欢费曼学习法：把学到的东西讲清楚，是检验自己是否真正理解的方式。">Research logs and study notes on language modeling, quantum computing, and diffusion models. I like the Feynman technique: explaining what I learn is how I find out whether I really understand it.</p>
       <nav class="blog-filters" aria-label="Collections">
         <a href="./" data-collection-link="all" data-zh="全部">All</a>
+        <span aria-hidden="true">/</span>
+        <a href="./?collection=heuristic-lm" data-collection-link="heuristic-lm" data-zh="启发式语言模型">Heuristic LM</a>
         <span aria-hidden="true">/</span>
         <a href="./?collection=quantum" data-collection-link="quantum" data-zh="量子计算">Quantum Notes</a>
         <span aria-hidden="true">/</span>
@@ -58,6 +60,11 @@
     <section id="posts" class="blog-posts" aria-labelledby="posts-heading" tabindex="-1">
       <h2 id="posts-heading" class="visually-hidden" data-zh="文章列表">Posts</h2>
       <div class="post-list">
+          <article class="post-row" data-post data-collection="heuristic-lm" data-tags="llm heuristic-learning">
+            <p class="post-meta"><time datetime="2026-12-31" data-zh="2026.12.31">Dec 31, 2026</time><span aria-hidden="true">·</span><span data-zh="启发式语言模型 · 上篇">Heuristic LM · Part 01</span><span aria-hidden="true">·</span><span data-zh="11 分钟阅读">11 min read</span></p>
+            <h3 class="post-title"><a href="./heuristic-language-model-part1/" data-zh="只给 300 万个匿名整数，AI 能自己“搜”出一个语言模型吗？（上）">Can AI Discover a Language Model from 3M Anonymous Integers? (Part 1)</a></h3>
+            <p class="post-excerpt" data-zh="受《Beating Neural Nets with Code》启发，我用启发式学习做了三轮非神经语言模型实验：从“基本在说梦话”到简单问答原问法 100% 准确率，以及为什么写故事比想象中难得多。">Inspired by “Beating Neural Nets with Code,” three rounds of non-neural heuristic search went from sleep-talking to 100% original-phrasing QA—outscoring a same-data Transformer—while exposing why open-ended storytelling remains far harder.</p>
+          </article>
           <article class="post-row" data-post data-collection="quantum" data-tags="quantum qubits">
             <p class="post-meta"><time datetime="2026-10-16" data-zh="2026.10.16">Oct 16, 2026</time><span aria-hidden="true">·</span><span data-zh="量子计算 · 学习 1">Quantum Notes · Study 01</span><span aria-hidden="true">·</span><span data-zh="22 分钟阅读">22 min read</span></p>
             <h3 class="post-title"><a href="./quantum-computing-basics/" data-zh="量子计算入门：从复振幅、相位到测量与纠缠">Quantum Computing: From amplitudes and phase to measurement and entanglement</a></h3>
