@@ -577,58 +577,20 @@ li p {
 }
 
 .publication-figure {
-  position: relative;
   display: block;
   box-sizing: border-box;
-  padding: 7px;
+  padding: 3px;
   border: 1px solid var(--site-line);
-  border-radius: 10px;
-  background: var(--site-surface);
-  box-shadow: 0 1px 3px rgba(37, 38, 43, 0.05);
+  border-radius: 4px;
   cursor: zoom-in;
   /* The title's capitals start 5px below its line box (16.8px Georgia at a 1.4 line height). */
   margin-top: 5px;
-}
-
-/* The LeBA diagram already includes a narrow white margin. */
-.publication-figure--tight {
-  padding: 0;
-  border-radius: 5px;
-}
-
-.publication-figure:hover,
-.publication-figure:focus-visible {
-  border: 1px solid var(--site-line-strong);
-  box-shadow: 0 4px 14px rgba(37, 38, 43, 0.09);
-  text-decoration: none;
 }
 
 .publication-figure img {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 3px;
-}
-
-.figure-zoom-hint {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border: 1px solid var(--site-line);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.95);
-  color: var(--site-ink);
-  font: 20px/1 var(--site-font);
-  opacity: 0;
-}
-
-.publication-figure:hover .figure-zoom-hint,
-.publication-figure:focus-visible .figure-zoom-hint {
-  opacity: 1;
 }
 
 .figure-viewer-open {
