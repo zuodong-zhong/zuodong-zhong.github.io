@@ -250,6 +250,14 @@ body {
   transform: none;
 }
 
+/* Center the full email over the 180px contact row, including while hidden. */
+@media (620px < width <= 760px) {
+  #profile-email-label {
+    left: calc(var(--portrait-width) / 2);
+    transform: translateX(-50%);
+  }
+}
+
 .profile-links .profile-link:focus-visible,
 .profile-links .profile-link:active {
   color: var(--site-ink);
