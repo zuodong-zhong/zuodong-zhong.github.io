@@ -273,13 +273,15 @@
           </div>
         </div>
 
+        <a class="reference-card" href="https://github.com/zuodong-zhong/Heuristic-LM"><span class="reference-kind">OPEN-SOURCE CODE · V2–V4 FROZEN MODELS</span><strong>zuodong-zhong/Heuristic-LM</strong><span>开源 V2–V4 全部 12 份纯 C++11 冻结模型、可逆编码器与英文复现评测脚本（CPU 直接运行，不含外层搜索提示词与 Skill）↗</span></a>
+
         <p>简单来说，我们在<strong>可控事实问答与部分跨组合泛化</strong>上取得了扎实的阶段性成果；但在<strong>开放式故事生成</strong>上，即便问答做到满分，纯代码程序（以及同规模的小 Transformer）的自由续写依然难以维持连贯情节。本文按 V2 → V3 → V4 的推进顺序，完整呈现每一轮的架构设计、实验数据、机理拆解与失败反例，讲清每一轮的结果如何推动下一轮改向；后续聚焦开放式故事生成与评价体系的 <strong>V5 实验</strong>，留到下篇展开。</p>
       </section>
 
       <section class="article-section" id="setup">
         <h2><span>一、实验设定：剥离一切语言先验</span><a class="heading-anchor" href="#setup" aria-label="链接到此章节">¶</a></h2>
         <p>最初与 AI 讨论“用纯代码做语言模型”时，它自然给出了模板抽取、关键词匹配与显式状态机等思路。我叫停了这个方向——那是深度学习之前的传统符号 NLP，核心规律仍由人类按语言知识预先写死。我们要检验的不是人类能写出多精巧的规则，而是<strong>当“语言”二字被彻底擦除后，Coding Agent 能否单凭匿名整数序列本身，自主发明通用的序列学习机制</strong>。</p>
-        <p>最初拟定的 V1 草案尚未严格对齐启发式学习的隔离协议；在研读翁家翌的开源仓库 <a href="https://github.com/Trinkle23897/beating-neural-nets"><code>Trinkle23897/beating-neural-nets</code></a>（<code>seed.md</code> 与 <code>explore-policy/SKILL.md</code>）后，我重写了全部规则与评测脚手架，由此正式启动三轮独立实验，编号为 <strong>V2、V3、V4</strong>。</p>
+        <p>最初拟定的 V1 草案尚未严格对齐启发式学习的隔离原则；在借鉴翁家翌开源仓库 <a href="https://github.com/Trinkle23897/beating-neural-nets"><code>Trinkle23897/beating-neural-nets</code></a> 的核心方法论后，我重写了实验隔离规则与评测脚手架，由此正式启动三轮独立实验，编号为 <strong>V2、V3、V4</strong>。</p>
 
         <h3>1. 外层搜索与内层学习的严格隔离</h3>
         <p>理解整个实验最关键的一点，是区分<strong>外层搜索</strong>与<strong>内层学习</strong>两套完全不同的计算过程。外层负责“发明算法”，由推理能力较强的 Coding Agent（<code>GPT-6.3 Astra Max</code>）承担；内层负责“从数据中学习并预测”，是一份脱离任何大模型、无神经网络、无梯度下降的单文件 C++11 程序。</p>
@@ -312,8 +314,8 @@
 
               <!-- Outer steps -->
               <rect x="28" y="86" width="286" height="40" rx="6" fill="#ffffff" stroke="#c7d5ec"/>
-              <text x="40" y="103" fill="#2c5191" font-size="11.5" font-weight="650">1. 提出假设（≥5 种可证伪思路）</text>
-              <text x="40" y="118" fill="#62646d" font-size="11">至少一条须挑战既有路线的共同隐含假设</text>
+              <text x="40" y="103" fill="#2c5191" font-size="11.5" font-weight="650">1. 提出算法假设</text>
+              <text x="40" y="118" fill="#62646d" font-size="11">基于当前观测与误差分析构思新的序列机制</text>
 
               <line x1="171" y1="126" x2="171" y2="140" stroke="#2c5191" stroke-width="1.4" marker-end="url(#f1-arr-b)"/>
 
@@ -385,7 +387,7 @@
           <figcaption>外层搜索负责探索算法结构，内层学习负责从匿名整数拟合统计与规则。每一轮的 4 个会话（A–D）均从零独立启动，彼此不共享代码，跨轮次（V2 → V3 → V4）也不继承上一轮源码。</figcaption>
         </figure>
 
-        <p>协议的核心约束保持三轮一致：发给 Coding Agent 的提示词与技能文档中，<strong>绝不出现“语言、英文、Token、故事、问答、语法、N-gram”等词汇</strong>；每轮开 4 个互相隔绝的会话，限定单线程 CPU、90 分钟或 12 次完整实验对照（先到为止）；每次尝试新机制前，必须先写下至少 5 种可证伪假设，且至少实现一条挑战既有共同隐含假设的路线。</p>
+        <p>三轮实验保持一致的高层隔离约束：向 Coding Agent 隐去一切语言先验，任务材料中<strong>绝不出现“语言、英文、Token、故事、问答、语法、N-gram”等概念</strong>；每轮开 4 个互相隔绝的独立会话，限定单线程 CPU、90 分钟或 12 次完整实验对照（先到为止）。外层搜索所用的具体提示词与 Skill 细节目前暂不公开。</p>
 
         <h3>2. “300 万个匿名整数”究竟长什么样？</h3>
         <p>隐藏在整数背后的数据由两部分混合而成：按 ID 数量计，<strong>80% 来自 TinyStories V2（面向儿童词汇的合成英文短故事语料）</strong>，<strong>20% 来自仿照经典推理基准 bAbI 构造的可控事实问答</strong>（每题给出 1–2 条事实，询问持有人、颜色或地点）。我先用一套可逆的英文词块编码器（词表大小 <strong>4,096</strong> = 3,839 个高频词块 + 256 个单字节回退项以消除未知词 + 1 个记录边界符）把英文切分为离散单元，再对全部编号做一次全局随机置换，彻底打乱编号顺序。</p>
@@ -1010,7 +1012,7 @@
         <p class="table-caption">测量 128 组未见五项组合 <code>X</code> 缺席侧的真实下一项平均损失（bits/ID；因组合在训练段从未出现，原始绝对损失高于全流均值）。四组消融范围略有不同（A 测中间版于 <code>D</code>，B、D 测于拟合内留出段，C 同时停用依赖角色的寻址），仅检验方向性，不作横向排名；C 的同频次随机打乱对照（7.2599，严格胜 19/128）介于关闭（5/128）与所学类别（25/128）之间，说明学到的成员对应关系确有贡献。</p>
 
         <h3>2. 突破二：拆解 V4-A 的 938 行纯 C++ 内层架构与关系回指</h3>
-        <p>本轮最突出的程序是 <strong>V4-A（<code>K_episode</code>）</strong>。整套冻结实现仅 <strong>938 行 C++11（源码 34.6 KB）</strong>，单线程 CPU 从零拟合 270 万整数耗时 <strong>52.3 秒</strong>，完整评测峰值内存 <strong>927 MiB</strong>。它不仅在 2,029 道开发集问答和 2,038 道隐藏流答案位（均采用原问法模板）上全部排名第一（真值最低概率 <strong>99.907%</strong>），而且彻底破解了第 1 节埋下的难题——<strong>当正确答案 ID 在输入中 0% 出现时，无神经网络代码如何完成双事实变量绑定与跨 ID 翻译？</strong></p>
+        <p>本轮最突出的程序是 <strong>V4-A（<code>K_episode</code>）</strong>。整套冻结实现仅 <strong>938 行 C++11（源码 34.6 KB</strong>，已随全部 12 份冻结模型开源于 <a href="https://github.com/zuodong-zhong/Heuristic-LM"><code>Heuristic-LM</code></a>），单线程 CPU 从零拟合 270 万整数耗时 <strong>52.3 秒</strong>，完整评测峰值内存 <strong>927 MiB</strong>。它不仅在 2,029 道开发集问答和 2,038 道隐藏流答案位（均采用原问法模板）上全部排名第一（真值最低概率 <strong>99.907%</strong>），而且彻底破解了第 1 节埋下的难题——<strong>当正确答案 ID 在输入中 0% 出现时，无神经网络代码如何完成双事实变量绑定与跨 ID 翻译？</strong></p>
 
         <figure class="viz-figure">
           <div class="viz-head">
@@ -1869,6 +1871,7 @@
         </div>
 
         <p>344 万参数的小型对照显然不能外推至前沿大语言模型，3 种模板的简单问答也远非通用语言智能。但这一阶段已经给出了一个清晰的实证结论：<strong>仅提供 300 万匿名整数、禁用神经网络与梯度下降，Coding Agent 自主发明的纯代码算法已经能够演化出跨编号复用的角色表征与精确的关系回指机制，在可控事实问答与部分跨组合泛化上取得扎实进展，并超过同数据规模的小型 Transformer 基线。</strong></p>
+        <p>如果你想亲自试用这些纯 C++11 模型——无论是接入自己的整数流，还是在本地复现本文的英文续写、事实问答与连续预测评测——可以直接获取开源代码 <a href="https://github.com/zuodong-zhong/Heuristic-LM"><code>zuodong-zhong/Heuristic-LM</code></a>（仓库包含 V2–V4 全部 12 份冻结模型、数据转换与可逆编码器，无需下载权重，单线程 CPU 即可运行；外层搜索使用的具体提示词与 Skill 暂不公开）。</p>
         <p>接下来，研究重心将全面转向最具挑战性的问题——<strong>开放式故事生成</strong>。在下一篇博客（<strong>V5 篇</strong>）中，我们会正面剖析如何为故事连贯性建立可靠的评价闭环（对比纯匿名整数代理指标与 AI 读者盲评），检验非神经程序究竟能否写出逻辑自洽的完整故事。未完待续，下篇见。</p>
       </section>
 
@@ -1884,7 +1887,7 @@
         </ol>
       </section>
 
-        <p class="article-note">本文整理自 V2–V4 三轮启发式序列预测实验与同数据小型 Transformer 对照记录；全部数据均来自冻结程序在统一隐藏流与独立测试集上的正式复核，原始生成文本保留拼写、语法错误与截断。封面为 AI 生成的原创编辑插画，不代表真实实验图像。</p>
+        <p class="article-note">本文整理自 V2–V4 三轮启发式序列预测实验与同数据小型 Transformer 对照记录；全部数据均来自冻结程序在统一隐藏流与独立测试集上的正式复核，原始生成文本保留拼写、语法错误与截断。V2–V4 全部 12 份冻结模型与评测代码已开源于 <a href="https://github.com/zuodong-zhong/Heuristic-LM">zuodong-zhong/Heuristic-LM</a>（不含外层搜索提示词与 Skill）。封面为 AI 生成的原创编辑插画，不代表真实实验图像。</p>
         <nav class="article-foot" aria-label="继续阅读"><a href="../" rel="prev"><span class="visually-hidden">返回：</span><span aria-hidden="true">← </span>全部文章</a><a href="../?collection=heuristic-lm">启发式语言模型专栏<span aria-hidden="true"> →</span></a></nav>
       </div>
     </article>
